@@ -1,10 +1,12 @@
 /**
- * Idea2PCB 三道闸门 · 最小闭环验证（可复现）
+ * Idea2PCB 原理图侧最小闭环验证（可复现）
  *
- * 在真实嘉立创 EDA 专业版客户端内，端到端验证：
- *   闸门 1 选型：按立创 C 编号精确检索，产出可采购 BOM（含基础件/扩展件判定）
- *   闸门 2 设计：Source API 程序化放置器件，按引脚几何连线
- *   闸门 3 出厂：程序化读取 DRC，定位违规项，修复后复测，违规数逐门收敛
+ * 覆盖范围：选型样例检索（2 个立创 C 编号）→ 原理图放置/连线 → DRC 体检 → No-Connect 修复 → 复测。
+ * 注意：本脚本不等同于完整「三道闸门」——需求闸与完整选型闸（2~3 套 BOM、换料费）尚无代码，
+ *       状态见 docs/acceptance.md。
+ *
+ * 工程隔离（C-01）：每次运行强制新建带时间戳的唯一工程，并回读 getCurrentProjectInfo 校验 UUID；
+ *       校验不一致立即中止，绝不向已有工程写入（见 docs/known_pitfalls.md #2）。
  *
  * 运行（PowerShell，注意必须用管道符捕获输出）：
  *   lceda-pro invoke --session <SESSION_ID> --code-file "<本文件>" --timeout 300000 | Set-Content result.json
@@ -63,30 +65,68 @@ report.gates.selection = {
 	note: 'JLCPCB Part Class 可直接读取，用于判定基础件/扩展件及其对 SMT 成本的影响',
 };
 
-// ── 解析工作工程（实测：已有工程打开时 openProject 切换静默失败）────────
-const target = await run('resolveProject', async () => {
-	const cur = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
-	if (cur && cur.uuid) return { mode: 'existing', uuid: cur.uuid, friendlyName: cur.friendlyName };
+// ── 强制新建唯一工程（C-01）──────────────────────────────────────────────
+// 实测：已有工程打开时 dmt_Project.openProject 切换会静默返回 false，后续写入会落到旧工程。
+// 所以这里绝不复用「当前工程」：每次新建带时间戳的唯一工程，并回读 getCurrentProjectInfo 校验 UUID，
+// 不一致立即中止，禁止继续写入（见 docs/known_pitfalls.md #2）。
+const created = await run('createIsolatedProject', async () => {
+	const prev = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
+	const stamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14); // UTC yyyymmddHHmmss
+	const requestedName = 'Idea2PCB_验证_' + stamp + '_' + Math.random().toString(36).slice(2, 6);
 	const uuid = await eda.dmt_Project.createProject(
-		'Idea2PCB_自动验证_' + Date.now(),
+		requestedName,
 		undefined,
 		undefined,
 		undefined,
-		'Idea2PCB 三道闸门最小闭环验证',
+		'Idea2PCB 原理图侧最小闭环验证（新建唯一工程）',
 	);
-	for (let i = 0; i < 3; i++) {
-		await eda.dmt_Project.openProject(uuid).catch(() => false);
+	if (!uuid) throw new Error('createProject 未返回工程 UUID');
+	let opened = false;
+	for (let i = 0; i < 5; i++) {
+		opened = await eda.dmt_Project.openProject(uuid).catch(() => false);
 		await eda.dmt_Project.waitForReady().catch(() => false);
 		const now = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
-		if (now && now.uuid === uuid) return { mode: 'created', uuid, friendlyName: now.friendlyName };
+		if (now && now.uuid === uuid) {
+			return {
+				requestedName,
+				uuid,
+				openProjectReturned: opened,
+				attempts: i + 1,
+				previouslyOpen: prev && prev.uuid ? { uuid: prev.uuid, friendlyName: prev.friendlyName } : null,
+			};
+		}
 		await sleep(800);
 	}
-	throw new Error('工程创建后无法打开');
+	const actual = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
+	throw new Error('新建的工程未能成为当前工程：期望 ' + uuid + '，实际 ' + (actual && actual.uuid) + '，已中止');
 });
-if (!target) {
-	report.fatal = '无可用工程';
+
+const verified = await run('verifyProjectUuid', async () => {
+	if (!created) throw new Error('无新建工程可校验');
+	const cur = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
+	const actual = cur && cur.uuid;
+	if (actual !== created.uuid) {
+		throw new Error('UUID 回读不一致：期望 ' + created.uuid + '，实际 ' + actual + '；已中止，不写入任何数据');
+	}
+	return { uuid: actual, friendlyName: cur.friendlyName, matched: true };
+});
+
+if (!created || !verified) {
+	report.fatal = '唯一工程创建或 UUID 回读校验失败，已中止（未向任何工程写入器件）';
+	report.verdict = 'FAIL';
+	report.totalMs = Date.now() - t0;
 	return report;
 }
+const target = {
+	mode: 'created',
+	uuid: verified.uuid,
+	friendlyName: verified.friendlyName,
+	requestedName: created.requestedName,
+	previouslyOpen: created.previouslyOpen,
+	openProjectReturned: created.openProjectReturned,
+	attempts: created.attempts,
+	uuidReadbackMatched: true,
+};
 report.project = target;
 
 // ── 建图页并激活 ────────────────────────────────────────────────
@@ -218,5 +258,6 @@ report.gates.fabrication = {
 
 const allOk = report.steps.every((s) => s.ok);
 report.verdict = allOk && report.gates.selection.ok && report.gates.design.ok && report.gates.fabrication.ok ? 'PASS' : 'FAIL';
+report.scope = 'schematic_min_closed_loop';
 report.totalMs = Date.now() - t0;
 return report;
