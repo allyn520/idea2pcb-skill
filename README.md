@@ -18,6 +18,8 @@
 
 给「有想法但不知道怎么选硬件、怎么开工程」的人用的一条流水线。用户说大白话，AI 把话翻译成工程需求、选零件、画原理图、跑检查，最后**签字放行**——交付的不是"一块板子"，而是"一块板子 + 每条需求都被证明做到了"。
 
+**这个仓库解决谁的什么问题**：给有硬件想法、但不知道怎么选器件、怎么开工程的零基础用户（学生、爱好者、软件转硬件）一条从大白话到可下单 PCB 的路径——不只给设计，还给每条需求都有证据的"签字放行"。同时把验收表、出厂报告 Schema、已知陷阱与原理图验证脚本开源，供想给 EDA 流程加一道"可判定质量闸门"的开发者直接复用（能力现状以下表为准，未实现的不宣称）。
+
 我们只做到 **PCB 可下单无报错**，不承诺"板子点亮"。这是与「AI 接管嵌入式开发全流程」类作品的分工：他们管板子到手之后，我们管板子存在之前。
 
 ### 三道闸门
@@ -34,12 +36,12 @@
 
 | 能力 | 状态 | 证据 |
 |---|---|---|
-| 原理图侧最小闭环（放器件 / 连线 / DRC / No-Connect 修复 / 复测） | ✅ 已验证 | [verify/verify_result.json](verify/verify_result.json)：21 步全过，4156 ms，悬空引脚 6→2→0，违规对象 7→3→1 |
-| 需求闸 | ❌ 未实现 | 代码中不存在（见 [docs/acceptance.md](docs/acceptance.md) R1~R3） |
-| 完整选型闸（2~3 套方案 + 价格 + 库存） | ❌ 未实现 | 当前只按 2 个写死编号检索 |
-| 出厂报告（结构化签核文件） | ❌ 未实现 | 当前只有内存里的 `ok` 布尔值 |
-| AI 模型接入 | ❌ 零代码 | 赛道硬门槛，见 [agent/](agent/) |
-| PCB → Gerber / BOM / 坐标文件 → 下单 | ❌ 未开始 | 见 [tests/case3_fabrication/](tests/case3_fabrication/) |
+| 原理图侧最小闭环（选型样例 / 放器件 / 连线 / DRC / No-Connect 修复 / 复测 / 强制新建唯一工程 + UUID 回读） | ✅ 已验证 | [verify/verify_result.json](verify/verify_result.json)：22 步全过，8775 ms，悬空引脚 6→2→0，违规对象 7→3→1，`project.uuidReadbackMatched=true`（初版基线 4156 ms 留存于 [verify/verify_result_20261216_baseline.json](verify/verify_result_20261216_baseline.json)） |
+| 需求闸 | 🟡 实现未验证 | 提示词 v1 + `agent/run_case.py` + 输入样例已就绪；缺一次成功的模型运行日志（`logs/` 两条 fail：缺 `DEEPSEEK_API_KEY`；匿名网关 HTTP 400） |
+| 完整选型闸（2~3 套方案 + 价格 + 库存） | ❌ 未实现 | 当前只按 2 个写死编号检索（见 [docs/acceptance.md](docs/acceptance.md) S2~S5） |
+| 出厂报告（结构化签核文件） | ❌ 未实现 | 当前只有验证结果 JSON，不是 `factory_report.schema.json` 产物 |
+| AI 模型接入 | 🟡 代码已落地、无成功日志 | [agent/](agent/) + [logs/](logs/)；状态见 [docs/acceptance.md](docs/acceptance.md) E2 |
+| PCB → Gerber / BOM / 坐标文件 → 下单 | ❌ 未开始 | 链路预研见 [docs/pcb_link_plan.md](docs/pcb_link_plan.md) |
 | 多模型兼容性矩阵 | ❌ 未开始 | 见 [docs/model_matrix.md](docs/model_matrix.md) |
 
 **我们不做的事**：不用说明书补（无代码支撑的能力，一律标注"规划中"或删除）。
@@ -51,26 +53,35 @@
 ### 环境
 
 - 嘉立创 EDA 专业版客户端 **V4.1.70+**（内置 CLI `lceda-pro`，需在 PATH 中）
-- Node.js 18+（脚本为纯 JS，无需额外依赖）
+- Windows + PowerShell 7+（脚本在 EDA 客户端内执行，无需 Node.js / Python 依赖）
 
-### 跑通原理图最小闭环
+### 三条命令跑通（在仓库根目录执行，照抄即可）
 
 ```powershell
-# 1. 启动无头会话（返回 session id）
-lceda-pro open --headless true | Out-String
+# 1) 启动无头会话，取出 session id
+$session = ((lceda-pro open --headless true | Out-String) -split "`n" | Where-Object { $_ -match '"sessionId"' } | ConvertFrom-Json).value.sessionId
 
-# 2. 执行验证脚本（必须走 --code-file，命令行有 32KB 上限）
-lceda-pro invoke --session <SESSION_ID> --code-file "<仓库绝对路径>\verify\run_verify.js" --timeout 300000 |
-  Set-Content -Encoding UTF8 "<仓库绝对路径>\verify\verify_result.json"
+# 2) 执行验证脚本：自动新建带时间戳的唯一工程并回读校验 UUID；走 --code-file 避开 32KB 命令行上限
+lceda-pro invoke --session $session --code-file ".\verify\run_verify.js" --timeout 300000 | Set-Content -Encoding UTF8 ".\verify\verify_result.json"
 
-# 3. 看结论
-Get-Content ".\verify\verify_result.json" -Raw | ConvertFrom-Json |
-  Select-Object -ExpandProperty value | Select-Object verdict, totalMs
+# 3) 看结论（期望 verdict = PASS）
+(Get-Content ".\verify\verify_result.json" -Raw | ConvertFrom-Json).value | Select-Object verdict, totalMs, scope
 ```
 
-预期：`verdict = PASS`，`totalMs ≈ 4000~5000`。
+预期输出：`verdict = PASS`、`scope = schematic_min_closed_loop`；`project.mode = created`、`project.uuidReadbackMatched = true`；悬空引脚 `6→2→0`、违规对象 `7→3→1`（耗时随机器约 4~10 秒）。
 
-> ⚠️ 本脚本会在当前工程里新建图页。已知陷阱与对策见 [docs/known_pitfalls.md](docs/known_pitfalls.md)。
+> 脚本每次都会新建唯一工程（`Idea2PCB_验证_<UTC时间戳>_<随机4位>`），绝不复用或改写当前已打开的工程；若回读 `getCurrentProjectInfo` 的 UUID 不一致会立即中止。已知陷阱与对策见 [docs/known_pitfalls.md](docs/known_pitfalls.md)。
+>
+> 范围说明：上述只覆盖原理图侧最小闭环（选型样例 → 放置/连线 → DRC → 修复 → 复测）；需求闸与完整选型闸仍为规划中，见「现状（诚实版）」。
+
+### 跑案例 1（需求闸提示词，需模型 API 密钥）
+
+```powershell
+$env:DEEPSEEK_API_KEY = "你的密钥"   # 只放环境变量，禁止写进仓库
+python .\agent\run_case.py --case case1 --provider deepseek --model deepseek-chat --input .\tests\case1_requirement\input.txt
+```
+
+说明见 [agent/README.md](agent/README.md) 与 [tests/case1_requirement/README.md](tests/case1_requirement/README.md)。
 
 ---
 
@@ -86,6 +97,7 @@ Get-Content ".\verify\verify_result.json" -Raw | ConvertFrom-Json |
 │   ├── acceptance.md              # 目标验收表（本仓库的心脏）
 │   ├── signoff_boundary.md        # AI 不该签什么（主动声明边界）
 │   ├── known_pitfalls.md          # 已知陷阱与对策
+│   ├── pcb_link_plan.md           # PCB → 制造文件链路预研（API / 限制 / 回退）
 │   ├── model_matrix.md            # 多模型兼容性矩阵
 │   └── 作品说明书.md               # 面向评委的长文
 ├── schemas/factory_report.schema.json   # 出厂报告结构定义
@@ -132,6 +144,8 @@ git push
 | 焊点费 | 约 0.01 元 / 焊点 | 按官方实时报价 |
 
 算例：10 种不同的扩展件电阻 = 10 × 20 = **200 元换料费**，哪怕只做 5 块板；全部换成基础件 = **0 元**。
+
+价格来源（官方）：[基础库和扩展库的区别](https://www.jlc.com/portal/t7i38538.html)、[SMT 下单教程与收费口径](https://www.jlc.com/portal/q6i19326.html)、[嘉立创 SMT 收费明细（英文官方页）](https://jlcpcb.com/help/article/pcb-assembly-price)。
 
 打样核价要求：下单前必须把官方报价页截图存进 [output/](output/)，**以下单页实时报价为准，不许用上表直接下单**。
 
