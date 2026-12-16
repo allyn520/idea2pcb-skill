@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/allyn520/idea2pcb-skill/schemas/factory_report.schema.json",
+  "title": "Idea2PCB 出厂报告",
+  "description": "AI 给一块板签字放行的结构化凭证。没有本文件，不算完成出厂闸。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "generated_at",
+    "project",
+    "requirement_checklist",
+    "bom",
+    "drc",
+    "warnings",
+    "coverage",
+    "signoff"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "report_id": {
+      "type": "string",
+      "description": "报告唯一编号，建议 <日期>-<工程UUID短码>-<随机4位>",
+      "minLength": 8
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "uuid"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "uuid": { "type": "string", "description": "回读 getCurrentProjectInfo 得到的真实工程 UUID" },
+        "eda_version": { "type": "string" },
+        "skill_version": { "type": "string" }
+      }
+    },
+    "requirement_checklist": {
+      "type": "array",
+      "minItems": 1,
+      "description": "需求逐条打勾。每条必须来自冻结的需求卡。",
+      "items": {
+        "type": "object",
+        "required": ["id", "plain", "jargon", "verify_method", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "plain": { "type": "string", "description": "人话" },
+          "jargon": { "type": "string", "description": "行话" },
+          "verify_method": { "type": "string", "description": "这条需求怎么被机器判定" },
+          "result": { "type": "string", "enum": ["pass", "fail", "manual_confirm", "not_covered"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "bom": {
+      "type": "object",
+      "required": ["items", "hash"],
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["designator", "lcsc_id", "part_type"],
+            "additionalProperties": false,
+            "properties": {
+              "designator": { "type": "string" },
+              "lcsc_id": { "type": "string", "pattern": "^C\\d+$" },
+              "name": { "type": "string" },
+              "spec": { "type": "string" },
+              "part_type": { "type": "string", "enum": ["basic", "extended", "unknown"] },
+              "suggest_basic_alt": { "type": "string" }
+            }
+          }
+        },
+        "hash": { "type": "string", "description": "BOM 规范化后 sha256，用于证明报告与 BOM 对应" },
+        "options_count": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "rework_fee_cny": {
+          "type": "number",
+          "minimum": 0,
+          "description": "预估换料费 = 扩展件种类数 × 20（经济型）"
+        }
+      }
+    },
+    "drc": {
+      "type": "object",
+      "required": ["before", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "before": { "$ref": "#/$defs/drcSnapshot" },
+        "after": { "$ref": "#/$defs/drcSnapshot" }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "description": "残留告警，每条必须有归属，不许空描述",
+      "items": {
+        "type": "object",
+        "required": ["code", "message", "owner", "handling"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "owner": { "type": "string", "enum": ["platform", "user_decision", "tool_limit"] },
+          "handling": { "type": "string" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "生态指标，用于证明选型的可采购性",
+      "required": ["lcsc_coverage", "basic_ratio", "not_covered"],
+      "additionalProperties": false,
+      "properties": {
+        "lcsc_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "basic_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "not_covered": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "未覆盖检查项：电源极性、安规、EMC、降额散热、供应链真实性、结构装配"
+        }
+      }
+    },
+    "signoff": {
+      "type": "object",
+      "required": ["status", "risks_accepted", "signed_by", "signed_at"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "string", "enum": ["pass", "conditional_pass", "reject"] },
+        "risks_accepted": { "type": "array", "items": { "type": "string" } },
+        "signed_by": { "type": "string" },
+        "signed_at": { "type": "string", "format": "date-time" },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "drcSnapshot": {
+      "type": "object",
+      "required": ["violation_objects", "dangling_pins"],
+      "additionalProperties": false,
+      "properties": {
+        "violation_objects": { "type": "integer", "minimum": 0 },
+        "dangling_pins": { "type": "integer", "minimum": 0 },
+        "raw_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
