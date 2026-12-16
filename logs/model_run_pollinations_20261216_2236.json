@@ -1,0 +1,20 @@
+{
+  "provider": "pollinations",
+  "model_name": "openai",
+  "model_version": "",
+  "started_at": "2026-12-16T22:36:57+08:00",
+  "duration_ms": 1567,
+  "command": "python agent/run_case.py --case case1 --provider pollinations --model openai --input tests/case1_requirement/input.txt",
+  "input_case": "case1",
+  "input_digest": "5de80c0fcaeefde65fc0a21c39e4508b79d390b2108b0b92ffbf43eda80d4c65",
+  "output_digest": "",
+  "output_path": "",
+  "result": "fail",
+  "fail_reason": "HTTP 400：{\"success\":false,\"error\":{\"message\":\"Invalid model or alias: \\\"openai/gpt-6-luna:classic\\\". Must be a valid model name or alias.\",\"code\":\"BAD_REQUEST\",\"timestamp\":\"2026-12-16T14:35:41.354Z\"},\"status\":400}",
+  "input_excerpt": "我想做个能测土壤湿度的小东西，放阳台上养花用。插电就能用，最好能连手机看，能用就行。预算别太贵，越便宜越好。",
+  "output_excerpt": "",
+  "response_id": "",
+  "usage": null,
+  "api_endpoint": "https://text.pollinations.ai/openai",
+  "raw_response": "{\"success\":false,\"error\":{\"message\":\"Invalid model or alias: \\\"openai/gpt-6-luna:classic\\\". Must be a valid model name or alias.\",\"code\":\"BAD_REQUEST\",\"timestamp\":\"2026-12-16T14:35:41.354Z\"},\"status\":400}"
+}

@@ -26,3 +26,13 @@
 1. **密钥一律脱敏**，出现 `sk-` / `Bearer` 之类的字段必须打码后再提交。
 2. 失败也要写日志，`fail_reason` 写清是接口不兼容、工具调用不支持，还是输出不合规。
 3. 日志是兼容性矩阵的唯一证据来源，`docs/model_matrix.md` 的每一行都要能指回一个日志文件。
+
+## 现有日志（2026-12-16）
+
+| 文件 | provider / model_name | result | 说明 |
+|---|---|---|---|
+| `model_run_deepseek_20261216_2241.json` | deepseek / deepseek-chat | fail | 缺少环境变量 `DEEPSEEK_API_KEY`，未发起请求（`duration_ms=0`） |
+| `model_run_pollinations_20261216_2236.json` | pollinations / openai | fail | 匿名网关上游返回 HTTP 400：`Invalid model or alias: "openai/gpt-6-luna:classic"` |
+
+> 两条都是**失败日志**，只证明调用脚本与日志格式可用，不能计入模型兼容性矩阵，也不能把需求闸标为「已验证」。配置 `DEEPSEEK_API_KEY` 后重跑：
+> `python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt`
