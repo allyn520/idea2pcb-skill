@@ -1,4 +1,4 @@
-# Idea2PCB · 从想法到打样（Skill 库）
+# Idea2PCB · 从想法到制造文件可下单（Skill 库）
 
 > 不是"AI 帮你画板"，是 **"AI 给这块板签字放行"**。
 
@@ -20,7 +20,7 @@
 
 **这个仓库解决谁的什么问题**：给有硬件想法、但不知道怎么选器件、怎么开工程的零基础用户（学生、爱好者、软件转硬件）一条从大白话到可下单 PCB 的路径——不只给设计，还给每条需求都有证据的"签字放行"。同时把验收表、出厂报告 Schema、已知陷阱与原理图验证脚本开源，供想给 EDA 流程加一道"可判定质量闸门"的开发者直接复用（能力现状以下表为准，未实现的不宣称）。
 
-我们只做到 **PCB 可下单无报错**，不承诺"板子点亮"。这是与「AI 接管嵌入式开发全流程」类作品的分工：他们管板子到手之后，我们管板子存在之前。
+我们只做到 **制造文件可下单**（Gerber / BOM / 坐标文件 + 下单页报价截图，不支付、不下单、不采购），不承诺硬件成品交付。这是与「AI 接管嵌入式开发全流程」类作品的分工：他们管板子到手之后，我们管板子存在之前。
 
 ### 三道闸门
 
@@ -36,11 +36,11 @@
 
 | 能力 | 状态 | 证据 |
 |---|---|---|
-| 原理图侧最小闭环（选型样例 / 放器件 / 连线 / DRC / No-Connect 修复 / 复测 / 强制新建唯一工程 + UUID 回读） | ✅ 已验证 | [verify/verify_result.json](verify/verify_result.json)：22 步全过，8775 ms，悬空引脚 6→2→0，违规对象 7→3→1，`project.uuidReadbackMatched=true`（初版基线 4156 ms 留存于 [verify/verify_result_20261216_baseline.json](verify/verify_result_20261216_baseline.json)） |
-| 需求闸 | 🟡 实现未验证 | 提示词 v1 + `agent/run_case.py` + 输入样例已就绪；缺一次成功的模型运行日志（`logs/` 两条 fail：缺 `DEEPSEEK_API_KEY`；匿名网关 HTTP 400） |
-| 完整选型闸（2~3 套方案 + 价格 + 库存） | ❌ 未实现 | 当前只按 2 个写死编号检索（见 [docs/acceptance.md](docs/acceptance.md) S2~S5） |
-| 出厂报告（结构化签核文件） | ❌ 未实现 | 当前只有验证结果 JSON，不是 `factory_report.schema.json` 产物 |
-| AI 模型接入 | 🟡 代码已落地、无成功日志 | [agent/](agent/) + [logs/](logs/)；状态见 [docs/acceptance.md](docs/acceptance.md) E2 |
+| 原理图侧最小闭环（选型样例 / 放器件 / 连线 / DRC / No-Connect 修复 / 复测 / 强制新建唯一工程 + UUID 回读） | ✅ 已验证 | [verify/verify_result.json](verify/verify_result.json)：22 步全过，悬空引脚 6→2→0，违规对象 7→3→1，`project.uuidReadbackMatched=true`；耗时以该文件 `totalMs` 为准（约 4~13 秒，随机器与新建工程波动） |
+| 需求闸（案例 1：大白话 → 需求卡） | ✅ 已验证 | [logs/model_run_deepseek_20261217_2210.json](logs/model_run_deepseek_20261217_2210.json)：`result=pass`，`model_version=deepseek-flash`，`usage.total_tokens=1837`，产出 [output_requirement_card.json](tests/case1_requirement/output_requirement_card.json)（5 条需求 + 3 条追问） |
+| 选型闸（2~3 套 BOM + 换料费 + 基础件替代） | 🟡 样例已验证，未接实时价格/库存 | `agent/build_bom.ps1` 生成 `tests/case2_bom/output_bom.json`（2 套方案：全基础件换料费 0 / 含 1 种扩展件换料费 20 且给出 `suggest_basic_alt=C25804`）；`agent/selftest_bom.ps1` 17 项全过；真实 C 编号与分类见 `tests/case2_bom/parts_catalog.json`；未接需求卡与实时商城数据（S2~S5 已验证，S1/S6 仍未实现） |
+| 出厂报告（结构化签核文件） | ✅ 结构已验证（原理图侧样本） | `agent/build_factory_report.ps1` 由 `verify/verify_result.json` 生成 `output/factory_report.json`，`agent/validate_factory_report.ps1` 过 `schemas/factory_report.schema.json` 校验；`agent/selftest_report.ps1` 27 项全过（含 9 项篡改必报错）；`signed_by` 仍为 TODO 草稿，人工签核未完成 |
+| AI 模型接入 | ✅ 已验证（需求闸案例 1） | [agent/](agent/) 双版本运行器（`run_case.ps1` / `run_case.py`）+ [logs/](logs/) 成功日志；状态见 [docs/acceptance.md](docs/acceptance.md) E2 |
 | PCB → Gerber / BOM / 坐标文件 → 下单 | ❌ 未开始 | 链路预研见 [docs/pcb_link_plan.md](docs/pcb_link_plan.md) |
 | 多模型兼容性矩阵 | ❌ 未开始 | 见 [docs/model_matrix.md](docs/model_matrix.md) |
 
@@ -53,7 +53,8 @@
 ### 环境
 
 - 嘉立创 EDA 专业版客户端 **V4.1.70+**（内置 CLI `lceda-pro`，需在 PATH 中）
-- Windows + PowerShell 7+（脚本在 EDA 客户端内执行，无需 Node.js / Python 依赖）
+- Windows + PowerShell 7+：原理图验证脚本在 EDA 客户端内执行，不需要 Node.js / Python
+- 案例 1（需求闸）两版等价：**PowerShell 版 `agent/run_case.ps1`** 只需 PowerShell 7（本机推荐）；Python 版 `agent/run_case.py` 需 Python 3.10+，两版日志字段与断言完全一致
 
 ### 三条命令跑通（在仓库根目录执行，照抄即可）
 
@@ -68,17 +69,26 @@ lceda-pro invoke --session $session --code-file ".\verify\run_verify.js" --timeo
 (Get-Content ".\verify\verify_result.json" -Raw | ConvertFrom-Json).value | Select-Object verdict, totalMs, scope
 ```
 
-预期输出：`verdict = PASS`、`scope = schematic_min_closed_loop`；`project.mode = created`、`project.uuidReadbackMatched = true`；悬空引脚 `6→2→0`、违规对象 `7→3→1`（耗时随机器约 4~10 秒）。
+预期输出：`verdict = PASS`、`scope = schematic_min_closed_loop`；`project.mode = created`、`project.uuidReadbackMatched = true`；悬空引脚 `6→2→0`、违规对象 `7→3→1`（耗时随机器与新建工程约 4~13 秒，以输出文件 `totalMs` 为准）。
 
 > 脚本每次都会新建唯一工程（`Idea2PCB_验证_<UTC时间戳>_<随机4位>`），绝不复用或改写当前已打开的工程；若回读 `getCurrentProjectInfo` 的 UUID 不一致会立即中止。已知陷阱与对策见 [docs/known_pitfalls.md](docs/known_pitfalls.md)。
 >
-> 范围说明：上述只覆盖原理图侧最小闭环（选型样例 → 放置/连线 → DRC → 修复 → 复测）；需求闸与完整选型闸仍为规划中，见「现状（诚实版）」。
+> 范围说明：上述只覆盖原理图侧最小闭环（选型样例 → 放置/连线 → DRC → 修复 → 复测）；需求闸案例 1 已真实调用模型验证（见下），选型闸样例生成器与出厂报告生成器见 [agent/README.md](agent/README.md)，均不等于整板全链路完成，见「现状（诚实版）」。
 
 ### 跑案例 1（需求闸提示词，需模型 API 密钥）
 
 ```powershell
-$env:DEEPSEEK_API_KEY = "你的密钥"   # 只放环境变量，禁止写进仓库
+# 密钥只放当前会话的环境变量，禁止写进仓库/日志/截图（Windows PowerShell 7）
+$env:DEEPSEEK_API_KEY = "你的密钥"
+
+# PowerShell 版（本机推荐；max_tokens 已内置 6000，日志里的 model_version 取响应真实回显）
+pwsh -NoProfile -File .\agent\run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\case1_requirement\input.txt
+
+# 等价 Python 版（Python 3.10+，与 ps1 版同样的日志字段与断言）
 python .\agent\run_case.py --case case1 --provider deepseek --model deepseek-chat --input .\tests\case1_requirement\input.txt
+
+# 不调用模型、不需要密钥的离线自测（校验需求卡断言 / 缺密钥路径 / 标准答案 / 密钥扫描）
+pwsh -NoProfile -File .\agent\selftest.ps1
 ```
 
 说明见 [agent/README.md](agent/README.md) 与 [tests/case1_requirement/README.md](tests/case1_requirement/README.md)。
@@ -147,7 +157,7 @@ git push
 
 价格来源（官方）：[基础库和扩展库的区别](https://www.jlc.com/portal/t7i38538.html)、[SMT 下单教程与收费口径](https://www.jlc.com/portal/q6i19326.html)、[嘉立创 SMT 收费明细（英文官方页）](https://jlcpcb.com/help/article/pcb-assembly-price)。
 
-打样核价要求：下单前必须把官方报价页截图存进 [output/](output/)，**以下单页实时报价为准，不许用上表直接下单**。
+核价要求：导出制造文件后，必须把官方下单页/报价页截图存进 [output/](output/)，截完即关闭、**不支付、不下单**；**以下单页实时报价为准，不许用上表直接下单**。
 
 ---
 
@@ -156,7 +166,7 @@ git push
 | 指标 | 定义 | 当前 |
 |---|---|---|
 | C 编号覆盖率 | BOM 中带立创 C 编号的器件占比 | 100%（3/3，样本过小） |
-| 基础件占比 | 可用基础件实现的器件占比 | 100%（2/2） |
+| 基础件占比 | 可用基础件实现的器件占比 | 100%（方案 A：3/3）；方案 B：2/3（演示扩展件） |
 | 预估换料费 | 扩展件种类数 × 20 元 | 0 元 |
 | 一次下单就绪率 | 首次生成即通过全部闸门的比例 | 待测 |
 

@@ -2,11 +2,19 @@
 
 > 赛道硬门槛：AI Agent 赛道必须接入模型，且提供**可复现运行记录**（厂商、模型名、版本、输入、输出、时间、运行命令）。
 
-## 当前结构（2026-12-16）
+## 当前结构（2026-12-17）
 
 ```
 agent/
-├── run_case.py            # 统一入口（本版实现 --case case1）
+├── run_case.ps1              # 模型运行 PowerShell 版（本机推荐，与 py 版等价）
+├── run_case.py               # 模型运行 Python 版（Python 3.10+，等价）
+├── lib_requirement_card.ps1  # PowerShell 版校验/哈希/JSON 提取公共函数
+├── selftest.ps1              # 需求闸离线自测（22 项，不需要密钥、不联网）
+├── build_bom.ps1             # B-05 案例 2 BOM 生成器（≥2 套方案、换料费、扩展件替代）
+├── selftest_bom.ps1          # BOM 生成器离线自测（17 项）
+├── build_factory_report.ps1  # B-06 出厂报告生成器（读取 verify_result + 需求卡）
+├── validate_factory_report.ps1 # 按 schemas/factory_report.schema.json 校验报告
+├── selftest_report.ps1       # 出厂报告离线自测（27 项，含 9 项篡改必报错）
 ├── prompts/
 │   └── requirement_gate.md  # 需求闸提示词模板 v1（需求卡 + questions + 不确认不冻结）
 └── README.md
@@ -15,14 +23,32 @@ logs/
 └── README.md
 tests/case1_requirement/
 ├── input.txt
-├── output_requirement_card.json   # 成功运行时生成
+├── output_requirement_card.json   # 成功运行产出（2026-12-17）
+├── standard_answer_*.json         # A-06 手写标准答案（土壤湿度 / 浇花提醒）
 └── README.md
+tests/case2_bom/
+├── parts_catalog.json             # 真实 C 编号目录（2026-12-17 人工核对）
+├── demand.json                    # 2 套方案定义
+└── output_bom.json                # 生成结果（方案 A 换料费 0 / 方案 B 换料费 20）
+output/factory_report.json         # 出厂报告样例（schema 校验通过，signed_by=TODO 草稿）
 ```
 
-## 状态（如实）
+## 状态（如实，2026-12-17）
 
-- `agent/run_case.py` 与 `agent/prompts/requirement_gate.md` 已落地并可在缺密钥时正确落失败日志；**尚未取得一次成功的模型运行日志**（本机无 `DEEPSEEK_API_KEY`，匿名网关 `pollinations` 上游返回 400），证据见 `logs/` 下两条 `result=fail` 日志。
-- 所以 R1~R3 目前只能标「实现未验证」，不能标「已验证」。配置任一密钥后按下面命令重跑即可闭环。
+- **B-04 已通过**：`agent/run_case.ps1` 真实调用 DeepSeek 成功，日志 `logs/model_run_deepseek_20261217_2210.json`：`result=pass`、`model_version=deepseek-flash`、`usage.total_tokens=1837`、`output_digest=1db3037d…`；需求卡输出见 `tests/case1_requirement/output_requirement_card.json`（5 条需求 + 3 条追问，断言 0 错误）。R1~R3 / E2 升为「已验证」。
+- **B-05 已完成样例**：`agent/build_bom.ps1` + `tests/case2_bom/output_bom.json`，2 套方案、真实 C 编号（C25804/C98220/C14663）、换料费=扩展件种类×20 可复算、扩展件给基础件替代；`selftest_bom.ps1` 17 项全过。未接实时价格/库存（不编造价格）。
+- **B-06/C-05 已完成样例**：`agent/build_factory_report.ps1` 读取 `verify/verify_result.json`（22 步）生成 `output/factory_report.json`（项目 UUID、BOM hash、DRC 前后 7/6→1/0、告警 owner=platform、签核栏字段齐全但 `signed_by` 为 TODO 草稿），`validate_factory_report.ps1` 过 schema；`selftest_report.ps1` 27 项全过（9 项篡改必报错）。F4/F5/F7 升级，F6 仍「实现未验证」（无真人签核）。
+- **先自测、后上传**：不调用模型也能验证——`pwsh -NoProfile -File agent/selftest.ps1`（22 项）、`agent/selftest_bom.ps1`（17 项）、`agent/selftest_report.ps1`（27 项）；只有需要"真实模型运行日志"这条验收证据时才需要用 `DEEPSEEK_API_KEY` 调一次模型。
+- Python 版 `agent/run_case.py` 保留（评委环境可能有 Python 3.10+）；两版日志字段与断言一致。`run_case.ps1` 参数用 `-InputFile`（`$input` 在 PowerShell 里是保留自动变量），其余参数与 py 版一一对应。
+- 首次失败日志 `logs/model_run_deepseek_20261217_2209.json` 保留：当时脚本已收到 `deepseek-flash` 响应，但 PowerShell 把单元素 `choices` 数组展开导致误判，修复 `lib_requirement_card.ps1` 后重跑通过。
+
+## 实测到的 DeepSeek 接口特性（2026-12-17）
+
+| 项 | 实测 | 脚本处理 |
+|---|---|---|
+| 模型名回显 | 请求 `model=deepseek-chat`，响应顶层 `model` 返回 **`deepseek-flash`** | 日志 `model_version` 取响应 `model` 值，不手填、不猜 |
+| 推理模型空内容 | 该模型先输出推理内容；`max_tokens` 过小时 `content` 可能为空字符串 | 调用显式带 `max_tokens`（默认 6000）；若 `content` 为空，记 `fail_reason="content 为空（推理 token 占用）"` 并最多重试 2 次，不把空内容当需求卡 |
+| 密钥 | 只从环境变量 `DEEPSEEK_API_KEY` 读取 | 不进命令行、不进日志；日志落盘前对密钥前缀形态 / `Bearer` 形态脱敏 |
 
 ## 接入方案（B-01，2026-12-16）
 
@@ -33,7 +59,7 @@ tests/case1_requirement/
 | 厂商 | 深度求索 DeepSeek 官方开放平台（`https://api.deepseek.com`） |
 | 模型 | `deepseek-chat`（DeepSeek-V3 系列对话模型；实际版本以 API 响应 `model` 字段为准，写入日志 `model_version`，不手填） |
 | 接口 | OpenAI 兼容 `POST /chat/completions`，`stream=false` |
-| 调用方式 | `python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt` |
+| 调用方式 | PowerShell（推荐）：`pwsh -NoProfile -File agent/run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile tests/case1_requirement/input.txt`；Python（等价）：`python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt` |
 | 密钥 | 只从环境变量 `DEEPSEEK_API_KEY` 读取；禁止写进仓库、日志、命令行参数 |
 | 超时 | 120 秒（`--timeout` 可调） |
 
@@ -56,7 +82,7 @@ tests/case1_requirement/
 |---|---|
 | `provider` | 命令行 `--provider`（deepseek / openai-compatible / pollinations） |
 | `model_name` | 请求里的模型名（如 `deepseek-chat`） |
-| `model_version` | API 响应顶层的 `model` 字段（服务端返回，不手填；失败时为空串） |
+| `model_version` | API 响应顶层的 `model` 字段（服务端返回，不手填；2026-12-17 实测回显 `deepseek-flash`；失败时为空串） |
 | `started_at` | 发起请求的本地时间（ISO8601，带时区） |
 | `duration_ms` | 整个命令耗时（毫秒） |
 | `command` | 完整复现命令（含参数；无密钥） |
