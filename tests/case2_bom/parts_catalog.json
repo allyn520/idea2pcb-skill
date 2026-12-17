@@ -1,0 +1,50 @@
+{
+  "catalog_version": "2026-12-17",
+  "note": "真实立创 C 编号；part_class 依据 jlc-smt.com 商品页 2026-12-17 的“基础库/扩展库”标记人工核对，状态会变动，下单前须以实时页面为准；不含价格（价格以立创下单页实时报价为准，不在此杜撰）。",
+  "parts": [
+    {
+      "lcsc_id": "C25804",
+      "name": "0603WAF1002T5E",
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "value": "10kΩ",
+      "package": "0603",
+      "spec": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+      "part_class": "Basic",
+      "source_url": "https://www.jlc-smt.com/lcsc/detail/C25804.html",
+      "verified_at": "2026-12-17"
+    },
+    {
+      "lcsc_id": "C98220",
+      "name": "RC0603FR-0710KL",
+      "manufacturer": "YAGEO(国巨)",
+      "value": "10kΩ",
+      "package": "0603",
+      "spec": "10KΩ ±1% 0603 厚膜电阻",
+      "part_class": "Extended",
+      "source_url": "https://www.jlc-smt.com/lcsc/detail/C98220.html",
+      "verified_at": "2026-12-17"
+    },
+    {
+      "lcsc_id": "C14663",
+      "name": "CC0603KRX7R9BB104",
+      "manufacturer": "YAGEO(国巨)",
+      "value": "100nF",
+      "package": "0603",
+      "spec": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+      "part_class": "Basic",
+      "source_url": "https://www.jlc-smt.com/lcsc/detail/C14663.html",
+      "verified_at": "2026-12-17"
+    },
+    {
+      "lcsc_id": "C49678",
+      "name": "CC0805KRX7R9BB104",
+      "manufacturer": "YAGEO(国巨)",
+      "value": "100nF",
+      "package": "0805",
+      "spec": "100nF ±10% 50V X7R 0805",
+      "part_class": "Basic",
+      "source_url": "https://www.jlc-smt.com/lcsc/detail/C49678.html",
+      "verified_at": "2026-12-17"
+    }
+  ]
+}
