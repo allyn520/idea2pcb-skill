@@ -1,0 +1,935 @@
+{
+  "verdict": "PASS",
+  "scope": "pcb_to_manufacturing_files",
+  "steps": [
+    {
+      "name": "select_C25804",
+      "ok": true,
+      "detail": {
+        "ms": 424,
+        "value": {
+          "name": "0603WAF1002T5E",
+          "supplierPart": "C25804",
+          "partClass": "Basic Part",
+          "footprint": "0603",
+          "intoBom": "yes"
+        }
+      }
+    },
+    {
+      "name": "select_C14663",
+      "ok": true,
+      "detail": {
+        "ms": 900,
+        "value": {
+          "name": "CC0603KRX7R9BB104",
+          "supplierPart": "C14663",
+          "partClass": "Basic Part",
+          "footprint": "0603",
+          "intoBom": "yes"
+        }
+      }
+    },
+    {
+      "name": "createIsolatedProject",
+      "ok": true,
+      "detail": {
+        "ms": 4145,
+        "value": {
+          "requestedName": "Idea2PCB_PCB验证_20261217143759_q3qo",
+          "uuid": "731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7",
+          "openProjectReturned": true,
+          "attempts": 1,
+          "previouslyOpen": null
+        }
+      }
+    },
+    {
+      "name": "verifyProjectUuid",
+      "ok": true,
+      "detail": {
+        "ms": 31,
+        "value": {
+          "uuid": "731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7",
+          "friendlyName": "Idea2PCB_PCB验证_20261217143759_q3qo",
+          "matched": true
+        }
+      }
+    },
+    {
+      "name": "createSchematic",
+      "ok": true,
+      "detail": {
+        "ms": 3483,
+        "value": "45dca3860bddc998"
+      }
+    },
+    {
+      "name": "waitProjectReady",
+      "ok": true,
+      "detail": {
+        "ms": 0,
+        "value": true
+      }
+    },
+    {
+      "name": "getSchematicInfo",
+      "ok": true,
+      "detail": {
+        "ms": 2,
+        "value": {
+          "name": "Schematic1",
+          "page": {
+            "name": "P1",
+            "uuid": "e916bd20b405fd58"
+          }
+        }
+      }
+    },
+    {
+      "name": "openSchematicDocument",
+      "ok": true,
+      "detail": {
+        "ms": 1920,
+        "value": {
+          "tabId": "e916bd20b405fd58@731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7",
+          "ready": true
+        }
+      }
+    },
+    {
+      "name": "place_R1",
+      "ok": true,
+      "detail": {
+        "ms": 563,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "f293c0ec45a13cc3",
+            "designator": "R1"
+          }
+        }
+      }
+    },
+    {
+      "name": "read_R1",
+      "ok": true,
+      "detail": {
+        "ms": 8,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "f293c0ec45a13cc3",
+            "designator": "R1",
+            "x": 100,
+            "y": 100,
+            "rotation": 0,
+            "mirror": false,
+            "subPartName": "0603WAF1002T5E.1",
+            "properties": {
+              "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+              "Supplier Part": "C25804",
+              "Manufacturer": "UNI-ROYAL(厚声)",
+              "Manufacturer Part": "0603WAF1002T5E",
+              "Supplier Footprint": "0603",
+              "JLCPCB Part Class": "Basic Part",
+              "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+              "Supplier": "LCSC",
+              "Add into BOM": "yes",
+              "Convert to PCB": "yes",
+              "Symbol": "0ae761ef18d7317c",
+              "Designator": "R1",
+              "Footprint": "0e907662289ac818",
+              "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+              "3D Model Title": "R0603",
+              "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+              "Type": "厚膜电阻",
+              "Value": "10kΩ",
+              "Tolerance": "±1%",
+              "Power(Watts)": "100mW",
+              "Voltage-Supply(Max)": "75V",
+              "Temperature Coefficient": "±100ppm/℃",
+              "Operating Temperature": "-55℃~+155℃",
+              "Name": "={Value}",
+              "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+              "Device": "fc24fb0e4d95c0e2",
+              "Unique ID": "gge1",
+              "Reuse Block": "",
+              "Group ID": "",
+              "Channel ID": ""
+            },
+            "pins": [
+              {
+                "pinId": "f293c0ec45a13cc3-e3",
+                "pinNumber": "2",
+                "pinName": "2",
+                "x": 120,
+                "y": 100
+              },
+              {
+                "pinId": "f293c0ec45a13cc3-e7",
+                "pinNumber": "1",
+                "pinName": "1",
+                "x": 80,
+                "y": 100
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "place_R2",
+      "ok": true,
+      "detail": {
+        "ms": 5,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "a0adf216f27ce08d",
+            "designator": "R2"
+          }
+        }
+      }
+    },
+    {
+      "name": "read_R2",
+      "ok": true,
+      "detail": {
+        "ms": 2,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "a0adf216f27ce08d",
+            "designator": "R2",
+            "x": 100,
+            "y": 160,
+            "rotation": 0,
+            "mirror": false,
+            "subPartName": "0603WAF1002T5E.1",
+            "properties": {
+              "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+              "Supplier Part": "C25804",
+              "Manufacturer": "UNI-ROYAL(厚声)",
+              "Manufacturer Part": "0603WAF1002T5E",
+              "Supplier Footprint": "0603",
+              "JLCPCB Part Class": "Basic Part",
+              "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+              "Supplier": "LCSC",
+              "Add into BOM": "yes",
+              "Convert to PCB": "yes",
+              "Symbol": "0ae761ef18d7317c",
+              "Designator": "R2",
+              "Footprint": "0e907662289ac818",
+              "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+              "3D Model Title": "R0603",
+              "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+              "Type": "厚膜电阻",
+              "Value": "10kΩ",
+              "Tolerance": "±1%",
+              "Power(Watts)": "100mW",
+              "Voltage-Supply(Max)": "75V",
+              "Temperature Coefficient": "±100ppm/℃",
+              "Operating Temperature": "-55℃~+155℃",
+              "Name": "={Value}",
+              "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+              "Device": "fc24fb0e4d95c0e2",
+              "Unique ID": "gge2",
+              "Reuse Block": "",
+              "Group ID": "",
+              "Channel ID": ""
+            },
+            "pins": [
+              {
+                "pinId": "a0adf216f27ce08d-e3",
+                "pinNumber": "2",
+                "pinName": "2",
+                "x": 120,
+                "y": 160
+              },
+              {
+                "pinId": "a0adf216f27ce08d-e7",
+                "pinNumber": "1",
+                "pinName": "1",
+                "x": 80,
+                "y": 160
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "place_C1",
+      "ok": true,
+      "detail": {
+        "ms": 406,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "c7e9e7f6ffa23892",
+            "designator": "C1"
+          }
+        }
+      }
+    },
+    {
+      "name": "read_C1",
+      "ok": true,
+      "detail": {
+        "ms": 14,
+        "value": {
+          "ok": true,
+          "value": {
+            "primitiveId": "c7e9e7f6ffa23892",
+            "designator": "C1",
+            "x": 200,
+            "y": 100,
+            "rotation": 0,
+            "mirror": false,
+            "subPartName": "CC0603KRX7R9BB104.1",
+            "properties": {
+              "LCSC Part Name": "100nF ±10% 50V",
+              "Supplier Part": "C14663",
+              "Manufacturer": "YAGEO(国巨)",
+              "Manufacturer Part": "CC0603KRX7R9BB104",
+              "Supplier Footprint": "0603",
+              "JLCPCB Part Class": "Basic Part",
+              "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+              "Supplier": "LCSC",
+              "Add into BOM": "yes",
+              "Convert to PCB": "yes",
+              "Symbol": "cf0c834d1d872fc6",
+              "Designator": "C1",
+              "Footprint": "93c45df8fe7f610d",
+              "3D Model": "ac125912035d415993ca9572d50418b1",
+              "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+              "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+              "Value": "100nF",
+              "Tolerance": "±10%",
+              "Voltage Rating": "50V",
+              "Temperature Coefficient": "X7R",
+              "Name": "CC0603KRX7R9BB104",
+              "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+              "Device": "6d2c0bf268ed107f",
+              "Unique ID": "gge3",
+              "Reuse Block": "",
+              "Group ID": "",
+              "Channel ID": ""
+            },
+            "pins": [
+              {
+                "pinId": "c7e9e7f6ffa23892-e1",
+                "pinNumber": "1",
+                "pinName": "1",
+                "x": 180,
+                "y": 100
+              },
+              {
+                "pinId": "c7e9e7f6ffa23892-e7",
+                "pinNumber": "2",
+                "pinName": "2",
+                "x": 220,
+                "y": 100
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "sch_drc_stage0",
+      "ok": true,
+      "detail": {
+        "ms": 139,
+        "value": {
+          "count": 1,
+          "targetsTotal": 4,
+          "floatingPins": 4,
+          "rules": [
+            "CHECKFLOATPIN"
+          ],
+          "items": [
+            {
+              "type": "warn",
+              "rule": "CHECKFLOATPIN",
+              "targets": [
+                "R1",
+                "R1",
+                "R2",
+                "R2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "sch_consistent",
+      "ok": true,
+      "detail": {
+        "ms": 224,
+        "value": {
+          "ok": true,
+          "timeout": false,
+          "startTime": 1797518290548,
+          "endTime": 1797518290771
+        }
+      }
+    },
+    {
+      "name": "selfHeal_noConnect",
+      "ok": true,
+      "detail": {
+        "ms": 8,
+        "value": [
+          {
+            "pin": "1",
+            "ok": true
+          },
+          {
+            "pin": "2",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "sch_consistent_after",
+      "ok": true,
+      "detail": {
+        "ms": 762,
+        "value": {
+          "ok": true,
+          "timeout": false,
+          "startTime": 1797518290779,
+          "endTime": 1797518291541
+        }
+      }
+    },
+    {
+      "name": "sch_drc_stage2",
+      "ok": true,
+      "detail": {
+        "ms": 142,
+        "value": {
+          "count": 1,
+          "targetsTotal": 1,
+          "floatingPins": 0,
+          "rules": [
+            "ATTRMATCHCODE"
+          ],
+          "items": [
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "targets": [
+                "C1($1I4)"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "createPcb",
+      "ok": true,
+      "detail": {
+        "ms": 151,
+        "value": {
+          "pcbUuid": "fca904d3b420520b",
+          "name": "PCB2",
+          "parentProjectUuid": "731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7"
+        }
+      }
+    },
+    {
+      "name": "linkSchematicAndPcbToBoard",
+      "ok": true,
+      "detail": {
+        "ms": 800,
+        "value": {
+          "boardName": "Board1_1",
+          "schematicUuid": "45dca3860bddc998",
+          "pcbUuid": "fca904d3b420520b"
+        }
+      }
+    },
+    {
+      "name": "openAndActivatePcb",
+      "ok": true,
+      "detail": {
+        "ms": 6019,
+        "value": {
+          "tabId": "fca904d3b420520b@731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7",
+          "ready": true,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "importChanges",
+      "ok": true,
+      "detail": {
+        "ms": 5986,
+        "value": {
+          "ok": true,
+          "primitiveIds": [
+            "4916b55b21350754",
+            "c966f7e3760c2fd0",
+            "4ab9279b8ecce7c3"
+          ],
+          "designators": [
+            "C1",
+            "R1",
+            "R2"
+          ],
+          "components": 3,
+          "netlistLength": 6240,
+          "netlistExcerpt": "{\n  \"version\": \"2.0.0\",\n  \"projectId\": \"731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7\",\n  \"components\": {\n    \"gge3\": {\n      \"props\": {\n        \"Footprint\": \"93c45df8fe7f610d\",\n        \"Designator\": \"C1\",\n        \"LCSC Part Name\": \"100nF ±10% 50V\",\n        \"Supplier Part\": \"C14663\",\n        \"Manufacturer\": \"YAGEO(国巨)\",\n        \"Manufacturer Part\": \"CC0603KRX7R9BB104\",\n        \""
+        }
+      }
+    },
+    {
+      "name": "autoLayout",
+      "ok": true,
+      "detail": {
+        "ms": 2012,
+        "value": {
+          "jobId": "autoroute-1",
+          "state": "completed",
+          "progress": 100
+        }
+      }
+    },
+    {
+      "name": "placeComponents",
+      "ok": true,
+      "detail": {
+        "ms": 576,
+        "value": {
+          "spacing": 250,
+          "placedPos": [
+            {
+              "designator": "C1",
+              "x": 0,
+              "y": -300,
+              "rotation": 0
+            },
+            {
+              "designator": "R1",
+              "x": 250,
+              "y": -300,
+              "rotation": 0
+            },
+            {
+              "designator": "R2",
+              "x": 500,
+              "y": -300,
+              "rotation": 0
+            }
+          ],
+          "readback": [
+            {
+              "designator": "C1",
+              "x": 0,
+              "y": -300
+            },
+            {
+              "designator": "R1",
+              "x": 250,
+              "y": -300
+            },
+            {
+              "designator": "R2",
+              "x": 500,
+              "y": -300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "createBoardOutline",
+      "ok": true,
+      "detail": {
+        "ms": 74,
+        "value": {
+          "primitiveId": "1c127c039baef8cf",
+          "layer": 11,
+          "bounds": {
+            "minX": -150,
+            "minY": -450,
+            "maxX": 650,
+            "maxY": -150
+          },
+          "source": [
+            "R",
+            -150,
+            -150,
+            800,
+            300,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "autoRoute",
+      "ok": true,
+      "detail": {
+        "ms": 2542,
+        "value": {
+          "jobId": "fe-auto-mxrnzmyh-8ha5b5",
+          "state": "completed",
+          "progress": 100,
+          "mode": "ultra-fast"
+        }
+      }
+    },
+    {
+      "name": "pcbDrcCheck",
+      "ok": true,
+      "detail": {
+        "ms": 2068,
+        "value": {
+          "boolGate": true,
+          "detailTopLength": 0,
+          "details": []
+        }
+      }
+    },
+    {
+      "name": "exportManufacturingFiles",
+      "ok": true,
+      "detail": {
+        "ms": 1067,
+        "value": {
+          "files": [
+            {
+              "key": "gerber_sample",
+              "target": "gerber_sample.zip",
+              "name": "gerber_sample",
+              "type": "application/zip",
+              "size": 10267
+            },
+            {
+              "key": "bom_sample",
+              "target": "bom_sample.csv",
+              "name": "bom_sample.csv",
+              "type": "text/csv",
+              "size": 494
+            },
+            {
+              "key": "pick_place_sample",
+              "target": "pick_place_sample.csv",
+              "name": "pick_place_sample",
+              "type": "text/csv",
+              "size": 1458
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "getOrderUrls",
+      "ok": true,
+      "detail": {
+        "ms": 1349,
+        "value": {
+          "pcb": {
+            "url": "https://pcb.jlc.com/newOrder/#/pcb/edaOrderTransfer?eadLink=2&uuid=9e615348852d4177a1a6a1d0df3d5aea&from=eda-pro&edaActivity=null&source=eda_menu_export_pcb"
+          },
+          "smt": {
+            "url": "https://www.jlc-smt.com/bom?uuid=d92f5b09507c4636ac042cfc40e84686&from=eda-pro"
+          },
+          "paid": false,
+          "ordered": false,
+          "note": "仅生成下单页 URL，不支付、不下单；截图由人工完成"
+        }
+      }
+    }
+  ],
+  "gates": {
+    "selection": {
+      "ok": true,
+      "items": 2
+    },
+    "design": {
+      "ok": true,
+      "components": 3,
+      "wires": [
+        {
+          "net": "SIG",
+          "ok": true,
+          "attempt": 1
+        },
+        {
+          "net": "GND",
+          "ok": true,
+          "attempt": 1
+        }
+      ]
+    },
+    "schematic": {
+      "ok": true,
+      "stage0": {
+        "count": 1,
+        "targetsTotal": 4,
+        "floatingPins": 4,
+        "rules": [
+          "CHECKFLOATPIN"
+        ],
+        "items": [
+          {
+            "type": "warn",
+            "rule": "CHECKFLOATPIN",
+            "targets": [
+              "R1",
+              "R1",
+              "R2",
+              "R2"
+            ]
+          }
+        ]
+      },
+      "stage2": {
+        "count": 1,
+        "targetsTotal": 1,
+        "floatingPins": 0,
+        "rules": [
+          "ATTRMATCHCODE"
+        ],
+        "items": [
+          {
+            "type": "warn",
+            "rule": "ATTRMATCHCODE",
+            "targets": [
+              "C1($1I4)"
+            ]
+          }
+        ]
+      }
+    },
+    "pcbImport": {
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "primitiveIds": [
+          "4916b55b21350754",
+          "c966f7e3760c2fd0",
+          "4ab9279b8ecce7c3"
+        ],
+        "designators": [
+          "C1",
+          "R1",
+          "R2"
+        ],
+        "components": 3,
+        "netlistLength": 6240,
+        "netlistExcerpt": "{\n  \"version\": \"2.0.0\",\n  \"projectId\": \"731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7\",\n  \"components\": {\n    \"gge3\": {\n      \"props\": {\n        \"Footprint\": \"93c45df8fe7f610d\",\n        \"Designator\": \"C1\",\n        \"LCSC Part Name\": \"100nF ±10% 50V\",\n        \"Supplier Part\": \"C14663\",\n        \"Manufacturer\": \"YAGEO(国巨)\",\n        \"Manufacturer Part\": \"CC0603KRX7R9BB104\",\n        \""
+      }
+    },
+    "pcbLayout": {
+      "ok": true,
+      "detail": {
+        "jobId": "autoroute-1",
+        "state": "completed",
+        "progress": 100
+      }
+    },
+    "pcbPlacement": {
+      "ok": true,
+      "detail": {
+        "spacing": 250,
+        "placedPos": [
+          {
+            "designator": "C1",
+            "x": 0,
+            "y": -300,
+            "rotation": 0
+          },
+          {
+            "designator": "R1",
+            "x": 250,
+            "y": -300,
+            "rotation": 0
+          },
+          {
+            "designator": "R2",
+            "x": 500,
+            "y": -300,
+            "rotation": 0
+          }
+        ],
+        "readback": [
+          {
+            "designator": "C1",
+            "x": 0,
+            "y": -300
+          },
+          {
+            "designator": "R1",
+            "x": 250,
+            "y": -300
+          },
+          {
+            "designator": "R2",
+            "x": 500,
+            "y": -300
+          }
+        ]
+      }
+    },
+    "pcbOutline": {
+      "ok": true,
+      "detail": {
+        "primitiveId": "1c127c039baef8cf",
+        "layer": 11,
+        "bounds": {
+          "minX": -150,
+          "minY": -450,
+          "maxX": 650,
+          "maxY": -150
+        },
+        "source": [
+          "R",
+          -150,
+          -150,
+          800,
+          300,
+          0,
+          0
+        ]
+      }
+    },
+    "pcbRoute": {
+      "ok": true,
+      "detail": {
+        "jobId": "fe-auto-mxrnzmyh-8ha5b5",
+        "state": "completed",
+        "progress": 100,
+        "mode": "ultra-fast"
+      }
+    },
+    "pcbDrc": {
+      "ok": true,
+      "boolGate": true,
+      "detailTopLength": 0,
+      "note": "详细模式顶层数组长度=错误类别数；为 0 表示 DRC 全绿（不代表电路正确）"
+    },
+    "export": {
+      "ok": true,
+      "files": [
+        {
+          "key": "gerber_sample",
+          "target": "gerber_sample.zip",
+          "name": "gerber_sample",
+          "type": "application/zip",
+          "size": 10267
+        },
+        {
+          "key": "bom_sample",
+          "target": "bom_sample.csv",
+          "name": "bom_sample.csv",
+          "type": "text/csv",
+          "size": 494
+        },
+        {
+          "key": "pick_place_sample",
+          "target": "pick_place_sample.csv",
+          "name": "pick_place_sample",
+          "type": "text/csv",
+          "size": 1458
+        }
+      ]
+    },
+    "order": {
+      "ok": true,
+      "pcbUrl": "https://pcb.jlc.com/newOrder/#/pcb/edaOrderTransfer?eadLink=2&uuid=9e615348852d4177a1a6a1d0df3d5aea&from=eda-pro&edaActivity=null&source=eda_menu_export_pcb",
+      "smtUrl": "https://www.jlc-smt.com/bom?uuid=d92f5b09507c4636ac042cfc40e84686&from=eda-pro"
+    }
+  },
+  "bom": [
+    {
+      "ref": "R",
+      "name": "0603WAF1002T5E",
+      "supplierPart": "C25804",
+      "partClass": "Basic Part",
+      "footprint": "0603",
+      "intoBom": "yes"
+    },
+    {
+      "ref": "C",
+      "name": "CC0603KRX7R9BB104",
+      "supplierPart": "C14663",
+      "partClass": "Basic Part",
+      "footprint": "0603",
+      "intoBom": "yes"
+    }
+  ],
+  "drc": [
+    {
+      "stage": "PCB_Drc 详细模式",
+      "detail": {
+        "boolGate": true,
+        "detailTopLength": 0,
+        "details": []
+      }
+    }
+  ],
+  "selfHeal": {
+    "applied": 2,
+    "floatingPinCounts": [
+      4,
+      0
+    ],
+    "targetCounts": [
+      4,
+      1
+    ]
+  },
+  "files": {
+    "gerber_sample": {
+      "target": "gerber_sample.zip",
+      "name": "gerber_sample",
+      "type": "application/zip",
+      "size": 10267
+    },
+    "bom_sample": {
+      "target": "bom_sample.csv",
+      "name": "bom_sample.csv",
+      "type": "text/csv",
+      "size": 494
+    },
+    "pick_place_sample": {
+      "target": "pick_place_sample.csv",
+      "name": "pick_place_sample",
+      "type": "text/csv",
+      "size": 1458
+    }
+  },
+  "order": {
+    "pcb": {
+      "url": "https://pcb.jlc.com/newOrder/#/pcb/edaOrderTransfer?eadLink=2&uuid=9e615348852d4177a1a6a1d0df3d5aea&from=eda-pro&edaActivity=null&source=eda_menu_export_pcb"
+    },
+    "smt": {
+      "url": "https://www.jlc-smt.com/bom?uuid=d92f5b09507c4636ac042cfc40e84686&from=eda-pro"
+    },
+    "paid": false,
+    "ordered": false,
+    "note": "仅生成下单页 URL，不支付、不下单；截图由人工完成"
+  },
+  "project": {
+    "mode": "created",
+    "uuid": "731758a71e5a732fb6fdc4365a3537e246fc0c241aa332fd0e5cb061be7619f7",
+    "friendlyName": "Idea2PCB_PCB验证_20261217143759_q3qo",
+    "requestedName": "Idea2PCB_PCB验证_20261217143759_q3qo",
+    "uuidReadbackMatched": true,
+    "openProjectReturned": true,
+    "attempts": 1,
+    "previouslyOpen": null
+  },
+  "totalMs": 35863
+}

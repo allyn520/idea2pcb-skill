@@ -1,8 +1,9 @@
-# PCB → 制造文件链路预研（C-03）
+# PCB → 制造文件链路（C-03 预研 / C-04 实跑）
 
-> 日期：2026-12-16 ｜ 客户端：嘉立创 EDA 专业版 V4.1.128 ｜ 状态：**预研（尚未实跑）**
-> 依据：客户端内置 `lceda-pro doc api`（与官方在线文档同源）+ 官方在线文档页面（见文末链接，均已 HTTP 200 复核）。
-> 声明：本文只是把链路步骤、API 签名、限制与失败回退写清楚；**PCB 布局布线 / DRC / Gerber 导出尚未在仓库内跑通**，验收表 F8 仍为「未实现」，不得拿本文当"已验证"。
+> 日期：2026-12-16 预研，2026-12-17 实跑 ｜ 客户端：嘉立创 EDA 专业版 V4.1.128
+> 状态：**PCB → Gerber / BOM / 坐标文件 + 下单 URL 已实跑（`verify/run_verify_pcb.ps1`，结果 `verify/verify_pcb_result.json` verdict=PASS）**；**报价页截图被登录页拦截，尚未完成**（匿名截图见 `evidence/pcb_order_page_20261217.png`、`evidence/smt_bom_page_20261217.png`）。
+> 依据：客户端内置 `lceda-pro doc api`（与官方在线文档同源）+ 官方在线文档页面（见文末链接，均已 HTTP 200 复核）+ 2026-12-17 本机实跑。
+> 声明：DRC 全绿只说明规则没被违反，不代表电路正确；不支付、不下单、不采购。
 
 ## 1. 目标链路（原理图 → 制造文件）
 
@@ -10,13 +11,13 @@
 |---|---|---|---|
 | 0 | 新建唯一工程 + UUID 回读 | `DMT_Project.createProject` → `openProject` → `getCurrentProjectInfo` | ✅ 已验证（C-01，`verify/run_verify.js:72-119`） |
 | 1 | 建原理图页、放器件、连线、DRC | `DMT_Schematic.createSchematic`、`sch_SourcePrimitiveComponent.add`、`sch_PrimitiveWire.create`、`sch_Drc.check` | ✅ 已验证（`verify/verify_result.json`） |
-| 2 | 建 PCB 并激活 PCB 文档 | `DMT_Pcb.createPcb(boardName?)` → `DMT_Pcb.getPcbInfo(uuid)` 回读 → `DMT_EditorControl.openDocument` / `waitForDocumentReady` / `activateDocument` | ⏳ 未跑 |
-| 3 | 把原理图变更导入 PCB | `PCB_Document.importChanges(uuid?, force?)`（无头必须 `force=true`）→ 回读 `pcb_PrimitiveComponent` / `pcb_Net.getNetlist` | ⏳ 未跑 |
-| 4 | 布局（可选） | `PCB_Document.startAutoLayout()`（BETA，作业模型）→ `getAutoJobStatus(jobId)` | ⏳ 未跑 |
-| 5 | 自动布线 | `PCB_Document.startAutoRouting(props?)`（BETA，作业模型）→ 轮询 `getAutoJobStatus` / `getAutoJobLog`，必要时 `cancelAutoJob` | ⏳ 未跑 |
-| 6 | PCB DRC 与复测 | `PCB_Drc.check(strict, userInterface, includeVerboseError)` | ⏳ 未跑 |
-| 7 | 导出 Gerber / BOM / 坐标文件 | `PCB_ManufactureData.getGerberFile` / `getBomFile` / `getPickAndPlaceFile` → `SYS_FileSystem.saveFile(file, fileName)` | ⏳ 未跑 |
-| 8 | 生成下单页 URL + 截图核价 | `PCB_ManufactureData.getPcbOrderUrl()` / `getSmtComponentsOrderUrl()` → `SYS_Window.open(url)` → 人工截图存 `output/` | ⏳ 未跑 |
+| 2 | 建 PCB、绑定 Board 并激活 PCB 文档 | `DMT_Pcb.createPcb` → `DMT_Board.createBoard(schUuid, pcbUuid)` → `getBoardInfo` 回读 → `openDocument` / `waitForDocumentReady` / `activateDocument` | ✅ 已验证（`verify/verify_pcb_result.json`：`createPcb` / `linkSchematicAndPcbToBoard` / `openAndActivatePcb` 全 ok） |
+| 3 | 把原理图变更导入 PCB | `PCB_Document.importChanges(schUuid, true)` → 回读 `pcb_PrimitiveComponent` / `pcb_Net.getNetlist` | ✅ 已验证（3 个器件 `C1/R1/R2`，`netlistLength=6240`） |
+| 4 | 布局（可选）与摆件 | `PCB_Document.startAutoLayout()`（BETA，作业模型）→ `getAutoJobStatus(jobId)`；再用 `pcb_PrimitiveComponent.modify` 把器件按 250 间距水平摆开 | ✅ 已验证（`autoLayout` state=completed；`placeComponents` 250 间距回读一致） |
+| 5 | 建板框 + 自动布线 | `pcb_MathPolygon.createPolygon(['R', minX, maxY, w, h, 0, 0])` + `pcb_PrimitivePolyline.create('', 11, ...)`；`PCB_Document.startAutoRouting({optimization: 2, engineConfig})` | ✅ 已验证（板框 800×300，器件外包 ±150；极速引擎 completed，`PCB_Drc.check` 全绿） |
+| 6 | PCB DRC 与复测 | `PCB_Drc.check(strict, userInterface, includeVerboseError)` | ✅ 已验证（`check(true,false,false)=true`；详细模式顶层 0 类） |
+| 7 | 导出 Gerber / BOM / 坐标文件 | `PCB_ManufactureData.getGerberFile` / `getBomFile` / `getPickAndPlaceFile` → JS 内 `File.arrayBuffer()` 转 base64 回传 → PowerShell 解码写盘 `output/` | ✅ 已验证（`gerber_sample.zip` 10267 B、`bom_sample.csv` 494 B、`pick_place_sample.csv` 1458 B） |
+| 8 | 生成下单页 URL + 截图核价 | `PCB_ManufactureData.getPcbOrderUrl()` / `getSmtComponentsOrderUrl()` → 人工打开并截图存 `output/` | 🟡 部分：URL 已生成（不支付、不下单）；匿名打开被登录页拦截，未取得报价页截图 |
 
 ## 2. 逐步 API 说明（签名以 `lceda-pro doc api` 当日查询为准）
 
@@ -150,9 +151,21 @@
 
 > BETA 风险提示（官方原文大意）：标注 BETA 的接口"任何功能都可能在后续版本被修改，请不要用于正式环境"。因此编排脚本必须：启动时用 `typeof eda.pcb_Document?.startAutoRouting === 'function'` 等做能力探测，缺 API 就明确 FAIL，不静默跳过。
 
-## 5. 下一步（建议排给 P1/P2）
+## 5. 实跑结果与新增坑（2026-12-17）
 
-1. 写 `verify/run_verify_pcb.js`：在 C-01 的新建唯一工程里追加 PCB 步骤（步 2→3→5→6→7），沿用 UUID 回读与步骤化 `steps[]` 日志。
-2. 最小可跑配置先用「常规引擎 `COMPLETION` + 默认规则」验证 `importChanges(force=true)` 与 `getAutoJobStatus` 闭环，再切 `ULTRA_FAST` + `engineConfig`。
-3. 导出三件套后，把 `output/` 下文件存在且非空写进 `run_verify_pcb.js` 的断言，并补下单页截图核价。
-4. 与验收表映射：F8（导出）、F7（报告 UUID）、E2（如用模型编排 PCB 调用）。
+- 复跑命令（仓库根目录）：`pwsh -NoProfile -File .\verify\run_verify_pcb.ps1`
+- 结果文件：`verify/verify_pcb_result.json`，`verdict=PASS`、`scope=pcb_to_manufacturing_files`、`totalMs=35863`。
+- 关键实测：
+  - `importChanges(schUuid, true)` 前必须先把现有原理图与新 PCB 用 `dmt_Board.createBoard(schUuid, pcbUuid)` 绑成 Board，再 `openDocument → waitForDocumentReady → activateDocument`，否则 `importChanges` 返回 `false`（游离 PCB）。
+  - `MathPolygon.createPolygon(['R', x, y, w, h, 0, 0])` 的 `(x, y)` 是**左上角**且板坐标 Y 向上为正：矩形实际覆盖 `x..x+w`、`y-h..y`。建板框时锚点 y 要传 `maxY`（不是 `minY`），否则板框落在器件下方，自动布线日志会出现 `sealed precheck` / 常规引擎报 `Pin ... is outside the board outline`，作业 completed 但 0 根线。
+  - 极速引擎必须显式传 `engineConfig.classes`（从器件焊盘收集网络名，如 `[{name:'ALL', nets:['SIG','GND'], width:10}]`）+ `layers`（`type==='SIGNAL' && layerStatus===1`）；缺网络类时不布线。
+  - `startAutoLayout()` 实测会把 3 个 0603 器件摆得很紧；随后用 `pcb_PrimitiveComponent.modify` 按 250 间距重新水平摆开（板框取器件外包 ±150）。
+  - `PCB_Drc.check(true,false,true)` 详细模式顶层数组长度为 0 时，bool 模式也为 `true`（本样本 DRC 全绿；只说明规则没被违反，不说明电路正确）。
+  - 导出文件不能依赖 `SYS_FileSystem.saveFile`（CLI 会弹保存框），也不要在 JS 里用 `process/require`（不存在）；用 `File.arrayBuffer()` → base64 随 invoke 返回，由 PowerShell 解码写盘，并把 base64 从结果 JSON 中移除。
+- 未完成项：`getPcbOrderUrl()` / `getSmtComponentsOrderUrl()` 返回了 URL，但匿名访问 PCB 下单页跳登录框、SMT 链接落到 BOM 上传首页；**报价页截图与真实上传验证未完成**（截图存于 `evidence/pcb_order_page_20261217.png`、`evidence/smt_bom_page_20261217.png`，不冒充报价页）。
+
+## 6. 下一步（建议排给 P1/P2）
+
+1. 登录嘉立创账号后，用已有 `verify/verify_pcb_result.json` 里的下单 URL 重新截图（含层数/尺寸/价格；截完即关，不支付、不下单），补入 `output/quote_*.png` 后再把验收表 F8 升「已验证」。
+2. 真实上传 `output/gerber_sample.zip` 与 `output/bom_sample.csv` 到下单页做可上传性验证（仅上传不支付）。
+3. 把三份制造文件接入出厂报告，形成「原理图 → PCB → 制造文件」完整证据链。

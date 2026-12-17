@@ -41,7 +41,7 @@
 | 选型闸（2~3 套 BOM + 换料费 + 基础件替代） | 🟡 样例已验证，未接实时价格/库存 | `agent/build_bom.ps1` 生成 `tests/case2_bom/output_bom.json`（2 套方案：全基础件换料费 0 / 含 1 种扩展件换料费 20 且给出 `suggest_basic_alt=C25804`）；`agent/selftest_bom.ps1` 17 项全过；真实 C 编号与分类见 `tests/case2_bom/parts_catalog.json`；未接需求卡与实时商城数据（S2~S5 已验证，S1/S6 仍未实现） |
 | 出厂报告（结构化签核文件） | ✅ 结构已验证（原理图侧样本） | `agent/build_factory_report.ps1` 由 `verify/verify_result.json` 生成 `output/factory_report.json`，`agent/validate_factory_report.ps1` 过 `schemas/factory_report.schema.json` 校验；`agent/selftest_report.ps1` 27 项全过（含 9 项篡改必报错）；`signed_by` 仍为 TODO 草稿，人工签核未完成 |
 | AI 模型接入 | ✅ 已验证（需求闸案例 1） | [agent/](agent/) 双版本运行器（`run_case.ps1` / `run_case.py`）+ [logs/](logs/) 成功日志；状态见 [docs/acceptance.md](docs/acceptance.md) E2 |
-| PCB → Gerber / BOM / 坐标文件 → 下单 | ❌ 未开始 | 链路预研见 [docs/pcb_link_plan.md](docs/pcb_link_plan.md) |
+| PCB → Gerber / BOM / 坐标文件 → 下单 URL | 🟡 制造文件已验证；报价截图未完成 | `verify/run_verify_pcb.ps1` 跑通建板→绑定 Board→导入变更→自动布局/摆件→建板框→极速自动布线→PCB DRC（0 违规）→导出：`output/gerber_sample.zip`（10267 B）、`output/bom_sample.csv`（494 B）、`output/pick_place_sample.csv`（1458 B），结果 `verify/verify_pcb_result.json` verdict=PASS；PCB/SMT 下单 URL 已生成，但匿名打开被登录页拦截，未取得报价页截图（`evidence/pcb_order_page_20261217.png` 为登录框），F8 保持「实现未验证」；详见 [docs/pcb_link_plan.md](docs/pcb_link_plan.md) |
 | 多模型兼容性矩阵 | ❌ 未开始 | 见 [docs/model_matrix.md](docs/model_matrix.md) |
 
 **我们不做的事**：不用说明书补（无代码支撑的能力，一律标注"规划中"或删除）。
@@ -70,6 +70,16 @@ lceda-pro invoke --session $session --code-file ".\verify\run_verify.js" --timeo
 ```
 
 预期输出：`verdict = PASS`、`scope = schematic_min_closed_loop`；`project.mode = created`、`project.uuidReadbackMatched = true`；悬空引脚 `6→2→0`、违规对象 `7→3→1`（耗时随机器与新建工程约 4~13 秒，以输出文件 `totalMs` 为准）。
+
+### 跑 PCB 链路到制造文件（C-04，一条命令）
+
+```powershell
+# 仓库根目录执行：自动建唯一工程 → 原理图 → 建 PCB/绑 Board → 导入变更 → 摆件 → 建板框 → 自动布线 → PCB DRC → 导出三件套 → 生成下单 URL
+pwsh -NoProfile -File .\verify\run_verify_pcb.ps1
+# 期望 verdict = PASS，产出 output/gerber_sample.zip、bom_sample.csv、pick_place_sample.csv 与 verify/verify_pcb_result.json
+```
+
+> 只生成制造文件与下单页 URL，**不支付、不下单、不采购**；脚本每次新建唯一工程。报价页截图需登录后人工打开 URL 完成（匿名打开会停在登录页），当前验收表 F8 保持「实现未验证」。
 
 > 脚本每次都会新建唯一工程（`Idea2PCB_验证_<UTC时间戳>_<随机4位>`），绝不复用或改写当前已打开的工程；若回读 `getCurrentProjectInfo` 的 UUID 不一致会立即中止。已知陷阱与对策见 [docs/known_pitfalls.md](docs/known_pitfalls.md)。
 >
@@ -115,7 +125,7 @@ pwsh -NoProfile -File .\agent\selftest.ps1
 │   ├── case1_requirement/         # 案例 1：大白话 → 需求卡
 │   ├── case2_bom/                 # 案例 2：需求卡 → 2~3 套 BOM
 │   └── case3_fabrication/         # 案例 3：BOM → PCB → 制造文件
-├── verify/                        # 已验证的原理图最小闭环脚本与原始输出
+├── verify/                        # 原理图与 PCB 最小闭环验证脚本及原始输出
 ├── logs/                          # 模型运行日志（含模型名与版本）
 ├── output/                        # Gerber / BOM / 坐标文件 / 下单截图
 ├── changelog/                     # 每次修改的文字版变更记录

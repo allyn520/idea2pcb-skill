@@ -45,14 +45,14 @@
 | F5 | 每条残留告警有归属分类 | 报告中每条告警含 `owner ∈ {platform, user_decision, tool_limit}` | 报告 JSON | 已验证 | `output/factory_report.json` 的 `warnings[0]`：`code=ATTRMATCHCODE`、`owner=platform`、`handling` 非空（规则映射 + `docs/signoff_boundary.md` 归属表） |
 | F6 | 有人工签核栏 | 报告含 `signoff.status / risks_accepted / signed_by / signed_at` | 报告 JSON | 实现未验证 | 字段结构已齐全（`output/factory_report.json` 的 signoff 有 status=conditional_pass、risks_accepted、signed_by、signed_at，schema 校验通过）；但 `signed_by` 仍为 `TODO: 人工签核（自动生成草稿，未由人签署）`，**尚无真人签核**，不能算通过 |
 | F7 | 工程唯一编号可回读校验 | 报告记录工程 UUID，且与实际 `getCurrentProjectInfo` 一致 | 日志 | 已验证 | `output/factory_report.json` 的 `project.uuid=8038c086…722cfc` 与 `verify/verify_result.json` 的 `project.uuid` / `verifyProjectUuid.value.uuid` 一致，且 `uuidReadbackMatched=true`；`agent/selftest_report.ps1` 自动断言 |
-| F8 | 能导出 Gerber / BOM / 坐标文件 | 三份文件存在、非空、可上传下单页 | `output/` + 下单页截图 | 未实现 | PCB 链路未打通，预研见 `docs/pcb_link_plan.md` |
+| F8 | 能导出 Gerber / BOM / 坐标文件 | 三份文件存在、非空、可上传下单页 | `output/` + 下单页截图 | 实现未验证 | 2026-12-17：`verify/run_verify_pcb.ps1` 跑通建板→绑定 Board→`importChanges`→自动布局/摆件→建板框→极速自动布线→`PCB_Drc.check`（bool=true，详情顶层 0 类）→导出三份文件并落盘：`output/gerber_sample.zip`（10267 B）、`output/bom_sample.csv`（494 B，UTF-16LE TSV）、`output/pick_place_sample.csv`（1458 B，UTF-16LE TSV），结果 `verify/verify_pcb_result.json` verdict=PASS；已生成 PCB/SMT 下单 URL。**未完成报价页截图**：匿名访问下单页被登录页拦截，证据 `evidence/pcb_order_page_20261217.png` 为登录框、`evidence/smt_bom_page_20261217.png` 为 BOM 上传首页，尚无价格页截图，也未实际点击上传验证，故不升「已验证」 |
 | F9 | 换台电脑能重跑 | 全新环境按 README 命令跑通三案例 | 复现日志或录屏 | 未实现 | 仅本机单环境跑通原理图闭环；三案例未齐 |
 
 ## D. 工程与合规（不通过则整体不通过）
 
 | 编号 | 检查项 | 判定方法 | 证据要求 | 状态（2026-12-16） | 证据 / 说明 |
 |---|---|---|---|---|---|
-| E1 | 不演示代码里不存在的功能 | 演示脚本每步都能在仓库找到对应代码或日志 | 对照表 | 实现未验证 | 第 4~5 步为 `verify/run_verify.js` 真实可复跑；第 2/3/6 步已标「部分实现」并给出真实脚本（`run_case.ps1`/`build_bom.ps1`/`build_factory_report.ps1`）；但用户确认冻结（R4）、接需求卡的完整选型、制造文件与报价截图仍未实现，尚不能做到"每步都有完整代码或日志" |
+| E1 | 不演示代码里不存在的功能 | 演示脚本每步都能在仓库找到对应代码或日志 | 对照表 | 实现未验证 | 第 4~5 步为 `verify/run_verify.js` 真实可复跑；第 2/3/6 步已标「部分实现」并给出真实脚本（`run_case.ps1`/`build_bom.ps1`/`build_factory_report.ps1`）；PCB 制造文件已由 `verify/run_verify_pcb.js` 跑通；但用户确认冻结（R4）、接需求卡的完整选型、报价页截图仍未实现，尚不能做到"每步都有完整代码或日志" |
 | E2 | AI Agent 赛道接入模型 | 存在模型调用代码，日志含厂商/模型名/版本/输入输出 | `agent/` + `logs/` | 已验证 | 2026-12-17：`agent/run_case.ps1`（含等价 `run_case.py`）+ `logs/model_run_deepseek_20261217_2210.json`：`provider=deepseek`、`model_name=deepseek-chat`、`model_version=deepseek-flash`、`duration_ms=5086`、`usage.total_tokens=1837`、`input_digest`/`output_digest` 非空，`result=pass`；另有 2209 fail 日志保留佐证排错 |
 | E3 | README 含完整参赛话题 | 全文检索 `#嘉立创EDA AI生态热身赛` 一字不差 | README | 已验证 | README 第 5 行原文包含；2026-12-16 脚本检索命中 1 次 |
 | E4 | 提交记录连续 | commit 时间分布覆盖开发期，无截止日集中上传 | `git log` | 实现未验证 | 持续项：2026-12-15/16 已有连续提交；需保持至封版（2027-02-12） |
@@ -70,3 +70,4 @@
 | 2026-12-17 | B-04 后：R1~R3、E2 升「已验证」并补日志证据；E5 因仓库暂设私有改为「已放弃（临时）」并注明恢复条件 | 员工 B |
 | 2026-12-17 | B-06/C-05 后：F4/F5/F7 升「已验证」并补报告与校验证据；F6 签核栏结构齐全但无真人签核，保持「实现未验证」 | 员工 B |
 | 2026-12-17 | B-05 后：S2~S5 升「已验证」，补 `output_bom.json` 与 `selftest_bom.ps1`（17 项）证据；S1/S6 仍未实现 | 员工 B |
+| 2026-12-17 | C-04 后：F8 改为「实现未验证」并补 PCB 链路实跑证据（三份制造文件非空、DRC 0 违规、下单 URL 已生成）；报价页截图因匿名访问触发登录拦截未完成，诚实保留未验证 | 员工 C |
