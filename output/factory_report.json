@@ -1,0 +1,126 @@
+{
+  "schema_version": "0.1.0",
+  "report_id": "20261217-221446-8038c086-a58f",
+  "generated_at": "2026-12-17T22:14:46+08:00",
+  "project": {
+    "name": "Idea2PCB_验证_20261216143341_1k0t",
+    "uuid": "8038c086dd21c9aaf539a8c2974ec499f7d1f1f8453f43a1d84c5a8822722cfc",
+    "eda_version": "V4.1.128",
+    "skill_version": "0.1.0"
+  },
+  "requirement_checklist": [
+    {
+      "id": "R1",
+      "plain": "人话：插上电就能用，不用自己装电池或充电。",
+      "jargon": "行话：5V DC 输入（USB Type-C 或 Micro-USB 接口），板载 3.3V LDO 稳压输出，整机工作电流 ≤ 200mA。",
+      "verify_method": "1) 在原理图中查找 USB 供电接口与 3.3V 稳压器输出节点；2) 上电后用万用表测 3.3V 节点电压在 3.2~3.4V 之间；3) 串联电流表测整机电流 ≤ 200mA。",
+      "result": "not_covered",
+      "evidence": "未覆盖：verify_result.json 为固定原理图样例（3 个基础器件 R1/R2/C1），22 步中没有该需求的机器判定步骤"
+    },
+    {
+      "id": "R2",
+      "plain": "人话：能测出花盆里的土是干还是湿，并且把结果发到手机上。",
+      "jargon": "行话：土壤湿度传感器（电阻式或电容式，模拟量 0~3.3V 输出）接入 MCU ADC 通道；MCU 通过 2.4GHz Wi-Fi（802.11 b/g/n，STA 模式）连接路由器，以 MQTT 或 HTTP 上报湿度数值。",
+      "verify_method": "1) 原理图中确认湿度传感器输出接至 MCU 的 ADC 引脚；2) 将探头分别插入干土与浸水土壤，串口打印的 ADC 原始值差异 ≥ 30%；3) 手机端在 10 秒内收到对应湿度数值且随干湿变化而更新。",
+      "result": "not_covered",
+      "evidence": "未覆盖：verify_result.json 为固定原理图样例（3 个基础器件 R1/R2/C1），22 步中没有该需求的机器判定步骤"
+    },
+    {
+      "id": "R3",
+      "plain": "人话：放在阳台上，风吹日晒雨淋也不能坏。",
+      "jargon": "行话：工作温度 -10℃~+50℃，PCB 三防漆涂覆，外壳防护等级 IP54 及以上，探头引线长度 ≥ 30cm。",
+      "verify_method": "1) 检查外壳图纸标注的防护等级是否 ≥ IP54；2) 检查 PCB 是否有三防漆涂覆记录；3) 在 -10℃ 与 +50℃ 温箱中各放置 2 小时后上电，功能正常。",
+      "result": "not_covered",
+      "evidence": "未覆盖：verify_result.json 为固定原理图样例（3 个基础器件 R1/R2/C1），22 步中没有该需求的机器判定步骤"
+    },
+    {
+      "id": "R4",
+      "plain": "人话：整套东西越便宜越好，别超过一个上限。",
+      "jargon": "行话：单台 BOM 成本 ≤ 50 元人民币（含 MCU、Wi-Fi 模组、湿度传感器、电源与外壳）。",
+      "verify_method": "1) 导出 BOM 表；2) 按立创商城/淘宝单价汇总，单台物料合计 ≤ 50 元；3) 记录汇总表并附截图。",
+      "result": "not_covered",
+      "evidence": "未覆盖：verify_result.json 为固定原理图样例（3 个基础器件 R1/R2/C1），22 步中没有该需求的机器判定步骤"
+    },
+    {
+      "id": "R5",
+      "plain": "人话：手机上能一眼看出土是干还是湿，不用自己算数字。",
+      "jargon": "行话：手机端显示湿度百分比（0~100%）并给出干/湿两档状态标识，数据刷新周期 ≤ 60 秒。",
+      "verify_method": "1) 手机端界面截图显示百分比数值与干/湿状态文字；2) 连续观察 3 分钟，确认至少收到 3 次更新（间隔 ≤ 60 秒）。",
+      "result": "not_covered",
+      "evidence": "未覆盖：verify_result.json 为固定原理图样例（3 个基础器件 R1/R2/C1），22 步中没有该需求的机器判定步骤"
+    }
+  ],
+  "bom": {
+    "items": [
+      {
+        "designator": "R1",
+        "lcsc_id": "C25804",
+        "name": "0603WAF1002T5E",
+        "spec": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "part_type": "basic"
+      },
+      {
+        "designator": "R2",
+        "lcsc_id": "C25804",
+        "name": "0603WAF1002T5E",
+        "spec": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "part_type": "basic"
+      },
+      {
+        "designator": "C1",
+        "lcsc_id": "C14663",
+        "name": "CC0603KRX7R9BB104",
+        "spec": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "part_type": "basic"
+      }
+    ],
+    "hash": "9cfee130c46b58940e91cebd54d47b0b142766557cb40a4945100293d9ba978d",
+    "options_count": 1,
+    "rework_fee_cny": 0
+  },
+  "drc": {
+    "before": {
+      "violation_objects": 7,
+      "dangling_pins": 6,
+      "raw_count": 2
+    },
+    "after": {
+      "violation_objects": 1,
+      "dangling_pins": 0,
+      "raw_count": 1
+    }
+  },
+  "warnings": [
+    {
+      "code": "ATTRMATCHCODE",
+      "message": "DRC 残留告警：规则 ATTRMATCHCODE，对象 C1($1I4)（阶段：No-Connect 修复后，verify_result.drc 末段 count=1）",
+      "owner": "platform",
+      "handling": "记录并向平台反馈库属性不一致；不阻塞放行，签核栏提示用户知悉"
+    }
+  ],
+  "coverage": {
+    "lcsc_coverage": 1.0,
+    "basic_ratio": 1.0,
+    "not_covered": [
+      "电源极性",
+      "安规（爬电距离、隔离耐压）",
+      "EMC/EMI",
+      "元件降额与热设计",
+      "供应链真实性（库存与价格实时变动）",
+      "结构与装配干涉",
+      "PCB 布局布线 / 制造文件 / 下单页核价（C-04 未开始）",
+      "需求冻结流程（R4 未实现）"
+    ]
+  },
+  "signoff": {
+    "status": "conditional_pass",
+    "risks_accepted": [
+      "残留告警 ATTRMATCHCODE（platform 归属）：DRC 残留告警：规则 ATTRMATCHCODE，对象 C1($1I4)（阶段：No-Connect 修复后，verify_result.drc 末段 count=1）",
+      "需求卡未冻结（R4 未实现），requirement_checklist 仅为按实标注，不构成需求验收通过",
+      "本次仅覆盖原理图侧最小闭环；coverage.not_covered 列出的检查项未覆盖"
+    ],
+    "signed_by": "TODO: 人工签核（自动生成草稿，未由人签署）",
+    "signed_at": "2026-12-17T22:14:46+08:00",
+    "note": "自动生成草稿：signed_by 为 TODO，须由人工签核后替换；数据来源 verify/verify_result.json（22 步）与需求卡；需求卡未冻结，结果不构成需求验收。"
+  }
+}
