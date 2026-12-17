@@ -161,6 +161,8 @@ def parse_args(argv=None):
     p.add_argument("--log-dir", default="logs", help="运行日志目录")
     p.add_argument("--timeout", type=int, default=120, help="HTTP 超时秒数")
     p.add_argument("--temperature", type=float, default=0.2)
+    p.add_argument("--max-tokens", type=int, default=6000, help="max_tokens（DeepSeek 为推理模型，过小会导致 content 为空）")
+    p.add_argument("--max-retries", type=int, default=2, help="content 为空时的最大重试次数（总尝试次数 = 1 + max-retries，最多 3 次）")
     return p.parse_args(argv)
 
 
@@ -205,6 +207,8 @@ def main(argv=None) -> int:
         "usage": None,
         "api_endpoint": "",
         "raw_response": "",
+        "max_tokens": args.max_tokens,
+        "attempts": 0,
     }
 
     # 1) 读取输入/提示词
@@ -245,7 +249,7 @@ def main(argv=None) -> int:
         print(f"[fail] {base_log['fail_reason']} | log={lp}")
         return 2
 
-    # 3) 发起一次 chat completion 请求
+    # 3) 发起 chat completion 请求（content 为空时最多重试 max_retries 次）
     payload = {
         "model": model,
         "messages": [
@@ -253,52 +257,66 @@ def main(argv=None) -> int:
             {"role": "user", "content": input_text},
         ],
         "temperature": args.temperature,
+        "max_tokens": args.max_tokens,
         "stream": False,
     }
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
+    max_attempts = 1 + max(0, args.max_retries)
     raw_body = ""
     content = ""
     http_status = None
-    try:
-        req = urllib.request.Request(
-            endpoint,
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=args.timeout) as resp:
-            http_status = resp.status
-            raw_body = resp.read().decode("utf-8", errors="replace")
-        data = json.loads(raw_body)
-        base_log["response_id"] = str(data.get("id", ""))
-        base_log["model_version"] = str(data.get("model") or "")
-        base_log["usage"] = data.get("usage")
+    for attempt in range(1, max_attempts + 1):
+        base_log["attempts"] = attempt
         try:
-            content = data["choices"][0]["message"]["content"] or ""
-        except Exception:
-            raise ValueError("响应缺少 choices[0].message.content")
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
-        except Exception:
-            pass
-        base_log["raw_response"] = detail
-        base_log["duration_ms"] = int((time.perf_counter() - t0) * 1000)
-        base_log["fail_reason"] = f"HTTP {exc.code}：{detail or exc.reason}"
-        lp = write_log(Path(args.log_dir), args.provider, started_dt, base_log)
-        print(f"[fail] {base_log['fail_reason']} | log={lp}")
-        return 1
-    except Exception as exc:  # 网络错误、超时、JSON 解析失败等
-        base_log["raw_response"] = raw_body[:2000]
-        base_log["duration_ms"] = int((time.perf_counter() - t0) * 1000)
-        base_log["fail_reason"] = f"请求/解析失败：{type(exc).__name__}: {exc}"
-        lp = write_log(Path(args.log_dir), args.provider, started_dt, base_log)
-        print(f"[fail] {base_log['fail_reason']} | log={lp}")
-        return 1
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=args.timeout) as resp:
+                http_status = resp.status
+                raw_body = resp.read().decode("utf-8", errors="replace")
+            data = json.loads(raw_body)
+            base_log["response_id"] = str(data.get("id", ""))
+            base_log["model_version"] = str(data.get("model") or "")
+            base_log["usage"] = data.get("usage")
+            try:
+                content = data["choices"][0]["message"]["content"] or ""
+            except Exception:
+                raise ValueError("响应缺少 choices[0].message.content")
+            if content.strip():
+                break
+            if attempt < max_attempts:
+                continue
+            base_log["raw_response"] = raw_body[:2000]
+            base_log["duration_ms"] = int((time.perf_counter() - t0) * 1000)
+            base_log["fail_reason"] = "content 为空（推理 token 占用）"
+            lp = write_log(Path(args.log_dir), args.provider, started_dt, base_log)
+            print(f"[fail] {base_log['fail_reason']} | log={lp}")
+            return 1
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                pass
+            base_log["raw_response"] = detail
+            base_log["duration_ms"] = int((time.perf_counter() - t0) * 1000)
+            base_log["fail_reason"] = f"HTTP {exc.code}：{detail or exc.reason}"
+            lp = write_log(Path(args.log_dir), args.provider, started_dt, base_log)
+            print(f"[fail] {base_log['fail_reason']} | log={lp}")
+            return 1
+        except Exception as exc:  # 网络错误、超时、JSON 解析失败等
+            base_log["raw_response"] = raw_body[:2000]
+            base_log["duration_ms"] = int((time.perf_counter() - t0) * 1000)
+            base_log["fail_reason"] = f"请求/解析失败：{type(exc).__name__}: {exc}"
+            lp = write_log(Path(args.log_dir), args.provider, started_dt, base_log)
+            print(f"[fail] {base_log['fail_reason']} | log={lp}")
+            return 1
 
     duration_ms = int((time.perf_counter() - t0) * 1000)
     base_log["duration_ms"] = duration_ms

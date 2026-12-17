@@ -23,16 +23,19 @@
 
 规则：
 
-1. **密钥一律脱敏**，出现 `sk-` / `Bearer` 之类的字段必须打码后再提交。
+1. **密钥一律脱敏**，出现 API 密钥串 / `Bearer` 之类的字段必须打码后再提交。
 2. 失败也要写日志，`fail_reason` 写清是接口不兼容、工具调用不支持，还是输出不合规。
 3. 日志是兼容性矩阵的唯一证据来源，`docs/model_matrix.md` 的每一行都要能指回一个日志文件。
 
-## 现有日志（2026-12-16）
+## 现有日志
 
-| 文件 | provider / model_name | result | 说明 |
+| 文件 | provider / model_name | 结果 | 说明 |
 |---|---|---|---|
-| `model_run_deepseek_20261216_2241.json` | deepseek / deepseek-chat | fail | 缺少环境变量 `DEEPSEEK_API_KEY`，未发起请求（`duration_ms=0`） |
-| `model_run_pollinations_20261216_2236.json` | pollinations / openai | fail | 匿名网关上游返回 HTTP 400：`Invalid model or alias: "openai/gpt-6-luna:classic"` |
+| `model_run_deepseek_20261217_2210.json` | deepseek / deepseek-chat（`model_version=deepseek-flash`） | **pass** | 2026-12-17 真实调用；耗时 5086 ms，`usage.total_tokens=1837`，`output_digest` 非空；产出 `tests/case1_requirement/output_requirement_card.json`（5 条需求 + 3 条追问） |
+| `model_run_deepseek_20261217_2209.json` | deepseek / deepseek-chat | fail（保留） | 已收到模型响应，但 ps1 初版把单元素 `choices` 数组展开导致误判"响应缺少 choices[0].message.content"；修脚本后重跑通过 |
+| `model_run_deepseek_20261216_2241.json` | deepseek / deepseek-chat | fail（历史） | 缺少环境变量 `DEEPSEEK_API_KEY`，未发起请求（`duration_ms=0`） |
+| `model_run_pollinations_20261216_2236.json` | pollinations / openai | fail（历史） | 匿名网关上游返回 HTTP 400：`Invalid model or alias: "openai/gpt-6-luna:classic"` |
 
-> 两条都是**失败日志**，只证明调用脚本与日志格式可用，不能计入模型兼容性矩阵，也不能把需求闸标为「已验证」。配置 `DEEPSEEK_API_KEY` 后重跑：
-> `python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt`
+> 2026-12-17 起 `deepseek` 已有 `result=pass` 成功日志，R1~R3 / E2 升级为「已验证」；其余历史 fail 日志继续保留，用于说明失败路径与排错过程。复跑命令：
+> `pwsh -NoProfile -File agent/run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile tests/case1_requirement/input.txt`
+> （或等价的 Python 版 `python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt`）

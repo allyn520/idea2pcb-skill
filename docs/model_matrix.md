@@ -13,7 +13,7 @@
 
 | 厂商 | 模型名与版本 | 运行命令 | 结果 | 证据（截图/日志路径） | 日期 |
 |---|---|---|---|---|---|
-| 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
+| DeepSeek（深度求索） | `deepseek-chat`（响应回显 `deepseek-flash`） | `pwsh -NoProfile -File agent/run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile tests/case1_requirement/input.txt` | 部分通过（仅案例 1 通过；案例 2/3 未实现，不记整板 PASS） | `logs/model_run_deepseek_20261217_2210.json`、`tests/case1_requirement/output_requirement_card.json` | 2026-12-17 |
 
 ## 记录规则
 

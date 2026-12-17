@@ -1,0 +1,22 @@
+{
+  "provider": "deepseek",
+  "model_name": "deepseek-chat",
+  "model_version": "",
+  "started_at": "2026-12-17T22:09:47+08:00",
+  "duration_ms": 6291,
+  "command": "pwsh -NoProfile -File agent/run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile tests/case1_requirement/input.txt",
+  "input_case": "case1",
+  "input_digest": "5de80c0fcaeefde65fc0a21c39e4508b79d390b2108b0b92ffbf43eda80d4c65",
+  "output_digest": "",
+  "output_path": "",
+  "result": "fail",
+  "fail_reason": "响应缺少 choices[0].message.content",
+  "input_excerpt": "我想做个能测土壤湿度的小东西，放阳台上养花用。插电就能用，最好能连手机看，能用就行。预算别太贵，越便宜越好。",
+  "output_excerpt": "",
+  "response_id": "",
+  "usage": null,
+  "api_endpoint": "https://api.deepseek.com/chat/completions",
+  "raw_response": "{\"id\":\"d4c01759-525d-4dbe-94e3-bb19ab45d580\",\"object\":\"chat.completion\",\"created\":1797516588,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"requirement_card\\\": {\\n    \\\"goal\\\": \\\"做一个放在阳台花盆里、插电即可工作、能把土壤湿度数据发到手机查看的小装置\\\",\\n    \\\"items\\\": [\\n      {\\n        \\\"id\\\": \\\"R1\\\",\\n        \\\"plain\\\": \\\"人话：插上电就能用，不用自己装电池\\\",\\n        \\\"jargon\\\": \\\"行话：5V DC 输入（USB Type-C 或 Micro-USB 接口），板载 3.3V LDO 稳压输出，最大输入电流 ≤500mA\\\",\\n        \\\"verify_method\\\": \\\"1) 检查原理图是否存在 USB 5V 输入接口与 3.3V 稳压输出节点；2) 上电后用万用表测 3.3V 节点电压在 3.2~3.4V 之间；3) 拔掉外部电源后板子不再工作（确认无电池供电）\\\",\\n        \\\"priority\\\": \\\"must\\\",\\n        \\\"result\\\": \\\"pending\\\"\\n      },\\n      {\\n        \\\"id\\\": \\\"R2\\\",\\n        \\\"plain\\\": \\\"人话：能测出花盆里的土是干还是湿\\\",\\n        \\\"jargon\\\": \\\"行话：土壤湿度传感器（电阻式或电容式探头），输出模拟电压 0~3.3V 接入 MCU ADC 通道，采样分辨率 ≥10bit，测量范围覆盖 0~100% 相对含水量\\\",\\n        \\\"verify_method\\\": \\\"1) 检查原理图是否存在土壤湿度探头接口并接入 MCU 的 ADC 引脚；2) 将探头插入干燥土与浸水海绵，串口打印的 ADC 原始值两者差值 ≥200（10bit 下）；3) 换算后的湿度百分比在干燥时 <30%、浸水时 >70%\\\",\\n        \\\"priority\\\": \\\"must\\\",\\n        \\\"result\\\": \\\"pending\\\"\\n      },\\n      {\\n        \\\"id\\\": \\\"R3\\\",\\n        \\\"plain\\\": \\\"人话：能把湿度数据发到手机上查看\\\",\\n        \\\"jargon\\\": \\\"行话：2.4GHz Wi-Fi（802.11 b/g/n，2.4GHz 单频）模组，通过 MQTT 或 HTTP 上报湿度数据到手机可访问的服务端/App，上报周期可配置（默认 60s）\\\",\\n        \\\"verify_method\\\": \\\"1) 检查原理图是否存在 Wi-Fi 模组及其与 MCU 的 UART/SPI 连接；2) 上电后 60s 内手机 App 或网页端出现一条含湿度数值的记录；3) 改变土壤湿度后，下一次上报的数值随之变化\\\",\\n        \\\"priority\\\": \\\"must\\\",\\n        \\\"result\\\": \\\"pending\\\"\\n      },\\n      {\\n        \\\"id\\\": \\\"R4\\\",\\n        \\\"plain\\\": \\\"人话：放在阳台上，不怕被雨淋到一点、也不怕晒\\\",\\n        \\\"jargon\\\": \\\"行话：工作温度 -10~+60℃，PCB 三防漆涂覆或 IP54 外壳，探头引线长度 ≥30cm 以便插入花盆\\\",\\n        \\\"verify_method\\\": \\\"1) 检查 BOM 中所有器件的工作温度范围覆盖 -10~+60℃；2) 检查结构文件是否含外壳或三防漆工艺说明；3) 实测探头引线长度 ≥30cm\\\",\\n        \\\"priority\\\": \\\"should\\\",\\n        \\\"result\\\": \\\"pending\\\"\\n      },\\n      {\\n        \\\"id\\\": \\\"R5\\\",\\n        \\\"plain\\\": \\\"人话：整套东西越便宜越好\\\",\\n        \\\"jargon\\\": \\\"行话：单套 BOM 成本目标 ≤50 元（不含外壳与探头线材），主控选用单价 ≤10 元的 Wi-Fi SoC\\\",\\n        \\\"",
+  "max_tokens": 6000,
+  "attempts": 1
+}

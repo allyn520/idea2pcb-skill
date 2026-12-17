@@ -1,0 +1,63 @@
+{
+  "requirement_card": {
+    "goal": "做一个能测土壤湿度的小装置，放阳台上养花用，插电就能用，最好能用手机看干湿情况，预算尽量低。",
+    "items": [
+      {
+        "id": "R1",
+        "plain": "插上电就能用，不用装电池",
+        "jargon": "5V DC 输入（USB Type-C 接口），板载 LDO 转 3.3V，最大输入电流 500mA",
+        "verify_method": "检查原理图是否存在 USB Type-C 5V 输入节点与 3.3V 稳压输出节点，且两节点连通",
+        "priority": "must",
+        "result": "pending"
+      },
+      {
+        "id": "R2",
+        "plain": "能测出花土干不干，并让我在手机上看到",
+        "jargon": "电容式土壤湿度传感器（3.3V 供电，模拟量输出接 ADC），经 2.4GHz WiFi（802.11 b/g/n）每 60 秒上报一次",
+        "verify_method": "探头插入湿润与干燥花土各测一次，串口日志打印的 ADC 读数存在明显差异；手机页面 60 秒内收到一条含湿度数值的记录",
+        "priority": "must",
+        "result": "pending"
+      },
+      {
+        "id": "R3",
+        "plain": "探头插在土里浇水也不会坏",
+        "jargon": "土壤湿度探头防护等级不低于 IP67，工作电压 3.3V，探针材料耐腐蚀",
+        "verify_method": "核对器件规格书中的工作电压、防护等级与探针材料字段，并检查探头与主板接口定义",
+        "priority": "must",
+        "result": "pending"
+      },
+      {
+        "id": "R4",
+        "plain": "放在阳台上不怕晒也不怕淋雨",
+        "jargon": "整机工作温度 -10℃~+50℃，外壳防护等级不低于 IP54",
+        "verify_method": "核对主板器件工作温度范围覆盖 -10℃~+50℃，并检查外壳防护等级标注",
+        "priority": "should",
+        "result": "pending"
+      },
+      {
+        "id": "R5",
+        "plain": "整体别太贵，越便宜越好",
+        "jargon": "整板 BOM 成本不超过 50 元，所有器件必须带立创 C 编号，优先基础件",
+        "verify_method": "按 BOM 清单逐项核对 lcsc_id 与 part_type 字段，并汇总预估金额 ≤ 50 元",
+        "priority": "should",
+        "result": "pending"
+      }
+    ],
+    "questions": [
+      {
+        "q": "连手机是想用家里的 WiFi 看，还是站在花盆旁边用蓝牙看？",
+        "why": "WiFi 能远程看但要配网，蓝牙不用配网但距离近；可选：WiFi / 蓝牙 / 两者都要"
+      },
+      {
+        "q": "预算上限大概是多少？",
+        "why": "可选：30 元以内 / 50 元以内 / 100 元以内"
+      },
+      {
+        "q": "除了在手机上看，还需要自动浇水或响铃提醒吗？",
+        "why": "决定是否增加水泵继电器或蜂鸣器，以及供电电流余量"
+      }
+    ],
+    "confirmed": false,
+    "confirmed_at": null
+  }
+}
