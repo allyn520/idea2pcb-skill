@@ -137,8 +137,10 @@
       "properties": {
         "status": { "type": "string", "enum": ["pass", "conditional_pass", "reject"] },
         "risks_accepted": { "type": "array", "items": { "type": "string" } },
-        "signed_by": { "type": "string" },
-        "signed_at": { "type": "string", "format": "date-time" },
+        "signed_by": { "type": "string", "description": "人工签核人；待老板签时为空字符串，不许员工或 Agent 代签" },
+        "signed_at": { "type": "string", "format": "date-time", "description": "签核时间；待签草稿阶段记录报告生成时间，正式签核时回填实际签核时间" },
+        "pending_approval_by": { "type": "string", "description": "待签对象（待老板审批时为 老板）" },
+        "approval_requested_at": { "type": "string", "format": "date-time", "description": "提交待签审批的时间戳" },
         "note": { "type": "string" }
       }
     }

@@ -15,7 +15,8 @@ param(
     [string]$RequirementCard = 'tests/case1_requirement/output_requirement_card.json',
     [string]$ChecklistMap = '',
     [string]$Output = 'output/factory_report.json',
-    [string]$SignedBy = 'TODO: 人工签核（自动生成草稿，未由人签署）',
+    [string]$SignedBy = '',
+    [string]$PendingApprovalBy = '老板',
     [string]$ReportId = '',
     [string]$GeneratedAt = '',
     [string]$EdaVersion = 'V4.1.128',
@@ -250,11 +251,13 @@ $report = [ordered]@{
         not_covered   = $notCovered
     }
     signoff               = [ordered]@{
-        status         = $status
-        risks_accepted = $risks.ToArray()
-        signed_by      = $SignedBy
-        signed_at      = $generatedAtText
-        note           = '自动生成草稿：signed_by 为 TODO，须由人工签核后替换；数据来源 verify/verify_result.json（22 步）与需求卡；需求卡未冻结，结果不构成需求验收。'
+        status               = $status
+        risks_accepted       = $risks.ToArray()
+        signed_by            = $SignedBy
+        signed_at            = $generatedAtText
+        pending_approval_by  = $PendingApprovalBy
+        approval_requested_at = $generatedAtText
+        note                 = ('待{0}签：签核栏已进入待审批正式状态（signed_by 为空，未由任何人签署）；{0}回复“通过 / 不通过 + 一句理由”即视为签核指令，须在 24 小时内回填 signed_by / signed_at 并按措辞更新 status；signed_at 在待签阶段记录报告生成时间。数据来源 verify/verify_result.json（22 步）与需求卡；需求卡未冻结，结果不构成需求验收。' -f $PendingApprovalBy)
     }
 }
 

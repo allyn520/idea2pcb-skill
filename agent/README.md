@@ -31,14 +31,14 @@ tests/case2_bom/
 ├── parts_catalog.json             # 真实 C 编号目录（2026-12-17 人工核对）
 ├── demand.json                    # 2 套方案定义
 └── output_bom.json                # 生成结果（方案 A 换料费 0 / 方案 B 换料费 20）
-output/factory_report.json         # 出厂报告样例（schema 校验通过，signed_by=TODO 草稿）
+output/factory_report.json         # 出厂报告样例（schema 校验通过，待老板签：signed_by 为空、pending_approval_by=老板）
 ```
 
 ## 状态（如实，2026-12-17）
 
 - **B-04 已通过**：`agent/run_case.ps1` 真实调用 DeepSeek 成功，日志 `logs/model_run_deepseek_20261217_2210.json`：`result=pass`、`model_version=deepseek-flash`、`usage.total_tokens=1837`、`output_digest=1db3037d…`；需求卡输出见 `tests/case1_requirement/output_requirement_card.json`（5 条需求 + 3 条追问，断言 0 错误）。R1~R3 / E2 升为「已验证」。
 - **B-05 已完成样例**：`agent/build_bom.ps1` + `tests/case2_bom/output_bom.json`，2 套方案、真实 C 编号（C25804/C98220/C14663）、换料费=扩展件种类×20 可复算、扩展件给基础件替代；`selftest_bom.ps1` 17 项全过。未接实时价格/库存（不编造价格）。
-- **B-06/C-05 已完成样例**：`agent/build_factory_report.ps1` 读取 `verify/verify_result.json`（22 步）生成 `output/factory_report.json`（项目 UUID、BOM hash、DRC 前后 7/6→1/0、告警 owner=platform、签核栏字段齐全但 `signed_by` 为 TODO 草稿），`validate_factory_report.ps1` 过 schema；`selftest_report.ps1` 27 项全过（9 项篡改必报错）。F4/F5/F7 升级，F6 仍「实现未验证」（无真人签核）。
+- **B-06/C-05 已完成样例**：`agent/build_factory_report.ps1` 读取 `verify/verify_result.json`（22 步）生成 `output/factory_report.json`（项目 UUID、BOM hash、DRC 前后 7/6→1/0、告警 owner=platform、签核栏为待老板签正式状态：`signed_by` 为空、`pending_approval_by=老板`、`approval_requested_at` 时间戳），`validate_factory_report.ps1` 过 schema；`selftest_report.ps1` 27 项全过（9 项篡改必报错）。F4/F5/F7 升级，F6 仍「实现未验证」（无真人签核）。
 - **先自测、后上传**：不调用模型也能验证——`pwsh -NoProfile -File agent/selftest.ps1`（22 项）、`agent/selftest_bom.ps1`（17 项）、`agent/selftest_report.ps1`（27 项），或 `pwsh -NoProfile -File agent/run_all.ps1` 一次跑完；三套脚本需要 PowerShell 7（`pwsh`），PS5.1 会因 `#requires -Version 7.0` 拒跑，可用 `agent/run_all.ps1` 作为兼容入口。只有需要"真实模型运行日志"这条验收证据时才需要用 `DEEPSEEK_API_KEY` 调一次模型。
 - Python 版 `agent/run_case.py` 保留（评委环境可能有 Python 3.10+）；两版日志字段与断言一致。`run_case.ps1` 参数用 `-InputFile`（`$input` 在 PowerShell 里是保留自动变量），其余参数与 py 版一一对应。
 - 首次失败日志 `logs/model_run_deepseek_20261217_2209.json` 保留：当时脚本已收到 `deepseek-flash` 响应，但 PowerShell 把单元素 `choices` 数组展开导致误判，修复 `lib_requirement_card.ps1` 后重跑通过。

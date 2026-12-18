@@ -59,8 +59,8 @@ try {
     Assert-True ($doc['warnings'].Count -ge 1 -and (@('platform', 'user_decision', 'tool_limit') -contains $doc['warnings'][0]['owner'])) '残留告警带 owner 且合法'
     Assert-True (([string]$doc['warnings'][0]['message']).Trim().Length -gt 0 -and ([string]$doc['warnings'][0]['handling']).Trim().Length -gt 0) '残留告警有 message 与 handling'
     $so = $doc['signoff']
-    $soOk = ($null -ne $so['status']) -and ($null -ne $so['risks_accepted']) -and ($null -ne $so['signed_by']) -and ($null -ne $so['signed_at'])
-    Assert-True $soOk '签核栏 4 个必填字段齐全'
+    $soOk = ($null -ne $so['status']) -and ($null -ne $so['risks_accepted']) -and ($null -ne $so['signed_by']) -and ($null -ne $so['signed_at']) -and ($so['signed_by'] -eq '') -and ($so['pending_approval_by'] -eq '老板') -and ([string]$so['approval_requested_at']).Length -ge 16
+    Assert-True $soOk '签核栏 4 个必填字段齐全，且为待老板签正式状态（signed_by 为空、pending_approval_by=老板）'
     Assert-True ($doc['coverage']['lcsc_coverage'] -eq 1.0 -and $doc['coverage']['basic_ratio'] -eq 1.0) 'coverage：lcsc_coverage=1 / basic_ratio=1'
 
     function Copy-Doc($d) { return ($d | ConvertTo-Json -Depth 32 | ConvertFrom-Json -AsHashtable -Depth 32 -DateKind String) }

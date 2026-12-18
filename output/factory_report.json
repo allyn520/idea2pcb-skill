@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
-  "report_id": "20261217-221446-8038c086-a58f",
-  "generated_at": "2026-12-17T22:14:46+08:00",
+  "report_id": "20261218-120527-8038c086-6e57",
+  "generated_at": "2026-12-18T12:05:27+08:00",
   "project": {
     "name": "Idea2PCB_验证_20261216143341_1k0t",
     "uuid": "8038c086dd21c9aaf539a8c2974ec499f7d1f1f8453f43a1d84c5a8822722cfc",
@@ -119,8 +119,10 @@
       "需求卡未冻结（R4 未实现），requirement_checklist 仅为按实标注，不构成需求验收通过",
       "本次仅覆盖原理图侧最小闭环；coverage.not_covered 列出的检查项未覆盖"
     ],
-    "signed_by": "TODO: 人工签核（自动生成草稿，未由人签署）",
-    "signed_at": "2026-12-17T22:14:46+08:00",
-    "note": "自动生成草稿：signed_by 为 TODO，须由人工签核后替换；数据来源 verify/verify_result.json（22 步）与需求卡；需求卡未冻结，结果不构成需求验收。"
+    "signed_by": "",
+    "signed_at": "2026-12-18T12:05:27+08:00",
+    "pending_approval_by": "老板",
+    "approval_requested_at": "2026-12-18T12:05:27+08:00",
+    "note": "待老板签：签核栏已进入待审批正式状态（signed_by 为空，未由任何人签署）；老板回复“通过 / 不通过 + 一句理由”即视为签核指令，须在 24 小时内回填 signed_by / signed_at 并按措辞更新 status；signed_at 在待签阶段记录报告生成时间。数据来源 verify/verify_result.json（22 步）与需求卡；需求卡未冻结，结果不构成需求验收。"
   }
 }

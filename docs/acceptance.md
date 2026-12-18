@@ -43,7 +43,7 @@
 | F3 | 悬空引脚在修复后归零或全部盖章 | 悬空引脚数或 未盖章悬空数 = 0 | 已验证：6→2→0 | 已验证 | `selfHeal.floatingPinCounts = 6→2→0`，`targetCounts = 7→3→1`（`verify/verify_result.json`） |
 | F4 | 出厂报告是结构化文件 | 输出通过 `schemas/factory_report.schema.json` 校验 | 报告 JSON + 校验命令输出 | 已验证 | 2026-12-17：`agent/build_factory_report.ps1` 由 `verify/verify_result.json` 生成 `output/factory_report.json`；`agent/validate_factory_report.ps1 -Path output/factory_report.json` 输出 `[valid]`；`agent/selftest_report.ps1` 27 项全过（含 9 项篡改必报错） |
 | F5 | 每条残留告警有归属分类 | 报告中每条告警含 `owner ∈ {platform, user_decision, tool_limit}` | 报告 JSON | 已验证 | `output/factory_report.json` 的 `warnings[0]`：`code=ATTRMATCHCODE`、`owner=platform`、`handling` 非空（规则映射 + `docs/signoff_boundary.md` 归属表） |
-| F6 | 有人工签核栏 | 报告含 `signoff.status / risks_accepted / signed_by / signed_at` | 报告 JSON | 实现未验证 | 字段结构已齐全（`output/factory_report.json` 的 signoff 有 status=conditional_pass、risks_accepted、signed_by、signed_at，schema 校验通过）；但 `signed_by` 仍为 `TODO: 人工签核（自动生成草稿，未由人签署）`，**尚无真人签核**，不能算通过 |
+| F6 | 有人工签核栏 | 报告含 `signoff.status / risks_accepted / signed_by / signed_at` | 报告 JSON | 实现未验证 | 字段结构已齐全且已改为**待老板签**正式状态：`status=conditional_pass`、`signed_by=""`（空，不许代签）、`signed_at` 记录报告生成时间、`pending_approval_by="老板"`、`approval_requested_at` 时间戳，schema 校验通过（`signoff` 新增待签字段）；但老板尚未回复签核指令、无真人签核，**仍不能算通过**，保持「实现未验证」 |
 | F7 | 工程唯一编号可回读校验 | 报告记录工程 UUID，且与实际 `getCurrentProjectInfo` 一致 | 日志 | 已验证 | `output/factory_report.json` 的 `project.uuid=8038c086…722cfc` 与 `verify/verify_result.json` 的 `project.uuid` / `verifyProjectUuid.value.uuid` 一致，且 `uuidReadbackMatched=true`；`agent/selftest_report.ps1` 自动断言 |
 | F8 | 能导出 Gerber / BOM / 坐标文件 | 三份文件存在、非空、可上传下单页 | `output/` + 下单页截图 | 实现未验证 | 2026-12-17：`verify/run_verify_pcb.ps1` 跑通建板→绑定 Board→`importChanges`→自动布局/摆件→建板框→极速自动布线→`PCB_Drc.check`（bool=true，详情顶层 0 类）→导出三份文件并落盘：`output/gerber_sample.zip`（10267 B）、`output/bom_sample.csv`（494 B，UTF-16LE TSV）、`output/pick_place_sample.csv`（1458 B，UTF-16LE TSV），结果 `verify/verify_pcb_result.json` verdict=PASS；已生成 PCB/SMT 下单 URL。**未完成报价页截图**：匿名访问下单页被登录页拦截，证据 `evidence/pcb_order_page_20261217.png` 为登录框、`evidence/smt_bom_page_20261217.png` 为 BOM 上传首页，尚无价格页截图，也未实际点击上传验证，故不升「已验证」 |
 | F9 | 换台电脑能重跑 | 全新环境按 README 命令跑通三案例 | 复现日志或录屏 | 未实现 | 仅本机单环境跑通原理图闭环；三案例未齐 |
@@ -72,3 +72,4 @@
 | 2026-12-17 | B-05 后：S2~S5 升「已验证」，补 `output_bom.json` 与 `selftest_bom.ps1`（17 项）证据；S1/S6 仍未实现 | 员工 B |
 | 2026-12-17 | C-04 后：F8 改为「实现未验证」并补 PCB 链路实跑证据（三份制造文件非空、DRC 0 违规、下单 URL 已生成）；报价页截图因匿名访问触发登录拦截未完成，诚实保留未验证 | 员工 C |
 | 2026-12-18 | T-1：项目总监核清历史无密钥并恢复仓库 public，匿名复验 200；E5 升「已验证」，证据 `evidence/repo_public_verify_20261218.txt` | 项目总监 / 员工回填 |
+| 2026-12-18 | T-3：出厂报告签核栏改为待老板签正式状态（`signed_by=""`、`pending_approval_by=老板`、`approval_requested_at` 时间戳）；F6 仍为「实现未验证」（老板尚未签核） | 员工 B |
