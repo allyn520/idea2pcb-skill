@@ -9,8 +9,8 @@
 ## 2. 三个已验证能力（一行一项）
 
 - **需求闸真实模型调用**：`logs/model_run_deepseek_20261217_2210.json`（`result=pass`、`model_version=deepseek-flash`、`usage.total_tokens=1837`）→ 需求卡 `tests/case1_requirement/output_requirement_card.json`（5 条需求 + 3 条追问）
-- **BOM 两套方案**：`tests/case2_bom/output_bom.json`（方案 A 全基础件换料费 0 元；方案 B 含 1 种扩展件换料费 20 元并给 `suggest_basic_alt=C25804`；生成器 `agent/build_bom.ps1`，自测 `agent/selftest_bom.ps1` 17/0）
-- **出厂报告过 schema + 篡改必报错**：`output/factory_report.json`（`agent/validate_factory_report.ps1` 输出 `[valid]`；`agent/selftest_report.ps1` 27/0，含 9 项篡改必报错；签核栏为待老板签状态）
+- **BOM 两套方案**：`tests/case2_bom/output_bom.json`（方案 A 全基础件换料费 0 元；方案 B 含 1 种扩展件换料费 20 元并给 `suggest_basic_alt=C25804`；生成器 `agent/build_bom.ps1`，自测 `agent/selftest_bom.ps1` 17/0 —— 员工执行环境 PowerShell 7.6.4 实测；普通桌面会话（无 pwsh）未复跑，替代证据为总监独立结构校验 12/12，见 `evidence/repo_public_verify_20261218.txt`；本机环境差异见 `evidence/selftest_env_20261218.txt`）
+- **出厂报告过 schema + 篡改必报错**：`output/factory_report.json`（`agent/validate_factory_report.ps1` 输出 `[valid]`；`agent/selftest_report.ps1` 27/0，含 9 项篡改必报错 —— 同为员工执行环境 PowerShell 7.6.4 实测；无 pwsh 环境未复跑，替代证据同上；签核栏为待老板签状态）
 
 ## 3. 三个未完成项（如实列，不藏）
 
