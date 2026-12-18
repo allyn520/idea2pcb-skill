@@ -1,6 +1,8 @@
 # agent/ —— 模型接入层
 
 > 赛道硬门槛：AI Agent 赛道必须接入模型，且提供**可复现运行记录**（厂商、模型名、版本、输入、输出、时间、运行命令）。
+>
+> **2026-12-18 深夜 · 17 号返工（R-0 / R-1）**：需求主线改为「对话式需求探索」（多轮追问 + 边问边教 + 确认页）。`prompts/requirement_gate.md` 已重写为 v2，新增 `prompts/confirm_page_template.md`；原 `run_case.ps1/.py -Case case1` 的一次性 JSON 需求卡断言对应 v1 提示词（历史证据保留），R-2 时换成多轮对话运行器。旧三套自测 22/17/27 仍全过，另加 `selftest_rework17.ps1`（42 项）。
 
 ## 当前结构（2026-12-17）
 
@@ -15,9 +17,11 @@ agent/
 ├── build_factory_report.ps1  # B-06 出厂报告生成器（读取 verify_result + 需求卡）
 ├── validate_factory_report.ps1 # 按 schemas/factory_report.schema.json 校验报告
 ├── selftest_report.ps1       # 出厂报告离线自测（27 项，含 9 项篡改必报错）
-├── run_all.ps1               # 三套自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
+├── run_all.ps1               # 三套旧自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
+├── selftest_rework17.ps1     # 17 号返工结构自检（42 项，离线；prompt / 确认页模板 / SKILL 口径）
 ├── prompts/
-│   └── requirement_gate.md  # 需求闸提示词模板 v1（需求卡 + questions + 不确认不冻结）
+│   ├── requirement_gate.md        # 需求探索提示词 v2（多轮追问 + 边问边教；v1 的 JSON 一次性口径已作废）
+│   └── confirm_page_template.md   # R-1 确认页模板（功能 + 硬件 + 价格，人话，可核对可改）
 └── README.md
 logs/
 ├── model_run_<provider>_<yyyymmdd_HHmm>.json   # 每次运行一条，含 model_name / model_version
