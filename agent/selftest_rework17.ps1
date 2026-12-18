@@ -1,0 +1,79 @@
+﻿# Idea2PCB 17 号返工自检（离线结构自检：不调用模型、不需要密钥、不联网）
+# 对照：17-给员工的返工指令-我们造了什么垃圾.md（2026-12-18）R-0 / R-1 与「四、核心机制」「五、要砍掉的东西」「七、老板拍板」
+# 说明：本脚本只做"文件里的口径对不对"的结构检查，不能替代真小白 Z1~Z3 验收（那是 R-3）。
+# 用法（仓库根目录）：pwsh -NoProfile -File agent/selftest_rework17.ps1
+# 退出码 0 = 全过；非 0 = 有失败。
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
+
+$script:pass = 0
+$script:fail = 0
+function Check-True {
+    param([bool]$Cond, [string]$Name)
+    if ($Cond) { $script:pass++; Write-Output "[ok]   $Name" }
+    else { $script:fail++; Write-Output "[FAIL] $Name" }
+}
+function Read-Text([string]$rel) {
+    $full = Join-Path $repoRoot $rel
+    if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return '' }
+    return [System.IO.File]::ReadAllText($full, [System.Text.UTF8Encoding]::new($false))
+}
+
+# ---------- R-0：agent/prompts/requirement_gate.md（多轮追问 + 边问边教）----------
+$gatePath = 'agent/prompts/requirement_gate.md'
+$gate = Read-Text $gatePath
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $gatePath)) 'R-0 文件存在：agent/prompts/requirement_gate.md'
+Check-True ($gate.Length -gt 1500) "R-0 文件非空且为完整提示词（chars=$($gate.Length)）"
+Check-True ($gate.Contains('v2') -and $gate.Contains('多轮追问') -and $gate.Contains('边问边教')) 'R-0 已标为 v2「多轮追问 + 边问边教」'
+Check-True ($gate.Contains('动作 1') -and $gate.Contains('用场景提问') -and $gate.Contains('不用表格选项')) 'R-0 动作1：用场景提问、不用表格选项'
+Check-True ($gate.Contains('一轮一问') -and $gate.Contains('只问 1 个问题')) 'R-0 一轮一问（每轮只问 1 个问题）'
+Check-True ($gate.Contains('从**他刚才的回答**里长出来') -or $gate.Contains('从回答里长出新问题')) 'R-0 从回答里长出新问题'
+Check-True ($gate.Contains('为什么问这个')) 'R-0 动作2：每个追问跟「为什么问这个」'
+Check-True ($gate.Contains('动作 3') -and $gate.Contains('没想到的约束')) 'R-0 动作3：帮用户发现他没想到的约束'
+Check-True ($gate.Contains('动作 4') -and $gate.Contains('确认页')) 'R-0 动作4：对话结束后输出确认页'
+Check-True ($gate.Contains('我理解的对吗？') -and $gate.Contains('- 一样 →') -and $gate.Contains('- 不一样 →')) 'R-0 确认页两条路（一样→ / 不一样→）原样保留'
+Check-True ($gate.Contains('预付') -eq $false) 'R-0 不出现「预确认」（已作废的预确认页口径）'
+Check-True ($gate.Contains('预估，能改')) 'R-0 价格标「预估，能改」'
+Check-True ($gate.Contains('能追溯到用户说过的话')) 'R-0 确认页每条能追溯到用户说过的话'
+Check-True ($gate.Contains('不出现 C 编号') -and $gate.Contains('封装代号') -and $gate.Contains('换料费') -and $gate.Contains('JSON')) 'R-0 禁止向用户甩 C 编号 / 封装代号 / 换料费 / JSON'
+Check-True ($gate.Contains('能说出来才算真想清楚')) 'R-0 用户说「一样」后要复述确认'
+Check-True ($gate.Contains('要不要我帮你把它做成能下单的板子') -and $gate.Contains('你说继续我才做')) 'R-0 结尾问「要不要做成板子」+「你说继续我才做」'
+Check-True (-not $gate.Contains('只输出一个 JSON 对象')) 'R-0 已删除旧规则「只输出一个 JSON 对象」'
+Check-True (-not $gate.Contains('一次最多问 3 个问题')) 'R-0 已删除旧规则「一次最多问 3 个问题」'
+Check-True (-not $gate.Contains('身份判别')) 'R-0 已删除「身份判别」（不让用户回复数字选身份）'
+Check-True ($gate.Contains('confirm_page_template.md')) 'R-0 指向配套确认页模板 confirm_page_template.md'
+
+# ---------- R-1：agent/prompts/confirm_page_template.md ----------
+$tplPath = 'agent/prompts/confirm_page_template.md'
+$tpl = Read-Text $tplPath
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $tplPath)) 'R-1 文件存在：agent/prompts/confirm_page_template.md'
+Check-True ($tpl.Contains('| 它负责什么 | 用什么 | 大概多少钱 |')) 'R-1 表格三列：它负责什么 | 用什么 | 大概多少钱'
+Check-True ($tpl.Contains('我听明白了，你想做的是：')) 'R-1 第一句：我听明白了，你想做的是：'
+Check-True ($tpl.Contains('你要的功能是：')) 'R-1 含「你要的功能是：」'
+Check-True ($tpl.Contains('合计大概 ¥XX')) 'R-1 含「合计大概 ¥XX」'
+Check-True ($tpl.Contains('我理解的对吗？')) 'R-1 含「我理解的对吗？」'
+Check-True ($tpl.Contains('- 一样 →') -and $tpl.Contains('- 不一样 →')) 'R-1 两条路：一样 → / 不一样 →'
+Check-True ($tpl.Contains('预估，能改')) 'R-1 价格标「预估，能改」'
+Check-True ($tpl.Contains('多轮询问之后')) 'R-1 写明时机：多轮询问之后（不是一上来就发）'
+Check-True ($tpl.Contains('追溯到用户说过的话')) 'R-1 写明来处：能追溯到用户说过的话'
+Check-True ($tpl.Contains('不写 C 编号') -and $tpl.Contains('0603') -and $tpl.Contains('换料费')) 'R-1 禁止写 C 编号 / 0603 封装代号 / 换料费'
+Check-True ($tpl.Contains('能改') -and $tpl.Contains('重发')) 'R-1 用户说不一样 → 改完重发（能核对、能改）'
+
+# ---------- SKILL 主线：skills/idea2pcb-3gates/SKILL.md ----------
+$skill = Read-Text 'skills/idea2pcb-3gates/SKILL.md'
+Check-True ($skill.Contains('对话式需求探索')) 'SKILL 主线改为「对话式需求探索」'
+Check-True ($skill.Contains('可选后续')) 'SKILL 把三道闸门 / 画板降级为「可选后续」'
+Check-True ($skill.Contains('version: 0.2.0')) 'SKILL 版本升到 0.2.0'
+Check-True ($skill.Contains('一轮一问')) 'SKILL 写明一轮一问'
+Check-True ($skill.Contains('requirement_gate.md') -and $skill.Contains('confirm_page_template.md')) 'SKILL 指向新提示词与确认页模板'
+Check-True (-not $skill.Contains('闸门一 · 需求闸')) 'SKILL 不再以「闸门一 · 需求闸」为天字第一号主线'
+Check-True (-not $skill.Contains('用**零术语**提问')) 'SKILL 删除「零术语硬规则」旧表述'
+Check-True ($skill.Contains('用人话解释术语')) 'SKILL 改为「用人话解释术语，教会不是屏蔽」'
+Check-True ($skill.Contains('不向用户甩 JSON / C 编号 / 换料费')) 'SKILL 写明 JSON / C 编号 / 换料费只进后台数据层'
+Check-True ($skill.Contains('不要让用户回复数字选身份')) 'SKILL 砍掉「身份判别回复数字」'
+
+Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
+if ($script:fail -gt 0) { exit 1 }
+exit 0
