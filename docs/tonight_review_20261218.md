@@ -14,10 +14,12 @@
 
 ## 3. 三个未完成项（如实列，不藏）
 
-- **F6 待签**：报告 `signed_by=""`（空）、`pending_approval_by="老板"`，等待老板今晚签核；员工与 Agent 不代签
+- **F6 待签（今晚不签）**：老板已拍板「**验收和签字分开**」——今晚是阶段验收，不是签字放行。报告保持 `signed_by=""`（空）、`pending_approval_by="老板"`、`status=conditional_pass`，今晚谁都不代签、不改 status
 - **F8 待截图**：PCB 链路已实跑 PASS（35863 ms，DRC 0 违规，三份制造文件 `output/gerber_sample.zip`、`bom_sample.csv`、`pick_place_sample.csv` 已生成），但匿名打开下单页被登录拦截，报价页截图 `output/quote_*.png` 尚未产出；F8 保持「实现未验证」
 - **R4、S1、S6、F9 未完成**：R4 需求冻结、S6 关键词对比、F9 跨机复现均未实现；S1 C 编号反查实现未验证（尚无 `getByLcscIds` 反查日志）
 
-## 4. 今晚验收后请老板回一句话
+## 4. 今晚验收后请老板回一句话（阶段验收结果，不是签字）
 
-请回复：**「通过 / 不通过 + 一句理由」**（老板一句话回复即视为签核指令；通过后 24 小时内回填 `output/factory_report.json` 的 `signed_by` / `signed_at` 并按措辞更新 `status`）。
+老板回复：**「通过 / 不通过 + 一句理由」** = **阶段验收结果，不构成 F6 签核**。
+
+F6 将于 **12/22 F8 报价截图闭环后**，由老板**单独发出签字指令**时回填：`signed_by="项目负责人"`、`signed_at=老板实际回话时刻`（不用自动生成时间戳）、`status` 按老板措辞更新。今晚 `signed_by` 保持空。
