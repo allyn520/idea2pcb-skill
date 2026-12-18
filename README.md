@@ -54,6 +54,7 @@
 
 - 嘉立创 EDA 专业版客户端 **V4.1.70+**（内置 CLI `lceda-pro`，需在 PATH 中）
 - Windows + PowerShell 7+：原理图验证脚本在 EDA 客户端内执行，不需要 Node.js / Python
+- **三套离线自测脚本（`agent/selftest*.ps1`）需要 PowerShell 7（`pwsh`）**：脚本带 `#requires -Version 7.0`，Windows PowerShell 5.1 会直接拒绝运行（报 `ScriptRequiresUnmatchedPSVersion`）。安装命令（Windows 10/11 自带 winget）：`winget install --id Microsoft.PowerShell --source winget`；官方安装说明见 [安装 PowerShell on Windows](https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows)。兼容入口 `agent/run_all.ps1` 可在 PS5.1 下自动检测并转交 `pwsh`，未安装时打印安装指引；**无 pwsh 时可用下方「三条命令跑通」+ 总监结构校验替代**（校验项见 `evidence/repo_public_verify_20261218.txt` 附带独立复检）
 - 案例 1（需求闸）两版等价：**PowerShell 版 `agent/run_case.ps1`** 只需 PowerShell 7（本机推荐）；Python 版 `agent/run_case.py` 需 Python 3.10+，两版日志字段与断言完全一致
 
 ### 三条命令跑通（在仓库根目录执行，照抄即可）
@@ -97,8 +98,10 @@ pwsh -NoProfile -File .\agent\run_case.ps1 -Case case1 -Provider deepseek -Model
 # 等价 Python 版（Python 3.10+，与 ps1 版同样的日志字段与断言）
 python .\agent\run_case.py --case case1 --provider deepseek --model deepseek-chat --input .\tests\case1_requirement\input.txt
 
-# 不调用模型、不需要密钥的离线自测（校验需求卡断言 / 缺密钥路径 / 标准答案 / 密钥扫描）
+# 不调用模型、不需要密钥的离线自测（需 PowerShell 7 / pwsh；校验需求卡断言 / 缺密钥路径 / 标准答案 / 密钥扫描）
 pwsh -NoProfile -File .\agent\selftest.ps1
+# 一次跑完三套自测（兼容入口；PS5.1 有 pwsh 时自动转交，没有则给出安装提示）
+pwsh -NoProfile -File .\agent\run_all.ps1
 ```
 
 说明见 [agent/README.md](agent/README.md) 与 [tests/case1_requirement/README.md](tests/case1_requirement/README.md)。
