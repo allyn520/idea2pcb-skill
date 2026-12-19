@@ -39,3 +39,26 @@
 > 2026-12-17 起 `deepseek` 已有 `result=pass` 成功日志，R1~R3 / E2 升级为「已验证」；其余历史 fail 日志继续保留，用于说明失败路径与排错过程。复跑命令：
 > `pwsh -NoProfile -File agent/run_case.ps1 -Case case1 -Provider deepseek -Model deepseek-chat -InputFile tests/case1_requirement/input.txt`
 > （或等价的 Python 版 `python agent/run_case.py --case case1 --provider deepseek --model deepseek-chat --input tests/case1_requirement/input.txt`）
+
+## 多轮人话对话日志（R-2，2026-12-19 起）
+
+`agent/chat_layman.ps1` 每跑一次写 `logs/chat_layman_<yyyyMMdd_HHmm>[_<tag>].json`：
+
+- 字段：`provider` / `model_name`（请求的模型）/ `model_version`（响应顶层 `model`，如 `deepseek-flash`）/ `started_at` / `finished_at` / `duration_ms` / `command` / `prompt_file` / `prompt_version` / `prompt_sha256` / `round_count` / `rounds[]`（每轮 `user` / `assistant` / `usage` / `at` / `duration_ms`）/ `total_usage` / `result`。
+- 密钥只从环境变量读，落盘前脱敏；`command` 里不含密钥。
+- 复跑命令（仓库根目录）：
+  `pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile tests/chat_layman/soil_moisture_replay.txt`
+- 离线自测（mock，不联网不需要密钥）：`pwsh -NoProfile -File agent/selftest_chat_layman.ps1`
+
+### 现有 chat_layman 日志
+
+| 文件 | 场景 | 轮数 | 结果 | 说明 |
+|---|---|---|---|---|
+| `chat_layman_20261219_2301_main.json` + `..._main_transcript.md` | 主流程（土壤湿度，含 ①理解确认 → ②认知确认 → ③授权确认） | 11 | **pass** | `model_version=deepseek-flash`，总 tokens 55333；含确认页、未定项单列、取舍摘要 |
+| `chat_layman_20261219_2300_undecided.json` | D-1 未定项场景（供电没定） | 8 | **pass** | 确认页表下「这几件还没定：供电方式（插电还是电池）」，合计 ¥24 不含未定项 |
+| `chat_layman_20261219_2300_skip.json` | E-3 跳过校准（连说三次「别问了」） | 5 | **pass** | 日志有「校准状态：用户跳过」，不卡住、不重复劝 |
+
+## 决策记录（Decision Log）
+
+- 每次对话的取舍记录落 `logs/decision_log_<yyyyMMdd_HHmm>.md`（模板 `agent/prompts/decision_log_template.md`）。
+- 已产出：`logs/decision_log_20261219_2301.md`（防水 / 看数方式 / 供电 / 探针精度 4 条，理由均为用户原话）。

@@ -1,0 +1,37 @@
+# tests/chat_layman —— 多轮人话对话回放（R-2）
+
+这里放 `agent/chat_layman.ps1` 的**用户输入序列**：每行一句用户的话，空行和 `#` 开头的行跳过。
+
+| 文件 | 用途 |
+|---|---|
+| `soil_moisture_replay.txt` | 主流程：土壤湿度小东西（含 D-3 确认轮、D-4 建议、E-1 的 ①理解确认 → ②认知确认 → ③授权确认） |
+| `undecided_power_replay.txt` | D-1 未定项场景：供电一直没定 → 确认页表下「这几件还没定」，不进合计 |
+| `skip_calibration_replay.txt` | E-3 场景：连续三次「别问了，直接给方案」→ 不卡住、不重复劝、有「校准状态：用户跳过」 |
+| `mock_replies.json` | 离线自测用的假回复（mock 模式，不联网、不需要密钥） |
+
+## 一条命令复现（仓库根目录，需 PowerShell 7）
+
+```powershell
+# 密钥只放当前会话的环境变量，禁止写进仓库/日志/命令行
+$env:DEEPSEEK_API_KEY = "你的密钥"
+
+# 主流程（11 轮）：逐轮打印，并把整段落 logs/chat_layman_<yyyyMMdd_HHmm>_main.json
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\soil_moisture_replay.txt -Tag main
+
+# 另外两个场景
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\undecided_power_replay.txt -Tag undecided
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\skip_calibration_replay.txt -Tag skip
+```
+
+- 日志字段：`model_name`（请求的模型）、`model_version`（响应顶层 `model`）、`started_at` / `finished_at`、`rounds[]`（每轮 `user` / `assistant` / `usage` / `at`）、`total_usage`、`prompt_file` / `prompt_version` / `prompt_sha256`、`command`。
+- 密钥只从环境变量读；日志落盘前对密钥形态脱敏。
+- **同样** = 同一份输入序列 + 同一个提示词版本（`prompt_sha256` 一致）；模型回复本身有随机性（`temperature=0.4`），不保证逐字相同。
+- 离线自测（mock 模式，不联网、不需要密钥）：`pwsh -NoProfile -File .\agent\selftest_chat_layman.ps1`
+
+## 已跑出来的日志（2026-12-19 晚，真实 DeepSeek）
+
+| 日志 | 轮数 | 结果 |
+|---|---|---|
+| `logs/chat_layman_20261219_2301_main.json`（人话版 `…_main_transcript.md`） | 11 | pass；`model_version=deepseek-flash`，总 tokens 55333 |
+| `logs/chat_layman_20261219_2300_undecided.json` | 8 | pass；未定项单列、合计不含未定项 |
+| `logs/chat_layman_20261219_2300_skip.json` | 5 | pass；三次「用户跳过」有记录 |
