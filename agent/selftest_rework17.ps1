@@ -121,6 +121,12 @@ Check-True ($dlog.Contains('logs/decision_log_')) 'E-2 落盘路径 logs/decisio
 Check-True ($gate.Contains('decision_log_template.md') -and $gate.Contains('3~5 行摘要')) 'E-2 requirement_gate 指向决策记录模板 + 确认页下方 3~5 行摘要'
 Check-True ($tpl.Contains('这次聊下来的取舍') -and $tpl.Contains('取舍摘要')) 'E-2 确认页模板含取舍摘要（3~5 行）'
 
+# ---------- 20 号 · E-3：可跳过但留痕 ----------
+Check-True ($gate.Contains('校准状态：用户跳过')) 'E-3 用户说别问了 → 记录 校准状态：用户跳过'
+Check-True ($gate.Contains('连续 3 次') -and $gate.Contains('不再主动做校准')) 'E-3 连续 3 次跳过后本次会话不再主动校准'
+Check-True ($gate.Contains('别问了，直接给方案')) 'E-3 明确列出跳过话术（别问了，直接给方案）'
+Check-True ($tpl.Contains('校准状态：用户跳过')) 'E-3 确认页模板同样写明 校准状态：用户跳过'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0
