@@ -97,6 +97,12 @@ Check-True ($gate.Contains('我理解你想做的是') -and $gate.Contains('我�
 Check-True ($gate.Contains('下一轮才进入动作 1')) 'D-3 用户确认后才问第一个场景问题（下一轮才进入动作 1）'
 Check-True ($gate.Contains('第一轮只做这一件事')) 'D-3 第一轮只做复述确认，不抛问题、不列清单'
 
+# ---------- 20 号 · D-4：每个问题附一个带价格的推荐答案 ----------
+Check-True ($gate.Contains('我的建议：<选哪个> —— 因为<省多少钱 / 少什么麻烦>。你也可以改。')) 'D-4 推荐答案句式：我的建议：<选哪个> —— 因为<省多少钱/少什么麻烦>。你也可以改。'
+Check-True ($gate.Contains('推荐必须带价格或代价')) 'D-4 硬约束：推荐必须带价格或代价，不许只写「我建议 A」'
+Check-True ([regex]::Matches($gate, '我的建议：').Count -ge 2) 'D-4 动作 2 至少 2 个「我的建议」示例'
+Check-True ($gate.Contains('推荐不许跟用户已经说过的约束打架')) 'D-4 推荐不许跟用户已说过的约束冲突'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0
