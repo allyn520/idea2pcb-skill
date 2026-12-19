@@ -83,6 +83,14 @@ Check-True ($gate.Contains('这几件还没定') -and $gate.Contains('不进合�
 Check-True ($gate.Contains('没定的不许当确定项报价')) 'D-1 requirement_gate：没定的不许当确定项报价'
 Check-True ($gate.Contains('合计只把表格里已确认的行加起来')) 'D-1 requirement_gate：合计只加已确认的行'
 
+# ---------- 20 号 · D-2：已知事实清单（不丢早期约束） ----------
+Check-True ($gate.Contains('已知事实清单')) 'D-2 requirement_gate 新增《已知事实清单》一节'
+Check-True ($gate.Contains('放哪儿') -and $gate.Contains('淋不淋雨') -and $gate.Contains('怎么供电') -and $gate.Contains('怎么查看') -and $gate.Contains('预算') -and $gate.Contains('其他')) 'D-2 事实清单栏位齐：放哪儿/淋不淋雨/怎么供电/怎么查看/预算/其他'
+Check-True ($gate.Contains('先纠正再继续')) 'D-2 发现新话与早前矛盾，先纠正再继续'
+Check-True ($gate.Contains('用户说过的不能再问第二遍') -and $gate.Contains('你前面还没说')) 'D-2 用户说过的不能再问第二遍，不许说「你前面还没说 X」'
+Check-True ($gate.Contains('出确认页之前，拿清单逐项对一遍')) 'D-2 出确认页前先自检一遍清单'
+Check-True ($gate.Contains('（我记下的：')) 'D-2 每轮末尾一行「我记下的」清单（可追溯）'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0
