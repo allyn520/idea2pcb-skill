@@ -1,6 +1,7 @@
-﻿# Idea2PCB 17 号返工自检（离线结构自检：不调用模型、不需要密钥、不联网）
+﻿# Idea2PCB 17 号返工 + 20 号整改自检（离线结构自检：不调用模型、不需要密钥、不联网）
 # 对照：17-给员工的返工指令-我们造了什么垃圾.md（2026-12-18）R-0 / R-1 与「四、核心机制」「五、要砍掉的东西」「七、老板拍板」
-# 说明：本脚本只做"文件里的口径对不对"的结构检查，不能替代真小白 Z1~Z3 验收（那是 R-3）。
+#      20-员工整改清单-总监与监理合并版-2026-12-19.md 的 D-1~D-4 / E-1~E-3
+# 说明：本脚本只做"文件里的口径对不对"的结构检查，不能替代真模型重跑实测和真小白 Z1~Z5 验收。
 # 用法（仓库根目录）：pwsh -NoProfile -File agent/selftest_rework17.ps1
 # 退出码 0 = 全过；非 0 = 有失败。
 
@@ -73,6 +74,14 @@ Check-True (-not $skill.Contains('用**零术语**提问')) 'SKILL 删除「零�
 Check-True ($skill.Contains('用人话解释术语')) 'SKILL 改为「用人话解释术语，教会不是屏蔽」'
 Check-True ($skill.Contains('不向用户甩 JSON / C 编号 / 换料费')) 'SKILL 写明 JSON / C 编号 / 换料费只进后台数据层'
 Check-True ($skill.Contains('不要让用户回复数字选身份')) 'SKILL 砍掉「身份判别回复数字」'
+
+# ---------- 20 号 · D-1：确认页未定项单列、不进合计 ----------
+Check-True ($tpl.Contains('这几件还没定')) 'D-1 确认页模板含「这几件还没定」单列行'
+Check-True ($tpl.Contains('不进合计') -and $tpl.Contains('只放「已确认」项')) 'D-1 确认页模板：表格只放已确认项，未定项不进合计'
+Check-True ($tpl.Contains('电池盒（或插电线，你还没定）')) 'D-1 确认页模板把「未定项塞进表格」列为反例'
+Check-True ($gate.Contains('这几件还没定') -and $gate.Contains('不进合计')) 'D-1 requirement_gate 硬要求：未定项单列、不进合计'
+Check-True ($gate.Contains('没定的不许当确定项报价')) 'D-1 requirement_gate：没定的不许当确定项报价'
+Check-True ($gate.Contains('合计只把表格里已确认的行加起来')) 'D-1 requirement_gate：合计只加已确认的行'
 
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
