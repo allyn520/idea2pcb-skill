@@ -39,7 +39,7 @@ Check-True ($gate.Contains('预付') -eq $false) 'R-0 不出现「预确认」�
 Check-True ($gate.Contains('预估，能改')) 'R-0 价格标「预估，能改」'
 Check-True ($gate.Contains('能追溯到用户说过的话')) 'R-0 确认页每条能追溯到用户说过的话'
 Check-True ($gate.Contains('不出现 C 编号') -and $gate.Contains('封装代号') -and $gate.Contains('换料费') -and $gate.Contains('JSON')) 'R-0 禁止向用户甩 C 编号 / 封装代号 / 换料费 / JSON'
-Check-True ($gate.Contains('能说出来才算真想清楚')) 'R-0 用户说「一样」后要复述确认'
+Check-True ($gate.Contains('用自己的话复述 + 说出取舍理由')) 'R-0 用户说「一样」后要复述确认（E-1 加强：复述 + 说取舍理由）'
 Check-True ($gate.Contains('要不要我帮你把它做成能下单的板子') -and $gate.Contains('你说继续我才做')) 'R-0 结尾问「要不要做成板子」+「你说继续我才做」'
 Check-True (-not $gate.Contains('只输出一个 JSON 对象')) 'R-0 已删除旧规则「只输出一个 JSON 对象」'
 Check-True (-not $gate.Contains('一次最多问 3 个问题')) 'R-0 已删除旧规则「一次最多问 3 个问题」'
@@ -102,6 +102,14 @@ Check-True ($gate.Contains('我的建议：<选哪个> —— 因为<省多少�
 Check-True ($gate.Contains('推荐必须带价格或代价')) 'D-4 硬约束：推荐必须带价格或代价，不许只写「我建议 A」'
 Check-True ([regex]::Matches($gate, '我的建议：').Count -ge 2) 'D-4 动作 2 至少 2 个「我的建议」示例'
 Check-True ($gate.Contains('推荐不许跟用户已经说过的约束打架')) 'D-4 推荐不许跟用户已说过的约束冲突'
+
+# ---------- 20 号 · E-1：三种确认分离 + 四个校准动作 + 术语解释新用途 ----------
+Check-True ($gate.Contains('认知校准') -and $gate.Contains('① 理解确认') -and $gate.Contains('② 认知确认') -and $gate.Contains('③ 授权确认')) 'E-1 requirement_gate 三种确认分离：①理解确认 / ②认知确认 / ③授权确认'
+Check-True ($gate.Contains('只回「嗯 / 对 / 可以 / 一样」不算过')) 'E-1 认知确认硬规则：只回嗯/对/可以/一样不算过，必须复述 + 说理由'
+Check-True ($gate.Contains('代价显性化') -and $gate.Contains('反事实提问') -and $gate.Contains('最坏情况三问') -and $gate.Contains('自述检验')) 'E-1 四个校准动作齐全：代价显性化 / 反事实提问 / 最坏情况三问 / 自述检验'
+Check-True ($gate.Contains('所以这笔钱 / 这个风险，你接受吗？')) 'E-1 术语解释完必须接「所以这笔钱 / 这个风险，你接受吗？」'
+Check-True ($tpl.Contains('三种确认') -and $tpl.Contains('① 理解确认') -and $tpl.Contains('② 认知确认') -and $tpl.Contains('③ 授权确认')) 'E-1 确认页模板写明三种确认分开走'
+Check-True ($tpl.Contains('只做第 ① 层「理解确认」')) 'E-1 确认页模板写明只做第 ① 层理解确认'
 
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
