@@ -91,6 +91,12 @@ Check-True ($gate.Contains('用户说过的不能再问第二遍') -and $gate.Co
 Check-True ($gate.Contains('出确认页之前，拿清单逐项对一遍')) 'D-2 出确认页前先自检一遍清单'
 Check-True ($gate.Contains('（我记下的：')) 'D-2 每轮末尾一行「我记下的」清单（可追溯）'
 
+# ---------- 20 号 · D-3：动作 0 先复述再问第一个问题 ----------
+Check-True ($gate.Contains('动作 0') -and $gate.Contains('先复述')) 'D-3 requirement_gate 新增「动作 0：先复述」'
+Check-True ($gate.Contains('我理解你想做的是') -and $gate.Contains('我哪里理解错了')) 'D-3 复述句式：我理解你想做的是 X，对吗？我哪里理解错了？'
+Check-True ($gate.Contains('下一轮才进入动作 1')) 'D-3 用户确认后才问第一个场景问题（下一轮才进入动作 1）'
+Check-True ($gate.Contains('第一轮只做这一件事')) 'D-3 第一轮只做复述确认，不抛问题、不列清单'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0
