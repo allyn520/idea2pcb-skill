@@ -111,6 +111,16 @@ Check-True ($gate.Contains('所以这笔钱 / 这个风险，你接受吗？')) 
 Check-True ($tpl.Contains('三种确认') -and $tpl.Contains('① 理解确认') -and $tpl.Contains('② 认知确认') -and $tpl.Contains('③ 授权确认')) 'E-1 确认页模板写明三种确认分开走'
 Check-True ($tpl.Contains('只做第 ① 层「理解确认」')) 'E-1 确认页模板写明只做第 ① 层理解确认'
 
+# ---------- 20 号 · E-2：决策记录 Decision Log ----------
+$dlogPath = 'agent/prompts/decision_log_template.md'
+$dlog = Read-Text $dlogPath
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $dlogPath)) 'E-2 决策记录模板文件存在：agent/prompts/decision_log_template.md'
+Check-True ($dlog.Contains('取舍') -and $dlog.Contains('选项') -and $dlog.Contains('用户选择') -and $dlog.Contains('用户理由') -and $dlog.Contains('风险确认')) 'E-2 模板五要素：取舍 / 选项与代价 / 用户选择 / 用户理由 / 风险确认'
+Check-True ($dlog.Contains('用户原话') -and $dlog.Contains('一个字不改')) 'E-2 用户理由必须来自原话（一个字不改）'
+Check-True ($dlog.Contains('logs/decision_log_')) 'E-2 落盘路径 logs/decision_log_<时间>.md'
+Check-True ($gate.Contains('decision_log_template.md') -and $gate.Contains('3~5 行摘要')) 'E-2 requirement_gate 指向决策记录模板 + 确认页下方 3~5 行摘要'
+Check-True ($tpl.Contains('这次聊下来的取舍') -and $tpl.Contains('取舍摘要')) 'E-2 确认页模板含取舍摘要（3~5 行）'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0
