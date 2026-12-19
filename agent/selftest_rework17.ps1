@@ -127,6 +127,26 @@ Check-True ($gate.Contains('连续 3 次') -and $gate.Contains('不再主动做�
 Check-True ($gate.Contains('别问了，直接给方案')) 'E-3 明确列出跳过话术（别问了，直接给方案）'
 Check-True ($tpl.Contains('校准状态：用户跳过')) 'E-3 确认页模板同样写明 校准状态：用户跳过'
 
+# ---------- 20 号 · P-1：专业支线（audience_route + pro_landing_gate） ----------
+$routePath = 'agent/prompts/audience_route.md'
+$proPath = 'agent/prompts/pro_landing_gate.md'
+$route = Read-Text $routePath
+$pro = Read-Text $proPath
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $routePath)) 'P-1 入口分流问句文件存在：agent/prompts/audience_route.md'
+Check-True ($route.Contains('你是想让我陪你把想法捋清楚，还是你心里已经有方案、想让我帮你落地？')) 'P-1 audience_route 含指定分流问句（原句）'
+Check-True ($route.Contains('你是小白还是专业') -and $route.Contains('不许列选项让用户回数字')) 'P-1 audience_route：不问「你是小白还是专业」、不让回数字 / 字母'
+Check-True ($route.Contains('requirement_gate.md') -and $route.Contains('pro_landing_gate.md')) 'P-1 audience_route 两条路各指向对应提示词'
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $proPath)) 'P-1 专业支线提示词文件存在：agent/prompts/pro_landing_gate.md'
+Check-True ($pro.Contains('关键电路思路') -and $pro.Contains('推荐器件及理由') -and $pro.Contains('替代方案与代价') -and $pro.Contains('风险点') -and $pro.Contains('成本估算')) 'P-1 专业输出结构五段齐全'
+Check-True ($pro.Contains('就照他的') -and $pro.Contains('风险与代价标清') -and $pro.Contains('不推翻')) 'P-1 他指定型号 / 封装就照他的，只标风险，不推翻'
+Check-True ($pro.Contains('不许装作比他懂')) 'P-1 不许装作比他懂'
+Check-True ($pro.Contains('才进入选型 / 画板')) 'P-1 他要求画图才进选型 / 画板'
+Check-True ($pro.Contains('DRC 全绿 ≠ 电路正确')) 'P-1 不把 DRC 全绿说成电路正确'
+Check-True ($skill.Contains('你是想让我陪你把想法捋清楚') -and $skill.Contains('pro_landing_gate.md')) 'P-1 SKILL 含入口分流问句与专业支线指引'
+$proLog = Read-Text 'logs/chat_layman_20261219_2304_pro_transcript.md'
+Check-True ($proLog.Length -gt 0 -and $proLog.Contains('## 1. 关键电路思路') -and $proLog.Contains('## 4. 风险点')) 'P-1 专业输入（24V转5V/3A/CAN/40×30mm）实录已落盘且有取舍与风险'
+Check-True (-not $proLog.Contains('我的建议：') -and -not $proLog.Contains('这几件还没定') -and -not $proLog.Contains('大白话')) 'P-1 实录不出现小白话术（我的建议：/ 这几件还没定 / 大白话）'
+
 Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
 if ($script:fail -gt 0) { exit 1 }
 exit 0

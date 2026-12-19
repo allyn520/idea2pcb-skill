@@ -57,6 +57,7 @@
 | `chat_layman_20261219_2301_main.json` + `..._main_transcript.md` | 主流程（土壤湿度，含 ①理解确认 → ②认知确认 → ③授权确认） | 11 | **pass** | `model_version=deepseek-flash`，总 tokens 55333；含确认页、未定项单列、取舍摘要 |
 | `chat_layman_20261219_2300_undecided.json` | D-1 未定项场景（供电没定） | 8 | **pass** | 确认页表下「这几件还没定：供电方式（插电还是电池）」，合计 ¥24 不含未定项 |
 | `chat_layman_20261219_2300_skip.json` | E-3 跳过校准（连说三次「别问了」） | 5 | **pass** | 日志有「校准状态：用户跳过」，不卡住、不重复劝 |
+| `chat_layman_20261219_2304_pro.json` + `..._pro_transcript.md` | P-1 专业支线（24V→5V / 3A / CAN / 40×30mm；提示词 `pro_landing_gate.md`） | 3 | **pass** | 五段结构齐全（电路思路 / 器件 / 替代与代价 / 风险 / 成本）；第 2 轮照用户的 MP2315 + TJA1050 只标风险；第 3 轮不画板不推销；无小白话术 |
 
 ## 决策记录（Decision Log）
 

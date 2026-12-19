@@ -26,7 +26,9 @@ agent/
 ├── prompts/
 │   ├── requirement_gate.md        # 需求探索提示词 v2.1（多轮追问 + 边问边教 + D-1~D-4 / E-1~E-3）
 │   ├── confirm_page_template.md   # 确认页模板 v2（功能 + 硬件 + 价格；未定项单列不进合计；三种确认）
-│   └── decision_log_template.md   # E-2 决策记录（Decision Log）模板
+│   ├── decision_log_template.md   # E-2 决策记录（Decision Log）模板
+│   ├── audience_route.md          # P-1 入口分流问句（一句话人话：捋想法 还是 帮落地）
+│   └── pro_landing_gate.md        # P-1 专业支线提示词（电路思路→器件→替代与代价→风险→成本）
 └── README.md
 logs/
 ├── model_run_<provider>_<yyyymmdd_HHmm>.json   # 每次运行一条，含 model_name / model_version

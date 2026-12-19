@@ -7,6 +7,7 @@
 | `soil_moisture_replay.txt` | 主流程：土壤湿度小东西（含 D-3 确认轮、D-4 建议、E-1 的 ①理解确认 → ②认知确认 → ③授权确认） |
 | `undecided_power_replay.txt` | D-1 未定项场景：供电一直没定 → 确认页表下「这几件还没定」，不进合计 |
 | `skip_calibration_replay.txt` | E-3 场景：连续三次「别问了，直接给方案」→ 不卡住、不重复劝、有「校准状态：用户跳过」 |
+| `pro_24v_replay.txt` | P-1 专业支线验收：24V→5V / 3A / CAN / 40×30mm；第 2 轮指定 MP2315 + TJA1050（照他的、只标风险）；第 3 轮不画板 |
 | `mock_replies.json` | 离线自测用的假回复（mock 模式，不联网、不需要密钥） |
 
 ## 一条命令复现（仓库根目录，需 PowerShell 7）
@@ -21,6 +22,9 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 # 另外两个场景
 pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\undecided_power_replay.txt -Tag undecided
 pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\skip_calibration_replay.txt -Tag skip
+
+# P-1 专业支线（换提示词 pro_landing_gate.md）
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -Prompt .\agent\prompts\pro_landing_gate.md -InputFile .\tests\chat_layman\pro_24v_replay.txt -Tag pro
 ```
 
 - 日志字段：`model_name`（请求的模型）、`model_version`（响应顶层 `model`）、`started_at` / `finished_at`、`rounds[]`（每轮 `user` / `assistant` / `usage` / `at`）、`total_usage`、`prompt_file` / `prompt_version` / `prompt_sha256`、`command`。
@@ -35,3 +39,4 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 | `logs/chat_layman_20261219_2301_main.json`（人话版 `…_main_transcript.md`） | 11 | pass；`model_version=deepseek-flash`，总 tokens 55333 |
 | `logs/chat_layman_20261219_2300_undecided.json` | 8 | pass；未定项单列、合计不含未定项 |
 | `logs/chat_layman_20261219_2300_skip.json` | 5 | pass；三次「用户跳过」有记录 |
+| `logs/chat_layman_20261219_2304_pro.json`（转录 `…_pro_transcript.md`） | 3 | pass；专业支线五段输出，无小白话术 |
