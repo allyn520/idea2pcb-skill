@@ -17,7 +17,8 @@
 
 ```powershell
 # 生成 BOM（≥2 套方案；换料费、扩展件替代建议自动计算）
-pwsh -NoProfile -File .\agent\build_bom.ps1
+# R-4 起：可选后续模块——用户明确说「继续」之后才跑；不带 -UserSaidContinue 会跳过（退出码 3）
+pwsh -NoProfile -File .\agent\build_bom.ps1 -UserSaidContinue
 
 # 离线自测（不需要密钥、不联网）：方案数、C 编号、part_type、换料费可复算、替代件为 Basic、反例必报错
 pwsh -NoProfile -File .\agent\selftest_bom.ps1

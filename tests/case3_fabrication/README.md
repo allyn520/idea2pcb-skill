@@ -2,6 +2,8 @@
 
 **状态：部分实现**（原理图段已验证；PCB 到制造文件已验证；报价页截图因匿名访问触发登录拦截未完成。所有者：员工 C，截止 12/31）
 
+> R-4（2026-12-19）起：本案例属于**可选后续模块**——只有用户明确说「继续」才触发；用户没说要，就不提、不跑。两个入口脚本都带 `-UserSaidContinue` 触发闸（不带则退出码 3 跳过，不启动 EDA）；JS 脚本头部也有守卫，不能直接 `lceda-pro invoke`。
+
 ## 已验证部分（原理图）
 
 脚本：[verify/run_verify.js](../../verify/run_verify.js)
@@ -17,7 +19,7 @@
 
 ## 已验证部分（PCB → 制造文件，2026-12-17）
 
-脚本：[verify/run_verify_pcb.js](../../verify/run_verify_pcb.js) + 包装 [verify/run_verify_pcb.ps1](../../verify/run_verify_pcb.ps1)
+脚本：[verify/run_verify_pcb.js](../../verify/run_verify_pcb.js) + 包装 [verify/run_verify_pcb.ps1](../../verify/run_verify_pcb.ps1)（入口命令：`pwsh -NoProfile -File .\verify\run_verify_pcb.ps1 -UserSaidContinue`）
 原始输出：[verify/verify_pcb_result.json](../../verify/verify_pcb_result.json)（`verdict=PASS`，`totalMs=35863`）
 
 | 指标 | 值 |
@@ -35,19 +37,18 @@
 - 真实上传 `gerber_sample.zip` / `bom_sample.csv` 的可上传性验证。
 - 出厂报告与 PCB 制造文件的合并仍待接（当前 `output/factory_report.json` 为原理图侧样本）。
 
-## 运行（原理图段）
+## 运行（原理图段，用户说「继续」之后）
 
 ```powershell
-lceda-pro open --headless true | Out-String
-lceda-pro invoke --session <SESSION_ID> --code-file "<仓库>\verify\run_verify.js" --timeout 300000 |
-  Set-Content -Encoding UTF8 "<仓库>\verify\verify_result.json"
+# 仓库根目录；包装脚本会自动开无头会话、注入「用户已说继续」标记并写 verify/verify_result.json
+pwsh -NoProfile -File .\verify\run_verify.ps1 -UserSaidContinue
 ```
 
-## 运行（PCB → 制造文件段）
+## 运行（PCB → 制造文件段，用户说「继续」之后）
 
 ```powershell
 # 仓库根目录
-pwsh -NoProfile -File .\verify\run_verify_pcb.ps1
+pwsh -NoProfile -File .\verify\run_verify_pcb.ps1 -UserSaidContinue
 ```
 
 ## 验收口径

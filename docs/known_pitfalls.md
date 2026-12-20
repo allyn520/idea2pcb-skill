@@ -19,15 +19,19 @@
 | 12 | 极速引擎 `engineConfig.classes` 为空 / 导出文件用 CLI 保存弹窗 | `engineConfig` 缺 `classes` 时作业 completed 但没有任何线；`SYS_FileSystem.saveFile` 在无头 CLI 下弹保存框；JS 环境无 `process/require/fs` | `classes` 从器件焊盘收集网络名（如 `[{name:'ALL',nets:['SIG','GND'],width:10}]`），`layers` 只取 `type==='SIGNAL' && layerStatus===1`；导出用 `File.arrayBuffer()` 转 base64 随 invoke 返回，PowerShell 解码写盘 `output/` 并从结果移除 base64，见 `verify/run_verify_pcb.js` / `run_verify_pcb.ps1` | 2026-12-17 `verify_pcb_result.json`：`files` 含 gerber 10267 B / bom 494 B / pick_place 1458 B；`order.paid=false, ordered=false` |
 | 13 | 三套离线自测脚本 `#requires -Version 7.0`，Windows PowerShell 5.1 直接拒跑 | 用 `powershell.exe -File agent/selftest.ps1` 运行时报：`The script 'selftest.ps1' cannot be run because it contained a "#requires" statement for Windows PowerShell 7.0 ... currently running version ... 5.1`（错误码 `ScriptRequiresUnmatchedPSVersion`，退出码 1），脚本一行都不执行 | 用 PowerShell 7（`pwsh -NoProfile -File agent/selftest*.ps1`）；安装命令 `winget install --id Microsoft.PowerShell --source winget`，官方说明 https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows 。兼容入口 `agent/run_all.ps1` 无 `#requires` 版本限制：PS5.1 下检测到 `pwsh` 会自动转交，未安装时打印安装指引并**退出码 2（本机实测）**；"自动转交"路径已在装有 pwsh 的执行环境实测通过（PS5.1 启动 → 转交 pwsh → 三套 22/17/27 全过），但**普通桌面会话（无 pwsh）只能走退出码 2 分支**，自测需自行装好 pwsh 才能复跑；无 pwsh 时可用 README「三条命令跑通」+ 总监结构校验替代 | 2026-12-18 总监复检与员工本机 `powershell.exe -NoProfile -File .\agent\selftest.ps1` 实测复现（`ScriptRequiresUnmatchedPSVersion`，退出码 1），现象记录于 `evidence/repo_public_verify_20261218.txt`；`agent/run_all.ps1` 两条分支的实测输出（自动转交 22/17/27 退出码 0；无 pwsh 打印指引退出码 2）见 `evidence/selftest_env_20261218.txt`，其中亦注明本机 pwsh 来自执行环境 sandbox_runtime、非系统级安装 |
 
-## 复现验证
+## 复现验证（R-4 起：可选后续模块，只有用户明确说「继续」才触发）
 
 ```powershell
-# 1) 开无头会话（输出里含 {"ok":true,...,"sessionId":"..."}，stderr 可能有一行 crashpad 提示，忽略）
-lceda-pro open --headless true | Out-String
+# 以下命令仅在用户说「继续」之后运行；入口脚本都带 -UserSaidContinue 触发闸（不带则退出码 3 跳过，不启动 EDA）
 
-# 2) 原理图侧最小闭环（自动新建带时间戳唯一工程 + UUID 回读）
-lceda-pro invoke --session <SESSION_ID> --code-file ".\verify\run_verify.js" --timeout 300000 | Set-Content -Encoding UTF8 ".\verify\verify_result.json"
+# 1) 原理图侧最小闭环（包装脚本自动开无头会话、注入「用户已说继续」标记、新建带时间戳唯一工程 + UUID 回读）
+pwsh -NoProfile -File .\verify\run_verify.ps1 -UserSaidContinue
 
-# 3) 陷阱 #7 / #10 探针（只读）
-lceda-pro invoke --session <SESSION_ID> --code-file ".\verify\pitfall_probe.js" --timeout 120000 | Set-Content -Encoding UTF8 ".\verify\pitfall_probe_20261216.json"
+# 2) PCB → Gerber / BOM / 坐标 + 下单 URL
+pwsh -NoProfile -File .\verify\run_verify_pcb.ps1 -UserSaidContinue
+
+# 3) 陷阱 #7 / #10 探针（只读，2026-12-16 一次性探测已归档 verify/pitfall_probe_20261216.json；
+#    重跑前先确认用户说「继续」，并在临时副本首行注入 const __IDEA2PCB_USER_SAID_CONTINUE__ = true; 后交给 lceda-pro invoke）
 ```
+
+> 2026-12-19 R-4 起不要直接 `lceda-pro invoke` verify/*.js：JS 脚本头部都有守卫，未注入「用户已说继续」标记会直接抛错退出。

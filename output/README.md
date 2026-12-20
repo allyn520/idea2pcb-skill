@@ -1,5 +1,7 @@
 # output/ —— 制造文件与核价证据
 
+> R-4（2026-12-19）起：生成这些文件的脚本属于**可选后续模块**——只有用户明确说「继续」才触发；入口都带 `-UserSaidContinue`（不带则退出码 3 跳过）：`verify/run_verify_pcb.ps1 -UserSaidContinue`、`agent/build_factory_report.ps1 -UserSaidContinue`。
+
 | 文件 | 来源 | 要求 |
 |---|---|---|
 | `gerber_sample.zip` | `verify/run_verify_pcb.ps1`（`PCB_ManufactureData.getGerberFile`） | 当前样本 10267 B；含 GTL/GBL/GTO/GBO/GTS/GBS/GTP/GKO/钻孔/FlyingProbeTesting/下单必读 |

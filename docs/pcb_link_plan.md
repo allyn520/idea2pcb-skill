@@ -153,7 +153,7 @@
 
 ## 5. 实跑结果与新增坑（2026-12-17）
 
-- 复跑命令（仓库根目录）：`pwsh -NoProfile -File .\verify\run_verify_pcb.ps1`
+- 复跑命令（仓库根目录，可选后续模块——用户说「继续」之后才跑）：`pwsh -NoProfile -File .\verify\run_verify_pcb.ps1 -UserSaidContinue`（不带 `-UserSaidContinue` 直接跳过，退出码 3）
 - 结果文件：`verify/verify_pcb_result.json`，`verdict=PASS`、`scope=pcb_to_manufacturing_files`、`totalMs=35863`。
 - 关键实测：
   - `importChanges(schUuid, true)` 前必须先把现有原理图与新 PCB 用 `dmt_Board.createBoard(schUuid, pcbUuid)` 绑成 Board，再 `openDocument → waitForDocumentReady → activateDocument`，否则 `importChanges` 返回 `false`（游离 PCB）。
