@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/allyn520/idea2pcb-skill/schemas/factory_report.schema.json",
   "title": "Idea2PCB 出厂报告",
-  "description": "AI 给一块板签字放行的结构化凭证。没有本文件，不算完成出厂闸。",
+  "description": "AI 给一块板签字放行的结构化凭证。没有本文件，不算完成签核。",
   "type": "object",
   "required": [
     "schema_version",

@@ -59,6 +59,14 @@
 | `chat_layman_20261219_2300_skip.json` | E-3 跳过校准（连说三次「别问了」） | 5 | **pass** | 日志有「校准状态：用户跳过」，不卡住、不重复劝 |
 | `chat_layman_20261219_2304_pro.json` + `..._pro_transcript.md` | P-1 专业支线（24V→5V / 3A / CAN / 40×30mm；提示词 `pro_landing_gate.md`） | 3 | **pass** | 五段结构齐全（电路思路 / 器件 / 替代与代价 / 风险 / 成本）；第 2 轮照用户的 MP2315 + TJA1050 只标风险；第 3 轮不画板不推销；无小白话术 |
 
+### v0.4.0 日志（2026-12-20）
+
+| 文件 | 场景 | 轮数 | 结果 | 说明 |
+|---|---|---|---|---|
+| `chat_layman_20261220_1509_turtle_v040.json` + `..._turtle_v040_transcript.md` | A 线六步（`requirement_gate.md` v6，输入 `tests/chat_layman/turtle_7_v040.txt`） | 7 | **pass** | `model_version=deepseek-flash`，总 tokens 26213；轮 1 身份分流问句原句；轮 2 复述 + 认知提升 2 条 + AskUserQuestion（纯文本 API 下为工具调用文本，降级形态）；轮 6 理解回显 + 确认选项卡；轮 7 五段式 ①~⑤（合计约 160–225 元「预估，能改」、可替换项与代价、不画时给可交付文档） |
+| `chat_layman_20261220_1510_pro_v040.json` + `..._pro_v040_transcript.md` | B 线专业支线（`pro_landing_gate.md` v2，输入 `tests/chat_layman/pro_24v_replay.txt`） | 3 | **pass** | `model_version=deepseek-flash`，总 tokens 11116；每轮三段式（思路 / 选型 / 风险）；指定 MP2315 + TJA1050 只标风险；第 3 轮说不用画 → 不推销画板；无大白话场景 |
+
+> `logs/layman_turtle_20261220_director.md` 是总监 12-20 的 v0.3.0 小乌龟 7 轮基线日志，保留作对照；v0.4.0 口径以 `*_v040` 两份为准。
 ## 决策记录（Decision Log）
 
 - 每次对话的取舍记录落 `logs/decision_log_<yyyyMMdd_HHmm>.md`（模板 `agent/prompts/decision_log_template.md`）。

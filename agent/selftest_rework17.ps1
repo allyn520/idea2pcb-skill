@@ -1,9 +1,10 @@
-﻿# Idea2PCB 17 号返工 + 20 号整改自检（离线结构自检：不调用模型、不需要密钥、不联网）
-# 对照：17-给员工的返工指令-我们造了什么垃圾.md（2026-12-18）R-0 / R-1 与「四、核心机制」「五、要砍掉的东西」「七、老板拍板」
-#      20-员工整改清单-总监与监理合并版-2026-12-19.md 的 D-1~D-4 / E-1~E-3
-# 说明：本脚本只做"文件里的口径对不对"的结构检查，不能替代真模型重跑实测和真小白 Z1~Z5 验收。
+﻿# Idea2PCB v0.4.0 结构自检（离线：不调用模型、不需要密钥、不联网）
+# 对照：21-修改要点-v0.4.0-2026-12-20.md（六步主线 / 五段式 / 专业三段式 / 画板询问前置 / 可交付文档）
+#      20-员工整改清单 第十节 F-3（无 pwsh 时 SKIP 不中断；输出 passed/failed/skipped；退出码 0）
+# 说明：本脚本只做「文件里的口径对不对」的结构检查，不能替代真模型重跑实测和真小白验收。
 # 用法（仓库根目录）：pwsh -NoProfile -File agent/selftest_rework17.ps1
-# 退出码 0 = 全过；非 0 = 有失败。
+#       或 Windows PowerShell 5.1：powershell -NoProfile -ExecutionPolicy Bypass -File agent\selftest_rework17.ps1
+# 退出码 0 = 没有失败（允许有 skipped）；非 0 = 有失败。
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -11,10 +12,16 @@ Set-Location $repoRoot
 
 $script:pass = 0
 $script:fail = 0
+$script:skip = 0
 function Check-True {
     param([bool]$Cond, [string]$Name)
     if ($Cond) { $script:pass++; Write-Output "[ok]   $Name" }
     else { $script:fail++; Write-Output "[FAIL] $Name" }
+}
+function Check-Skip {
+    param([string]$Name, [string]$Reason = '无 pwsh')
+    $script:skip++
+    Write-Output "[skip] $Name（$Reason）"
 }
 function Read-Text([string]$rel) {
     $full = Join-Path $repoRoot $rel
@@ -22,132 +29,125 @@ function Read-Text([string]$rel) {
     return [System.IO.File]::ReadAllText($full, [System.Text.UTF8Encoding]::new($false))
 }
 
-# ---------- R-0：agent/prompts/requirement_gate.md（多轮追问 + 边问边教）----------
-$gatePath = 'agent/prompts/requirement_gate.md'
-$gate = Read-Text $gatePath
-Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $gatePath)) 'R-0 文件存在：agent/prompts/requirement_gate.md'
-Check-True ($gate.Length -gt 1500) "R-0 文件非空且为完整提示词（chars=$($gate.Length)）"
-Check-True ($gate.Contains('v2') -and $gate.Contains('多轮追问') -and $gate.Contains('边问边教')) 'R-0 已标为 v2「多轮追问 + 边问边教」'
-Check-True ($gate.Contains('动作 1') -and $gate.Contains('用场景提问') -and $gate.Contains('不用表格选项')) 'R-0 动作1：用场景提问、不用表格选项'
-Check-True ($gate.Contains('一轮一问') -and $gate.Contains('只问 1 个问题')) 'R-0 一轮一问（每轮只问 1 个问题）'
-Check-True ($gate.Contains('从**他刚才的回答**里长出来') -or $gate.Contains('从回答里长出新问题')) 'R-0 从回答里长出新问题'
-Check-True ($gate.Contains('为什么问这个')) 'R-0 动作2：每个追问跟「为什么问这个」'
-Check-True ($gate.Contains('动作 3') -and $gate.Contains('没想到的约束')) 'R-0 动作3：帮用户发现他没想到的约束'
-Check-True ($gate.Contains('动作 4') -and $gate.Contains('确认页')) 'R-0 动作4：对话结束后输出确认页'
-Check-True ($gate.Contains('我理解的对吗？') -and $gate.Contains('- 一样 →') -and $gate.Contains('- 不一样 →')) 'R-0 确认页两条路（一样→ / 不一样→）原样保留'
-Check-True ($gate.Contains('预付') -eq $false) 'R-0 不出现旧版「预付…」开头的作废口径'
-Check-True ($gate.Contains('预估，能改')) 'R-0 价格标「预估，能改」'
-Check-True ($gate.Contains('能追溯到用户说过的话')) 'R-0 确认页每条能追溯到用户说过的话'
-Check-True ($gate.Contains('不出现 C 编号') -and $gate.Contains('封装代号') -and $gate.Contains('换料费') -and $gate.Contains('JSON')) 'R-0 禁止向用户甩 C 编号 / 封装代号 / 换料费 / JSON'
-Check-True ($gate.Contains('用自己的话复述 + 说出取舍理由')) 'R-0 用户说「一样」后要复述确认（E-1 加强：复述 + 说取舍理由）'
-Check-True ($gate.Contains('要不要我帮你把它做成能下单的板子') -and $gate.Contains('你说继续我才做')) 'R-0 结尾问「要不要做成板子」+「你说继续我才做」'
-Check-True (-not $gate.Contains('只输出一个 JSON 对象')) 'R-0 已删除旧规则「只输出一个 JSON 对象」'
-Check-True (-not $gate.Contains('一次最多问 3 个问题')) 'R-0 已删除旧规则「一次最多问 3 个问题」'
-Check-True (-not $gate.Contains('身份判别')) 'R-0 已删除「身份判别」（不让用户回复数字选身份）'
-Check-True ($gate.Contains('confirm_page_template.md')) 'R-0 指向配套确认页模板 confirm_page_template.md'
+$pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+$pwshExe = $null
+if ($pwshCmd) { $pwshExe = $pwshCmd.Source }
 
-# ---------- R-1：agent/prompts/confirm_page_template.md ----------
-$tplPath = 'agent/prompts/confirm_page_template.md'
-$tpl = Read-Text $tplPath
-Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $tplPath)) 'R-1 文件存在：agent/prompts/confirm_page_template.md'
-Check-True ($tpl.Contains('| 它负责什么 | 用什么 | 大概多少钱 |')) 'R-1 表格三列：它负责什么 | 用什么 | 大概多少钱'
-Check-True ($tpl.Contains('我听明白了，你想做的是：')) 'R-1 第一句：我听明白了，你想做的是：'
-Check-True ($tpl.Contains('你要的功能是：')) 'R-1 含「你要的功能是：」'
-Check-True ($tpl.Contains('合计大概 ¥XX')) 'R-1 含「合计大概 ¥XX」'
-Check-True ($tpl.Contains('我理解的对吗？')) 'R-1 含「我理解的对吗？」'
-Check-True ($tpl.Contains('- 一样 →') -and $tpl.Contains('- 不一样 →')) 'R-1 两条路：一样 → / 不一样 →'
-Check-True ($tpl.Contains('预估，能改')) 'R-1 价格标「预估，能改」'
-Check-True ($tpl.Contains('多轮询问之后')) 'R-1 写明时机：多轮询问之后（不是一上来就发）'
-Check-True ($tpl.Contains('追溯到用户说过的话')) 'R-1 写明来处：能追溯到用户说过的话'
-Check-True ($tpl.Contains('不写 C 编号') -and $tpl.Contains('0603') -and $tpl.Contains('换料费')) 'R-1 禁止写 C 编号 / 0603 封装代号 / 换料费'
-Check-True ($tpl.Contains('能改') -and $tpl.Contains('重发')) 'R-1 用户说不一样 → 改完重发（能核对、能改）'
-
-# ---------- SKILL 主线：skills/idea2pcb-3gates/SKILL.md ----------
+# =====================================================================
+# 一、版本号统一 v0.4.0（21 号验收 9）
+# =====================================================================
 $skill = Read-Text 'skills/idea2pcb-3gates/SKILL.md'
-Check-True ($skill.Contains('对话式需求探索')) 'SKILL 主线改为「对话式需求探索」'
-Check-True ($skill.Contains('可选后续')) 'SKILL 把旧的三段流程降级为「可选后续」'
-Check-True ($skill.Contains('version: 0.3.0')) 'SKILL 版本升到 0.3.0（20 号整改：对话式需求探索 v2.1 + 专业支线 + 可选后续）'
-Check-True ($skill.Contains('一轮一问')) 'SKILL 写明一轮一问'
-Check-True ($skill.Contains('requirement_gate.md') -and $skill.Contains('confirm_page_template.md')) 'SKILL 指向新提示词与确认页模板'
-Check-True (-not $skill.Contains('闸门一 · 需求闸')) 'SKILL 不再以「闸门一 · 需求闸」为天字第一号主线'
-Check-True ($skill.Contains('认知校准') -and $skill.Contains('三种确认') -and $skill.Contains('决策记录')) 'SKILL 写入认知校准 / 三种确认 / 决策记录（20 号 E-1~E-3）'
-Check-True ($skill.Contains('用人话解释术语')) 'SKILL 改为「用人话解释术语，教会不是屏蔽」'
-Check-True ($skill.Contains('不向用户甩 JSON / C 编号 / 换料费')) 'SKILL 写明 JSON / C 编号 / 换料费只进后台数据层'
-Check-True ($skill.Contains('不要让用户回复数字选身份')) 'SKILL 砍掉「身份判别回复数字」'
+$gateRef = Read-Text 'skills/idea2pcb-3gates/references/requirement_gate.md'
+$tplRef = Read-Text 'skills/idea2pcb-3gates/references/confirm_page_template.md'
+$pipeRef = Read-Text 'skills/idea2pcb-3gates/references/optional-pipeline.md'
+$proRef = Read-Text 'skills/idea2pcb-3gates/references/pro_landing_gate.md'
+$routeRef = Read-Text 'skills/idea2pcb-3gates/references/audience_route.md'
+$gateAgent = Read-Text 'agent/prompts/requirement_gate.md'
+$tplAgent = Read-Text 'agent/prompts/confirm_page_template.md'
+$proAgent = Read-Text 'agent/prompts/pro_landing_gate.md'
+$routeAgent = Read-Text 'agent/prompts/audience_route.md'
 
-# ---------- 20 号 · D-1：确认页未定项单列、不进合计 ----------
-Check-True ($tpl.Contains('这几件还没定')) 'D-1 确认页模板含「这几件还没定」单列行'
-Check-True ($tpl.Contains('不进合计') -and $tpl.Contains('只放「已确认」项')) 'D-1 确认页模板：表格只放已确认项，未定项不进合计'
-Check-True ($tpl.Contains('电池盒（或插电线，你还没定）')) 'D-1 确认页模板把「未定项塞进表格」列为反例'
-Check-True ($gate.Contains('这几件还没定') -and $gate.Contains('不进合计')) 'D-1 requirement_gate 硬要求：未定项单列、不进合计'
-Check-True ($gate.Contains('没定的不许当确定项报价')) 'D-1 requirement_gate：没定的不许当确定项报价'
-Check-True ($gate.Contains('合计只把表格里已确认的行加起来')) 'D-1 requirement_gate：合计只加已确认的行'
+Check-True ($skill.Contains('version: 0.4.0')) '版本 SKILL.md front matter = 0.4.0'
+Check-True ($gateRef.Contains('v0.4.0')) '版本 references/requirement_gate.md 标 v0.4.0'
+Check-True ($tplRef.Contains('v0.4.0')) '版本 references/confirm_page_template.md 标 v0.4.0'
+Check-True ($pipeRef.Contains('v0.4.0')) '版本 references/optional-pipeline.md 标 v0.4.0'
+Check-True ($proRef.Contains('v0.4.0')) '版本 references/pro_landing_gate.md 标 v0.4.0'
+Check-True ($routeRef.Contains('v0.4.0')) '版本 references/audience_route.md 标 v0.4.0'
+Check-True (Test-Path -LiteralPath (Join-Path $repoRoot 'skills/idea2pcb-3gates/references/audience_route.md')) 'references/audience_route.md 已存在（SKILL 第一步引用）'
+Check-True ($gateRef -eq $gateAgent -and $gateRef.Length -gt 1000) 'references 与 agent/prompts 的 requirement_gate.md 两份完全一致'
+Check-True ($tplRef -eq $tplAgent -and $tplRef.Length -gt 1000) 'references 与 agent/prompts 的 confirm_page_template.md 两份完全一致'
+Check-True ($proRef -eq $proAgent -and $proRef.Length -gt 1000) 'references 与 agent/prompts 的 pro_landing_gate.md 两份完全一致'
+Check-True ($routeRef -eq $routeAgent -and $routeRef.Length -gt 500) 'references 与 agent/prompts 的 audience_route.md 两份完全一致'
 
-# ---------- 20 号 · D-2：已知事实清单（不丢早期约束） ----------
-Check-True ($gate.Contains('已知事实清单')) 'D-2 requirement_gate 新增《已知事实清单》一节'
-Check-True ($gate.Contains('放哪儿') -and $gate.Contains('淋不淋雨') -and $gate.Contains('怎么供电') -and $gate.Contains('怎么查看') -and $gate.Contains('预算') -and $gate.Contains('其他')) 'D-2 事实清单栏位齐：放哪儿/淋不淋雨/怎么供电/怎么查看/预算/其他'
-Check-True ($gate.Contains('先纠正再继续')) 'D-2 发现新话与早前矛盾，先纠正再继续'
-Check-True ($gate.Contains('用户说过的不能再问第二遍') -and $gate.Contains('你前面还没说')) 'D-2 用户说过的不能再问第二遍，不许说「你前面还没说 X」'
-Check-True ($gate.Contains('出确认页之前，拿清单逐项对一遍')) 'D-2 出确认页前先自检一遍清单'
-Check-True ($gate.Contains('（我记下的：')) 'D-2 每轮末尾一行「我记下的」清单（可追溯）'
+# =====================================================================
+# 二、SKILL.md · 六步主线（21 号改动 B / C / D / E）
+# =====================================================================
+Check-True ($skill.Contains('身份分流') -and $skill.Contains('认知提升') -and $skill.Contains('选项卡明确需求') -and $skill.Contains('理解回显') -and $skill.Contains('出文档') -and $skill.Contains('画板询问')) 'SKILL 主线六步齐全：身份分流 / 认知提升 / 选项卡明确需求 / 理解回显 / 出文档 / 画板询问'
+Check-True ($skill.Contains('你是想让我陪你把想法捋清楚，还是心里已经有方案、想让我帮你落地？')) 'SKILL 第一步含分流问句原句'
+Check-True ($skill.Contains('references/audience_route.md')) 'SKILL 第一步显式引用 references/audience_route.md'
+Check-True ($skill.Contains('references/requirement_gate.md') -and $skill.Contains('references/pro_landing_gate.md') -and $skill.Contains('references/confirm_page_template.md') -and $skill.Contains('references/optional-pipeline.md')) 'SKILL 四条路径都指向 references/ 内文件（自包含）'
+Check-True ($skill.Contains('AskUserQuestion') -and $skill.Contains('一轮对话里可以连续多次调用工具') -and $skill.Contains('最少的用户来回次数') -and $skill.Contains('不是限制工具调用次数')) 'SKILL 改动用工具：一轮里连续多次调用 AskUserQuestion，用最少用户来回'
+Check-True ($skill.Contains('推荐项排第一') -and $skill.Contains('（推荐）') -and $skill.Contains('multiSelect')) 'SKILL 选项卡规则：推荐项排第一标（推荐）、可多选设 multiSelect'
+Check-True ($skill.Contains('不是五段式') -and $skill.Contains('我理解你要做的是') -and $skill.Contains('我的建议是')) 'SKILL 理解回显：「我理解你要做的是 + 我的建议是」，不是五段式'
+Check-True ($skill.Contains('A 对，就按这个出方案') -and $skill.Contains('B 有一处要改')) 'SKILL 理解回显用选项卡：A 对就出方案 / B 有一处要改'
+Check-True ($skill.Contains('A 线 · 五段式') -and $skill.Contains('B 线 · 三段式') -and $skill.Contains('思路 → 选型 → 风险')) 'SKILL 输出结构：A 线五段式 / B 线三段式（思路 → 选型 → 风险）'
+Check-True ($skill.Contains('要不要现在就画原理图和 PCB 图？')) 'SKILL 第 6 步：明确问「要不要现在就画原理图和 PCB 图？」'
+Check-True ($skill.Contains('https://oshwhub.com/article/article_lbarnkya') -and $skill.Contains('画图前必须读取')) 'SKILL 引用嘉立创画图文章（画图前必须读取）'
+Check-True ($skill.Contains('其他 AI 或真人专家') -and $skill.Contains('直接据此画出原理图')) 'SKILL 可交付文档要求：其他 AI/专家能直接据此画原理图'
+Check-True ($skill.Contains('不提旧流程的内部代号') -and $skill.Contains('不提打样') -and $skill.Contains('不向用户甩 JSON')) 'SKILL 红线保留：不提内部代号 / 不提打样 / 不甩 JSON'
+Check-True ($skill.Contains('不提打样、实物、点亮')) 'SKILL 红线：不提打样 / 实物 / 点亮'
 
-# ---------- 20 号 · D-3：动作 0 先复述再问第一个问题 ----------
-Check-True ($gate.Contains('动作 0') -and $gate.Contains('先复述')) 'D-3 requirement_gate 新增「动作 0：先复述」'
-Check-True ($gate.Contains('我理解你想做的是') -and $gate.Contains('我哪里理解错了')) 'D-3 复述句式：我理解你想做的是 X，对吗？我哪里理解错了？'
-Check-True ($gate.Contains('下一轮才进入动作 1')) 'D-3 用户确认后才问第一个场景问题（下一轮才进入动作 1）'
-Check-True ($gate.Contains('第一轮只做这一件事')) 'D-3 第一轮只做复述确认，不抛问题、不列清单'
+# =====================================================================
+# 三、references/requirement_gate.md · A 线（改动 A~D）
+# =====================================================================
+Check-True ($gateRef.Contains('## 第 0 步 · 身份分流')) 'A 线改动 A：第 0 步身份分流（在开场之前）'
+Check-True ($gateRef.Contains('你是想让我陪你把想法捋清楚，还是心里已经有方案、想让我帮你落地？')) 'A 线分流问句原句'
+Check-True ($gateRef.Contains('不要') -and $gateRef.Contains('同时弹选项卡')) 'A 线分流问完就停，不同时弹选项卡'
+Check-True ($gateRef.Contains('直接进 B 线') -and $gateRef.Contains('pro_landing_gate.md')) 'A 线：第一句带参数/有方案 → 直接进 B 线（不问分流句）'
+Check-True ($gateRef.Contains('## 第 1 步 · 复述一句 + 认知提升')) 'A 线改动 B：认知提升在选项卡之前'
+Check-True ($gateRef.Contains('1~2 条') -and $gateRef.Contains('用户可能没想到')) 'A 线认知提升：主动给 1~2 条用户可能没想到的点'
+Check-True ($gateRef.Contains('一轮对话里可以连续多次调用工具') -and $gateRef.Contains('立刻再调第二批') -and $gateRef.Contains('用最少的用户来回次数')) 'A 线改动 C：一轮里连续多次调用工具、立刻再调第二批、用最少用户来回'
+Check-True ($gateRef.Contains('一定要完全明确需求再出文档，不许猜')) 'A 线改动 C：完全明确需求再出文档，不许猜'
+Check-True ($gateRef.Contains('放哪') -and $gateRef.Contains('多大') -and $gateRef.Contains('供电') -and $gateRef.Contains('预算') -and $gateRef.Contains('查看方式') -and $gateRef.Contains('最在意') -and $gateRef.Contains('最怕') -and $gateRef.Contains('要不要做板子')) 'A 线问题清单 8 项齐全（放哪/多大/供电/预算/查看方式/最在意/最怕/要不要做板子）'
+Check-True ($gateRef.Contains('AskUserQuestion') -and $gateRef.Contains('推荐项排第一位') -and $gateRef.Contains('multiSelect: true')) 'A 线：必须调用 AskUserQuestion、推荐项排第一、多选设 multiSelect'
+Check-True ($gateRef.Contains('本环境无点击选项')) 'A 线：仅当环境无工具才降级文字选项'
+Check-True ($gateRef.Contains('## 第 3 步 · 理解回显')) 'A 线改动 D：理解回显（在出五段式之前）'
+Check-True ($gateRef.Contains('我理解你要做的是') -and $gateRef.Contains('我的建议是') -and $gateRef.Contains('不是五段式')) 'A 线理解回显：我理解你要做的是… + 我的建议是…，不是五段式'
+Check-True ($gateRef.Contains('A 对，就按这个出方案') -and $gateRef.Contains('B 有一处要改')) 'A 线回显用选项卡：A 对就出方案 / B 有一处要改'
+Check-True ($gateRef.Contains('① 我认为你要做的是') -and $gateRef.Contains('② 你可能没想到的') -and $gateRef.Contains('③ 大概需要这些硬件') -and $gateRef.Contains('④ 会有什么风险') -and $gateRef.Contains('⑤')) 'A 线五段式 ①~⑤ 齐'
+Check-True ($gateRef.Contains('3 条编号功能') -and $gateRef.Contains('预估，能改') -and $gateRef.Contains('可替换项与代价')) 'A 线五段式：3 条编号功能 / 预估，能改 / 可替换项与代价'
+Check-True ($gateRef.Contains('要不要现在就画原理图和 PCB 图？')) 'A 线第 ⑤ 段：先问「要不要现在就画原理图和 PCB 图？」'
+Check-True ($gateRef.Contains('https://oshwhub.com/article/article_lbarnkya') -and $gateRef.Contains('画图前必须读取') -and $gateRef.Contains('不抓')) 'A 线：画图前必须读文章，提问阶段不抓'
+Check-True ($gateRef.Contains('confirm_page_template.md') -and $gateRef.Contains('optional-pipeline.md')) 'A 线指向 confirm_page_template.md 与 optional-pipeline.md'
+Check-True ($gateRef.Contains('不甩 JSON') -and $gateRef.Contains('不提打样') -and $gateRef.Contains('用户跳过校准')) 'A 线红线：不甩 JSON / 不提打样 / 用户跳过校准留痕'
+Check-True (-not $gateRef.Contains('第 0 步 · 身份分流') -or $gateRef.IndexOf('## 第 0 步 · 身份分流') -lt $gateRef.IndexOf('## A 线流程')) 'A 线：身份分流在 A 线流程之前'
 
-# ---------- 20 号 · D-4：每个问题附一个带价格的推荐答案 ----------
-Check-True ($gate.Contains('我的建议：<选哪个> —— 因为<省多少钱 / 少什么麻烦>。你也可以改。')) 'D-4 推荐答案句式：我的建议：<选哪个> —— 因为<省多少钱/少什么麻烦>。你也可以改。'
-Check-True ($gate.Contains('推荐必须带价格或代价')) 'D-4 硬约束：推荐必须带价格或代价，不许只写「我建议 A」'
-Check-True ([regex]::Matches($gate, '我的建议：').Count -ge 2) 'D-4 动作 2 至少 2 个「我的建议」示例'
-Check-True ($gate.Contains('推荐不许跟用户已经说过的约束打架')) 'D-4 推荐不许跟用户已说过的约束冲突'
+# =====================================================================
+# 四、references/confirm_page_template.md · 五段式（改动 A / B）
+# =====================================================================
+Check-True ($tplRef.Contains('## 1. 我认为你要做的是') -and $tplRef.Contains('## 2. 你可能没想到的') -and $tplRef.Contains('## 3. 大概需要这些硬件（预估，能改）') -and $tplRef.Contains('## 4. 会有什么风险（看完再决定）') -and $tplRef.Contains('## 5. 要不要现在就画原理图和 PCB 图？')) '五段式模板 1~5 段标题齐全（第 ⑤ 段=画板询问）'
+Check-True ($tplRef.Contains('必须 3 条编号') -and $tplRef.Contains('1. 【能干什么】') -and $tplRef.Contains('2. 【能干什么】') -and $tplRef.Contains('3. 【能干什么】')) '第 1 段：必须有 3 条编号功能'
+Check-True ($tplRef.Contains('（预估，能改）')) '第 3 段：合计必须标「（预估，能改）」'
+Check-True ($tplRef.Contains('可以换的（换了要付什么代价）') -and $tplRef.Contains('可替换项与代价')) '第 3 段：有可替换项与代价'
+Check-True ($tplRef.Contains('最坏情况') -and $tplRef.Contains('最容易翻车的地方') -and $tplRef.Contains('安全提醒') -and $tplRef.Contains('兜底方案')) '第 4 段：最坏 / 最易翻车 / 安全动作 / 兜底齐全'
+Check-True ($tplRef.Contains('要不要现在就画原理图和 PCB 图？')) '第 ⑤ 段：先问「要不要现在就画原理图和 PCB 图？」'
+Check-True ($tplRef.Contains('https://oshwhub.com/article/article_lbarnkya') -and $tplRef.Contains('画图前必须读取') -and $tplRef.Contains('严格按文章要求画原理图和 PCB')) '要画 → 画图前必须读取嘉立创文章，严格按文章要求画'
+Check-True ($tplRef.Contains('这时才展开') -and $tplRef.Contains('四步路线') -and $tplRef.Contains('lceda-pro doctor')) '嘉立创四步路线只在用户说要画时才展开'
+Check-True ($tplRef.Contains('## 可交付文档（用户不画原理图 / PCB 时交这份）')) '新增「可交付文档」段（用户不画时交）'
+Check-True ($tplRef.Contains('### 硬件清单') -and $tplRef.Contains('### 可替换项与代价') -and $tplRef.Contains('### 风险')) '可交付文档含：硬件清单 / 可替换项与代价 / 风险'
+Check-True ($tplRef.Contains('合计：¥XX–XX（预估，能改）')) '可交付文档：合计标「（预估，能改）」'
+Check-True ($tplRef.Contains('其他 AI 或真人专家') -and $tplRef.Contains('直接据此画出原理图') -and $tplRef.Contains('不许有模糊表述')) '可交付文档：其他 AI 或真人专家能直接据此画原理图、不许有模糊表述'
+Check-True ($tplRef.Contains('❌ 第 ⑤ 段没问')) '反例：第 ⑤ 段没问画板询问算不合格'
 
-# ---------- 20 号 · E-1：三种确认分离 + 四个校准动作 + 术语解释新用途 ----------
-Check-True ($gate.Contains('认知校准') -and $gate.Contains('① 理解确认') -and $gate.Contains('② 认知确认') -and $gate.Contains('③ 授权确认')) 'E-1 requirement_gate 三种确认分离：①理解确认 / ②认知确认 / ③授权确认'
-Check-True ($gate.Contains('只回「嗯 / 对 / 可以 / 一样」不算过')) 'E-1 认知确认硬规则：只回嗯/对/可以/一样不算过，必须复述 + 说理由'
-Check-True ($gate.Contains('代价显性化') -and $gate.Contains('反事实提问') -and $gate.Contains('最坏情况三问') -and $gate.Contains('自述检验')) 'E-1 四个校准动作齐全：代价显性化 / 反事实提问 / 最坏情况三问 / 自述检验'
-Check-True ($gate.Contains('所以这笔钱 / 这个风险，你接受吗？')) 'E-1 术语解释完必须接「所以这笔钱 / 这个风险，你接受吗？」'
-Check-True ($tpl.Contains('三种确认') -and $tpl.Contains('① 理解确认') -and $tpl.Contains('② 认知确认') -and $tpl.Contains('③ 授权确认')) 'E-1 确认页模板写明三种确认分开走'
-Check-True ($tpl.Contains('只做第 ① 层「理解确认」')) 'E-1 确认页模板写明只做第 ① 层理解确认'
+# =====================================================================
+# 五、agent/prompts/pro_landing_gate.md · B 线三段式 + 理解回显
+# =====================================================================
+Check-True ($proRef.Contains('固定输出结构（三段，顺序不变）')) 'B 线改动 A：固定输出结构 = 三段'
+Check-True ($proRef.Contains('1. **思路**') -and $proRef.Contains('2. **选型**') -and $proRef.Contains('3. **风险**')) 'B 线三段：思路 / 选型 / 风险'
+Check-True ($proRef.Contains('占空比') -and $proRef.Contains('电感量') -and $proRef.Contains('损耗') -and $proRef.Contains('温升')) 'B 线思路段：关键粗算（占空比/电感量/电流/损耗/温升）'
+Check-True ($proRef.Contains('推荐器件') -and $proRef.Contains('替代方案') -and $proRef.Contains('成本估算') -and $proRef.Contains('换料费') -and $proRef.Contains('未计入项')) 'B 线选型段含：推荐器件 + 替代方案 + 成本估算（换料费/未计入项）'
+Check-True ($proRef.Contains('至少 3 条') -and $proRef.Contains('触发条件') -and $proRef.Contains('缓解手段') -and $proRef.Contains('DRC 查不出来')) 'B 线风险段：≥3 条、排序、触发条件与缓解手段、哪些 DRC 查不出'
+Check-True ($proRef.Contains('不写大白话场景') -and $proRef.Contains('用起来是这样的')) 'B 线：不写大白话场景（反例：用起来是这样的）'
+Check-True ($proRef.Contains('理解回显') -and $proRef.Contains('我理解你的约束是') -and $proRef.Contains('我的建议是') -and $proRef.Contains('用户点头再出方案')) 'B 线改动 B：出三段式前先理解回显「我理解你的约束是…，我的建议是…」，点头再出'
+Check-True ($proRef.Contains('可以跳过回显')) 'B 线：已给完整参数可以跳过回显直接出方案'
+Check-True (-not $proRef.Contains('固定输出结构（五段')) 'B 线旧五段结构已删除'
+Check-True (-not $proRef.Contains('关键电路思路')) 'B 线旧段名「关键电路思路」已删除'
+Check-True ($proRef.Contains('就照他的') -and $proRef.Contains('不许装作比他懂') -and $proRef.Contains('DRC 全绿 ≠ 电路正确')) 'B 线保留：指定型号照他的 / 不许装作比他懂 / DRC 全绿≠电路正确'
+Check-True ($proRef.Contains('https://oshwhub.com/article/article_lbarnkya') -and $proRef.Contains('画图前必须读取')) 'B 线出口：要画图前必须读取嘉立创文章'
 
-# ---------- 20 号 · E-2：决策记录 Decision Log ----------
-$dlogPath = 'agent/prompts/decision_log_template.md'
-$dlog = Read-Text $dlogPath
-Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $dlogPath)) 'E-2 决策记录模板文件存在：agent/prompts/decision_log_template.md'
-Check-True ($dlog.Contains('取舍') -and $dlog.Contains('选项') -and $dlog.Contains('用户选择') -and $dlog.Contains('用户理由') -and $dlog.Contains('风险确认')) 'E-2 模板五要素：取舍 / 选项与代价 / 用户选择 / 用户理由 / 风险确认'
-Check-True ($dlog.Contains('用户原话') -and $dlog.Contains('一个字不改')) 'E-2 用户理由必须来自原话（一个字不改）'
-Check-True ($dlog.Contains('logs/decision_log_')) 'E-2 落盘路径 logs/decision_log_<时间>.md'
-Check-True ($gate.Contains('decision_log_template.md') -and $gate.Contains('3~5 行摘要')) 'E-2 requirement_gate 指向决策记录模板 + 确认页下方 3~5 行摘要'
-Check-True ($tpl.Contains('这次聊下来的取舍') -and $tpl.Contains('取舍摘要')) 'E-2 确认页模板含取舍摘要（3~5 行）'
+# =====================================================================
+# 六、audience_route.md（分流） + optional-pipeline.md（文章引用）
+# =====================================================================
+Check-True ($routeRef.Contains('你是想让我陪你把想法捋清楚，还是心里已经有方案、想让我帮你落地？')) 'audience_route 含指定分流问句（原句）'
+Check-True ($routeRef.Contains('开场第一句就问这一句')) 'audience_route：开场第一句就是分流问句'
+Check-True ($routeRef.Contains('你是小白还是专业') -and $routeRef.Contains('不许列选项让用户回数字')) 'audience_route：不问「你是小白还是专业」、不让回数字/字母'
+Check-True ($routeRef.Contains('直接进 B 支线') -and $routeRef.Contains('requirement_gate.md') -and $routeRef.Contains('pro_landing_gate.md')) 'audience_route：两条路各指向对应提示词，带参数直接进 B'
+Check-True ($pipeRef.Contains('画图前必须读取') -and $pipeRef.Contains('https://oshwhub.com/article/article_lbarnkya') -and $pipeRef.Contains('提问阶段不抓这篇文章的关键词') -and $pipeRef.Contains('严格按文章要求画原理图和 PCB')) 'optional-pipeline 二、画板最前：画图前必须读取文章，提问阶段不抓'
+Check-True ($pipeRef.Contains('lceda-pro doctor') -and $pipeRef.Contains('Gerber') -and $pipeRef.Contains('不支付')) 'optional-pipeline 嘉立创 CLI 流程保留（未乱动）'
 
-# ---------- 20 号 · E-3：可跳过但留痕 ----------
-Check-True ($gate.Contains('校准状态：用户跳过')) 'E-3 用户说别问了 → 记录 校准状态：用户跳过'
-Check-True ($gate.Contains('连续 3 次') -and $gate.Contains('不再主动做校准')) 'E-3 连续 3 次跳过后本次会话不再主动校准'
-Check-True ($gate.Contains('别问了，直接给方案')) 'E-3 明确列出跳过话术（别问了，直接给方案）'
-Check-True ($tpl.Contains('校准状态：用户跳过')) 'E-3 确认页模板同样写明 校准状态：用户跳过'
-
-# ---------- 20 号 · P-1：专业支线（audience_route + pro_landing_gate） ----------
-$routePath = 'agent/prompts/audience_route.md'
-$proPath = 'agent/prompts/pro_landing_gate.md'
-$route = Read-Text $routePath
-$pro = Read-Text $proPath
-Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $routePath)) 'P-1 入口分流问句文件存在：agent/prompts/audience_route.md'
-Check-True ($route.Contains('你是想让我陪你把想法捋清楚，还是你心里已经有方案、想让我帮你落地？')) 'P-1 audience_route 含指定分流问句（原句）'
-Check-True ($route.Contains('你是小白还是专业') -and $route.Contains('不许列选项让用户回数字')) 'P-1 audience_route：不问「你是小白还是专业」、不让回数字 / 字母'
-Check-True ($route.Contains('requirement_gate.md') -and $route.Contains('pro_landing_gate.md')) 'P-1 audience_route 两条路各指向对应提示词'
-Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $proPath)) 'P-1 专业支线提示词文件存在：agent/prompts/pro_landing_gate.md'
-Check-True ($pro.Contains('关键电路思路') -and $pro.Contains('推荐器件及理由') -and $pro.Contains('替代方案与代价') -and $pro.Contains('风险点') -and $pro.Contains('成本估算')) 'P-1 专业输出结构五段齐全'
-Check-True ($pro.Contains('就照他的') -and $pro.Contains('风险与代价标清') -and $pro.Contains('不推翻')) 'P-1 他指定型号 / 封装就照他的，只标风险，不推翻'
-Check-True ($pro.Contains('不许装作比他懂')) 'P-1 不许装作比他懂'
-Check-True ($pro.Contains('才进入选型 / 画板')) 'P-1 他要求画图才进选型 / 画板'
-Check-True ($pro.Contains('DRC 全绿 ≠ 电路正确')) 'P-1 不把 DRC 全绿说成电路正确'
-Check-True ($skill.Contains('你是想让我陪你把想法捋清楚') -and $skill.Contains('pro_landing_gate.md')) 'P-1 SKILL 含入口分流问句与专业支线指引'
-$proLog = Read-Text 'logs/chat_layman_20261219_2304_pro_transcript.md'
-Check-True ($proLog.Length -gt 0 -and $proLog.Contains('## 1. 关键电路思路') -and $proLog.Contains('## 4. 风险点')) 'P-1 专业输入（24V转5V/3A/CAN/40×30mm）实录已落盘且有取舍与风险'
-Check-True (-not $proLog.Contains('我的建议：') -and -not $proLog.Contains('这几件还没定') -and -not $proLog.Contains('大白话')) 'P-1 实录不出现小白话术（我的建议：/ 这几件还没定 / 大白话）'
-
-# ---------- 20 号 · R-4：可选后续模块降级 + 旧口径清零 ----------
+# =====================================================================
+# 七、R-4 可选后续触发闸（保留；无 pwsh 时 SKIP 不中断 —— F-3）
+# =====================================================================
 $bomSrc = Read-Text 'agent/build_bom.ps1'
 $reportSrc = Read-Text 'agent/build_factory_report.ps1'
 $rvSrc = Read-Text 'verify/run_verify.ps1'
@@ -155,47 +155,65 @@ $rvPcbSrc = Read-Text 'verify/run_verify_pcb.ps1'
 $rvJs = Read-Text 'verify/run_verify.js'
 $rvPcbJs = Read-Text 'verify/run_verify_pcb.js'
 $probeJs = Read-Text 'verify/pitfall_probe.js'
-Check-True ($bomSrc.Contains('[switch]$UserSaidContinue') -and $bomSrc.Contains('exit 3') -and $bomSrc.Contains('可选后续模块')) 'R-4 build_bom.ps1 触发闸：只有 -UserSaidContinue（用户说继续）才触发'
-Check-True ($reportSrc.Contains('[switch]$UserSaidContinue') -and $reportSrc.Contains('exit 3') -and $reportSrc.Contains('可选后续模块')) 'R-4 build_factory_report.ps1 触发闸：只有 -UserSaidContinue（用户说继续）才触发'
-Check-True ($rvPcbSrc.Contains('[switch]$UserSaidContinue') -and $rvPcbSrc.Contains('exit 3') -and $rvPcbSrc.Contains('__IDEA2PCB_USER_SAID_CONTINUE__')) 'R-4 verify/run_verify_pcb.ps1 触发闸 + 给 JS 注入「用户已说继续」标记'
-Check-True ($rvSrc.Contains('[switch]$UserSaidContinue') -and $rvSrc.Contains('exit 3') -and $rvSrc.Contains('__IDEA2PCB_USER_SAID_CONTINUE__')) 'R-4 verify/run_verify.ps1（新增包装入口）触发闸 + 注入标记'
+Check-True ($bomSrc.Contains('[switch]$UserSaidContinue') -and $bomSrc.Contains('exit 3') -and $bomSrc.Contains('可选后续模块')) 'R-4 build_bom.ps1 触发闸：只有 -UserSaidContinue 才触发'
+Check-True ($reportSrc.Contains('[switch]$UserSaidContinue') -and $reportSrc.Contains('exit 3') -and $reportSrc.Contains('可选后续模块')) 'R-4 build_factory_report.ps1 触发闸：只有 -UserSaidContinue 才触发'
+Check-True ($rvPcbSrc.Contains('[switch]$UserSaidContinue') -and $rvPcbSrc.Contains('exit 3') -and $rvPcbSrc.Contains('__IDEA2PCB_USER_SAID_CONTINUE__')) 'R-4 verify/run_verify_pcb.ps1 触发闸 + 注入「用户已说继续」标记'
+Check-True ($rvSrc.Contains('[switch]$UserSaidContinue') -and $rvSrc.Contains('exit 3') -and $rvSrc.Contains('__IDEA2PCB_USER_SAID_CONTINUE__')) 'R-4 verify/run_verify.ps1 触发闸 + 注入标记'
 $jsGuard = "__IDEA2PCB_USER_SAID_CONTINUE__ === 'undefined'"
-Check-True ($rvJs.Contains($jsGuard) -and $rvPcbJs.Contains($jsGuard) -and $probeJs.Contains($jsGuard)) 'R-4 verify/*.js 三个脚本都带「用户说继续」守卫（直接 invoke 会报错退出）'
-& pwsh -NoProfile -File (Join-Path $repoRoot 'agent/build_bom.ps1') *> $null
-Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 build_bom.ps1 → 退出码 3（跳过）'
-& pwsh -NoProfile -File (Join-Path $repoRoot 'agent/build_factory_report.ps1') *> $null
-Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 build_factory_report.ps1 → 退出码 3（跳过）'
-& pwsh -NoProfile -File (Join-Path $repoRoot 'verify/run_verify.ps1') *> $null
-Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 verify/run_verify.ps1 → 退出码 3（跳过，不启动 lceda-pro）'
-& pwsh -NoProfile -File (Join-Path $repoRoot 'verify/run_verify_pcb.ps1') *> $null
-Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 verify/run_verify_pcb.ps1 → 退出码 3（跳过，不启动 lceda-pro）'
+Check-True ($rvJs.Contains($jsGuard) -and $rvPcbJs.Contains($jsGuard) -and $probeJs.Contains($jsGuard)) 'R-4 verify/*.js 三个脚本都带「用户说继续」守卫'
 
+if ($pwshExe) {
+    & $pwshExe -NoProfile -File (Join-Path $repoRoot 'agent/build_bom.ps1') *> $null
+    Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 build_bom.ps1 → 退出码 3（跳过）'
+    & $pwshExe -NoProfile -File (Join-Path $repoRoot 'agent/build_factory_report.ps1') *> $null
+    Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 build_factory_report.ps1 → 退出码 3（跳过）'
+    & $pwshExe -NoProfile -File (Join-Path $repoRoot 'verify/run_verify.ps1') *> $null
+    Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 verify/run_verify.ps1 → 退出码 3（跳过，不启动 lceda-pro）'
+    & $pwshExe -NoProfile -File (Join-Path $repoRoot 'verify/run_verify_pcb.ps1') *> $null
+    Check-True ($LASTEXITCODE -eq 3) 'R-4 不带 -UserSaidContinue 跑 verify/run_verify_pcb.ps1 → 退出码 3（跳过，不启动 lceda-pro）'
+} else {
+    Check-Skip 'R-4 build_bom / build_factory_report / run_verify / run_verify_pcb 不带参数退出码 3（4 项）' '无 pwsh'
+}
+
+# =====================================================================
+# 八、文档口径（F-4：确认页 → 五段式方案；旧主线清零）
+# =====================================================================
 $readme = Read-Text 'README.md'
-Check-True ($readme.Contains('对话式需求探索') -and $readme.Contains('可选后续模块')) 'R-4 README 主叙事改为「对话式需求探索」，旧闸门章节改为「可选后续模块」'
-Check-True ($readme.Contains('-UserSaidContinue') -and $readme.Contains('chat_layman.ps1')) 'R-4 README 主线命令是多轮 runner；可选后续命令都带 -UserSaidContinue'
 $manual = Read-Text 'docs/作品说明书.md'
-Check-True ($manual.Contains('认知校准') -and $manual.Contains('用人话解释术语') -and $manual.Contains('可选后续模块')) 'R-4 作品说明书按 19 号定义改写（认知校准 / 用人话解释术语 / 可选后续模块）'
 $acc = Read-Text 'docs/acceptance.md'
-Check-True ($acc.Contains('| Z1 |') -and $acc.Contains('| Z2 |') -and $acc.Contains('| Z3 |') -and $acc.Contains('| Z4 |') -and $acc.Contains('| Z5 |')) 'R-4 验收表旧 R1~R3 口径已按 Z1~Z5（真小白测试）更新'
+Check-True ($readme.Contains('五段式方案') -and (-not $readme.Contains('确认页'))) 'README：「确认页」统一改为「五段式方案」'
+Check-True ($manual.Contains('五段式方案') -and (-not $manual.Contains('确认页'))) '作品说明书：「确认页」统一改为「五段式方案」'
+Check-True ($acc.Contains('五段式方案') -and (-not $acc.Contains('确认页'))) '验收表：「确认页」统一改为「五段式方案」'
+Check-True ($acc.Contains('| Z1 |') -and $acc.Contains('| Z2 |') -and $acc.Contains('| Z3 |') -and $acc.Contains('| Z4 |') -and $acc.Contains('| Z5 |')) '验收表 Z1~Z5 保留（真人测试未做=未实现）'
 
-# 全仓旧口径清零（除 changelog/ 历史记录）：三个词用字符码拼出来，避免本文件自己命中
+# 全仓旧口径清零（除 changelog/ 历史记录）：5 个词用字符码拼出来，避免本文件自己命中
 $banTerms = @(
     (-join [char[]](0x4E09, 0x9053, 0x95F8, 0x95E8)),
+    (-join [char[]](0x9009, 0x578B, 0x95F8)),
+    (-join [char[]](0x51FA, 0x5382, 0x95F8)),
     (-join [char[]](0x96F6, 0x672F, 0x8BED)),
     (-join [char[]](0x9884, 0x786E, 0x8BA4))
 )
-$trackedFiles = @(& git -C $repoRoot ls-files)
-$banHits = @()
-foreach ($f in $trackedFiles) {
-    if ($f -like 'changelog/*') { continue }
-    $full = Join-Path $repoRoot $f
-    if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
-    $txt = [System.IO.File]::ReadAllText($full, [System.Text.UTF8Encoding]::new($false))
-    foreach ($t in $banTerms) { if ($txt.Contains($t)) { $banHits += ($f + ' :: ' + $t) } }
+$gitCmd = Get-Command git -ErrorAction SilentlyContinue
+if (-not $gitCmd) {
+    Check-Skip '全仓检索 5 个旧口径词（除 changelog/）' '无 git（降级跳过，不崩溃）'
+} else {
+    $trackedFiles = @(& git -C $repoRoot ls-files)
+    $untracked = @(& git -C $repoRoot ls-files --others --exclude-standard -- skills)
+    $scanFiles = @($trackedFiles) + @($untracked) | Sort-Object -Unique
+    $banHits = @()
+    foreach ($f in $scanFiles) {
+        if (-not $f) { continue }
+        if ($f -like 'changelog/*') { continue }
+        $full = Join-Path $repoRoot $f
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+        $txt = [System.IO.File]::ReadAllText($full, [System.Text.UTF8Encoding]::new($false))
+        foreach ($t in $banTerms) { if ($txt.Contains($t)) { $banHits += ($f + ' :: ' + $t) } }
+    }
+    if ($banHits.Count -gt 0) { $banHits | ForEach-Object { Write-Output "  [ban-hit] $_" } }
+    Check-True ($banHits.Count -eq 0) '全仓检索 5 个旧口径词（除 changelog/）命中 = 0'
 }
-if ($banHits.Count -gt 0) { $banHits | ForEach-Object { Write-Output "  [ban-hit] $_" } }
-Check-True ($banHits.Count -eq 0) 'R-4 全仓检索 3 个旧口径词（除 changelog/）命中 = 0'
 
-Write-Output ("[rework17] {0} passed / {1} failed" -f $script:pass, $script:fail)
+Write-Output ("[rework17] {0} passed / {1} failed / {2} skipped" -f $script:pass, $script:fail, $script:skip)
 if ($script:fail -gt 0) { exit 1 }
 exit 0

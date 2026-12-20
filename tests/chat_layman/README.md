@@ -8,6 +8,7 @@
 | `undecided_power_replay.txt` | D-1 未定项场景：供电一直没定 → 确认页表下「这几件还没定」，不进合计 |
 | `skip_calibration_replay.txt` | E-3 场景：连续三次「别问了，直接给方案」→ 不卡住、不重复劝、有「校准状态：用户跳过」 |
 | `pro_24v_replay.txt` | P-1 专业支线验收：24V→5V / 3A / CAN / 40×30mm；第 2 轮指定 MP2315 + TJA1050（照他的、只标风险）；第 3 轮不画板 |
+| `turtle_7_v040.txt` | **v0.4.0 主线回放（7 句）**：在 12-20 总监小乌龟 7 轮基线基础上，把「想让你陪我把想法捋清楚」并入第 2 句、把「对，就按这个出方案 + 不画图」并入第 7 句，适配六步主线（分流 → 认知提升 → 选项卡 → 理解回显 → 五段式 → 画板询问） |
 | `mock_replies.json` | 离线自测用的假回复（mock 模式，不联网、不需要密钥） |
 
 ## 一条命令复现（仓库根目录，需 PowerShell 7）
@@ -40,3 +41,23 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 | `logs/chat_layman_20261219_2300_undecided.json` | 8 | pass；未定项单列、合计不含未定项 |
 | `logs/chat_layman_20261219_2300_skip.json` | 5 | pass；三次「用户跳过」有记录 |
 | `logs/chat_layman_20261219_2304_pro.json`（转录 `…_pro_transcript.md`） | 3 | pass；专业支线五段输出，无小白话术 |
+
+## v0.4.0 主线复跑（2026-12-20 15:09 / 15:10，真实 DeepSeek）
+
+```powershell
+# 密钥只放当前会话的环境变量，禁止写进仓库/日志/命令行
+$env:DEEPSEEK_API_KEY = "你的密钥"
+
+# A 线（v0.4.0 六步，7 句）：logs/chat_layman_<yyyyMMdd_HHmm>_turtle_v040.json
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\turtle_7_v040.txt -Tag turtle_v040 -MaxTokens 3500
+
+# B 线（专业三段式，3 句）：logs/chat_layman_<yyyyMMdd_HHmm>_pro_v040.json
+pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -Prompt .\agent\prompts\pro_landing_gate.md -InputFile .\tests\chat_layman\pro_24v_replay.txt -Tag pro_v040 -MaxTokens 3500
+```
+
+| 日志 | 轮数 | 结果 |
+|---|---|---|
+| `logs/chat_layman_20261220_1509_turtle_v040.json`（转录 `…_turtle_v040_transcript.md`） | 7 | `model_version=deepseek-flash`，总 tokens 26213；R1 原句分流 → R2 复述 + 认知提升 2 条 + AskUserQuestion 工具调用文本（纯文本 API 无真选项卡，降级形态）→ R6 理解回显 + 确认选项卡 → R7 五段式（①~⑤ + 不画时可交付文档） |
+| `logs/chat_layman_20261220_1510_pro_v040.json`（转录 `…_pro_v040_transcript.md`） | 3 | `model_version=deepseek-flash`，总 tokens 11116；每轮固定三段（思路 / 选型 / 风险）；指定型号只标风险；第 3 轮不画板则止于方案 |
+
+> 2026-12-19 的 4 份 v2.1 日志（main / undecided / skip / pro）保留作历史证据，不再代表当前口径。
