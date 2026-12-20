@@ -6,18 +6,26 @@ Idea2PCB 案例 2 BOM 生成器（B-05）。
   - 每个方案计算：distinct_extended_types、rework_fee_cny = 扩展件种类数 × 20（可复算）
   - 扩展件给出 suggest_basic_alt（同需求行中基础件候选，且与目录参数一致）
   - 价格不编造：不输出价格字段，注明以下单页实时报价为准
-用法（仓库根目录）：
-  pwsh -NoProfile -File agent/build_bom.ps1
-  pwsh -NoProfile -File agent/build_bom.ps1 -Catalog tests/case2_bom/parts_catalog.json -Demand tests/case2_bom/demand.json -Output tests/case2_bom/output_bom.json
+R-4 闸门降级（2026-12-19）：本脚本属于「可选后续模块」——只有用户明确说「继续」（要选型 / 做成板子）才触发；
+  用户没说要，就不提、不跑。没带 -UserSaidContinue 时脚本直接跳过（退出码 3，不读不写任何文件）。
+用法（仓库根目录，用户说「继续」之后）：
+  pwsh -NoProfile -File agent/build_bom.ps1 -UserSaidContinue
+  pwsh -NoProfile -File agent/build_bom.ps1 -UserSaidContinue -Catalog tests/case2_bom/parts_catalog.json -Demand tests/case2_bom/demand.json -Output tests/case2_bom/output_bom.json
 #>
 [CmdletBinding()]
 param(
+    [switch]$UserSaidContinue,
     [string]$Catalog = 'tests/case2_bom/parts_catalog.json',
     [string]$Demand = 'tests/case2_bom/demand.json',
     [string]$Output = 'tests/case2_bom/output_bom.json'
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $UserSaidContinue) {
+    Write-Output '[跳过] 选型 / BOM 属于可选后续模块：只有用户明确说「继续」才触发；用户没说继续，就不提、不跑。'
+    Write-Output '       用户说「继续」后，加 -UserSaidContinue 再运行。'
+    exit 3
+}
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 . (Join-Path $PSScriptRoot 'lib_requirement_card.ps1')

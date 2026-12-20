@@ -25,7 +25,7 @@ $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('idea2pcb_bom_selftest_' + [
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
     $out = Join-Path $tmp 'bom.json'
-    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -Output $out *> $null
+    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -UserSaidContinue -Output $out *> $null
     Assert-True ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $out)) 'build_bom.ps1 生成成功'
 
     $bom = Get-Content -LiteralPath $out -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable -Depth 32 -DateKind String
@@ -78,14 +78,14 @@ try {
     $badDemand['options'][0]['picks']['R1/R2'] = 'C999999'
     $badPath = Join-Path $tmp 'bad_demand.json'
     [System.IO.File]::WriteAllText($badPath, (($badDemand | ConvertTo-Json -Depth 20) + "`n"), [System.Text.UTF8Encoding]::new($false))
-    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -Demand $badPath -Output (Join-Path $tmp 'bad_out.json') *> $null
+    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -UserSaidContinue -Demand $badPath -Output (Join-Path $tmp 'bad_out.json') *> $null
     Assert-True ($LASTEXITCODE -ne 0) "反例：选型含目录外 C 编号 C999999 时生成器报错（exit=$LASTEXITCODE）"
 
     $bad2 = Get-Content -LiteralPath 'tests/case2_bom/demand.json' -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable -Depth 32 -DateKind String
     $bad2['options'] = @($bad2['options'][0])
     $badPath2 = Join-Path $tmp 'bad_demand2.json'
     [System.IO.File]::WriteAllText($badPath2, (($bad2 | ConvertTo-Json -Depth 20) + "`n"), [System.Text.UTF8Encoding]::new($false))
-    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -Demand $badPath2 -Output (Join-Path $tmp 'bad_out2.json') *> $null
+    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_bom.ps1') -UserSaidContinue -Demand $badPath2 -Output (Join-Path $tmp 'bad_out2.json') *> $null
     Assert-True ($LASTEXITCODE -ne 0) "反例：方案数只有 1 套时生成器报错（exit=$LASTEXITCODE）"
 } finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

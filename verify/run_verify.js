@@ -2,15 +2,19 @@
  * Idea2PCB 原理图侧最小闭环验证（可复现）
  *
  * 覆盖范围：选型样例检索（2 个立创 C 编号）→ 原理图放置/连线 → DRC 体检 → No-Connect 修复 → 复测。
- * 注意：本脚本不等同于完整「三道闸门」——需求闸与完整选型闸（2~3 套 BOM、换料费）尚无代码，
- *       状态见 docs/acceptance.md。
+ * 注意：本脚本只覆盖「可选后续模块」里的原理图侧最小闭环——对话式需求探索（主线）与完整选型
+ *       （2~3 套 BOM、换料费）不在这里，状态见 docs/acceptance.md。
  *
  * 工程隔离（C-01）：每次运行强制新建带时间戳的唯一工程，并回读 getCurrentProjectInfo 校验 UUID；
  *       校验不一致立即中止，绝不向已有工程写入（见 docs/known_pitfalls.md #2）。
  *
- * 运行（PowerShell，注意必须用管道符捕获输出）：
- *   lceda-pro invoke --session <SESSION_ID> --code-file "<本文件>" --timeout 300000 | Set-Content result.json
+ * R-4 闸门降级（2026-12-19）：本脚本属于「可选后续模块」——只有用户明确说「继续」（要选型 / 做成板子）才触发。
+ *       不要直接 lceda-pro invoke 本文件：请用 verify/run_verify.ps1 -UserSaidContinue（它会注入「用户已说继续」标记），
+ *       否则下面第一段就会报错退出。
  */
+if (typeof __IDEA2PCB_USER_SAID_CONTINUE__ === 'undefined' || __IDEA2PCB_USER_SAID_CONTINUE__ !== true) {
+	throw new Error('可选后续模块：只有用户明确说「继续」才触发（请用 verify/run_verify.ps1 -UserSaidContinue）。');
+}
 const t0 = Date.now();
 const SYS_LIB = '0819f05c4eef4c71ace90d822a990e87';
 const PART_R = 'C25804'; // 10kΩ 0603 ±1%

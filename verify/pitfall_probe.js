@@ -1,9 +1,13 @@
 /**
  * 已知陷阱探针（C-02）：实测 docs/known_pitfalls.md #7 / #8 / #10 在本机客户端（V4.1.128）的当前表现。
  * 只读探测，不创建/修改任何工程。
- * 运行：lceda-pro invoke --session <SESSION_ID> --code-file ".\verify\pitfall_probe.js" --timeout 120000 |
- *       Set-Content -Encoding UTF8 ".\verify\pitfall_probe_20261216.json"
+ * R-4 闸门降级（2026-12-19）：本探针属于「可选后续模块」——只有用户明确说「继续」才触发；用户没说继续，就不提、不跑。
+ *   结果为 2026-12-16 的一次性只读探测（已归档 verify/pitfall_probe_20261216.json）；
+ *   如需重跑：先确认用户说「继续」，再在临时副本首行注入 `const __IDEA2PCB_USER_SAID_CONTINUE__ = true;` 后交给 lceda-pro invoke。
  */
+if (typeof __IDEA2PCB_USER_SAID_CONTINUE__ === 'undefined' || __IDEA2PCB_USER_SAID_CONTINUE__ !== true) {
+	throw new Error('可选后续模块：只有用户明确说「继续」才触发（重跑前先确认用户说继续并注入 __IDEA2PCB_USER_SAID_CONTINUE__ = true）。');
+}
 const out = { at: new Date().toISOString(), client: 'V4.1.128', probes: {} };
 const safe = (x) => {
 	try {

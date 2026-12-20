@@ -5,12 +5,15 @@ Idea2PCB 出厂报告生成器（B-06 / C-05）。
 原则：
   - 所有数值来自 verify_result.json / 需求卡；缺数据的字段不编造，用 not_covered 或 TODO 占位并写明原因。
   - 需求卡未冻结（R4 未实现）时，需求条目不得判 pass，默认全部 not_covered；可用 -ChecklistMap 显式给出映射。
-用法（仓库根目录）：
-  pwsh -NoProfile -File agent/build_factory_report.ps1
+R-4 闸门降级（2026-12-19）：本脚本属于「可选后续模块」——只有用户明确说「继续」（要选型 / 做成板子）才触发；
+  用户没说要，就不提、不跑。没带 -UserSaidContinue 时脚本直接跳过（退出码 3，不读不写任何文件）。
+用法（仓库根目录，用户说「继续」之后）：
+  pwsh -NoProfile -File agent/build_factory_report.ps1 -UserSaidContinue
   pwsh -NoProfile -File agent/validate_factory_report.ps1 -Path output/factory_report.json
 #>
 [CmdletBinding()]
 param(
+    [switch]$UserSaidContinue,
     [string]$VerifyResult = 'verify/verify_result.json',
     [string]$RequirementCard = 'tests/case1_requirement/output_requirement_card.json',
     [string]$ChecklistMap = '',
@@ -24,6 +27,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $UserSaidContinue) {
+    Write-Output '[跳过] 出厂报告属于可选后续模块：只有用户明确说「继续」才触发；用户没说继续，就不提、不跑。'
+    Write-Output '       用户说「继续」后，加 -UserSaidContinue 再运行。'
+    exit 3
+}
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 . (Join-Path $PSScriptRoot 'lib_requirement_card.ps1')

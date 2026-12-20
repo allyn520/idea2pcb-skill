@@ -7,9 +7,15 @@
  * 说明：lceda-pro invoke 的 JS 环境没有 process/require/fs，SYS_FileSystem.saveFile 在 CLI 下会弹保存框；
  *       因此本脚本把 File 读成 base64 放进返回值，由 verify/run_verify_pcb.ps1 解码写盘到 output/。
  *
- * 运行（推荐用 PowerShell 包装脚本）：
- *   pwsh -NoProfile -File verify/run_verify_pcb.ps1
+ * 运行（推荐用 PowerShell 包装脚本；仅用户说「继续」后触发）：
+ *   pwsh -NoProfile -File verify/run_verify_pcb.ps1 -UserSaidContinue
+ *
+ * R-4 闸门降级（2026-12-19）：本脚本属于「可选后续模块」——只有用户明确说「继续」才触发。
+ *       不要直接 lceda-pro invoke 本文件：包装脚本会在原文前注入「用户已说继续」标记，否则下面第一段报错退出。
  */
+if (typeof __IDEA2PCB_USER_SAID_CONTINUE__ === 'undefined' || __IDEA2PCB_USER_SAID_CONTINUE__ !== true) {
+	throw new Error('可选后续模块：只有用户明确说「继续」才触发（请用 verify/run_verify_pcb.ps1 -UserSaidContinue）。');
+}
 const t0 = Date.now();
 const SYS_LIB = '0819f05c4eef4c71ace90d822a990e87';
 const PART_R = 'C25804';

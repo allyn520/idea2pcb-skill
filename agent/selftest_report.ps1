@@ -29,7 +29,7 @@ $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('idea2pcb_report_selftest_' 
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
     $reportPath = Join-Path $tmp 'factory_report.json'
-    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_factory_report.ps1') -Output $reportPath *> $null
+    & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_factory_report.ps1') -UserSaidContinue -Output $reportPath *> $null
     Assert-True ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $reportPath)) 'build_factory_report.ps1 生成报告成功'
 
     & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'validate_factory_report.ps1') -Path $reportPath *> $null
