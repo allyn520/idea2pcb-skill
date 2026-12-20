@@ -5,8 +5,10 @@
 > **2026-12-18 深夜 · 17 号返工（R-0 / R-1）**：需求主线改为「对话式需求探索」（多轮追问 + 边问边教 + 确认页）。`prompts/requirement_gate.md` 已重写为 v2，新增 `prompts/confirm_page_template.md`；原 `run_case.ps1/.py -Case case1` 的一次性 JSON 需求卡断言对应 v1 提示词（历史证据保留），R-2 时换成多轮对话运行器。旧三套自测 22/17/27 仍全过，另加 `selftest_rework17.ps1`（42 项）。
 >
 > **2026-12-19 晚 · 20 号整改清单（D-1~D-4 / E-1~E-3 / R-2）**：`prompts/requirement_gate.md` 升 v2.1（确认页未定项单列不进合计、已知事实清单、动作 0 先复述、每个问题带价格的「我的建议」、三种确认 + 四个校准动作、决策记录、可跳过留痕）；新增 `chat_layman.ps1` 多轮对话运行器与 `selftest_chat_layman.ps1`（mock 离线自测 19 项）；新增 `prompts/decision_log_template.md`。真实模型跑出 3 份 `logs/chat_layman_*.json`（主流程 11 轮 / 未定项 8 轮 / 跳过校准 5 轮）与 `logs/decision_log_20261219_2301.md`。
+>
+> **2026-12-19 深夜–12-20 凌晨 · 20 号 R-4**：可选后续模块全部加触发闸 `-UserSaidContinue`（用户没说「继续」→ 直接跳过、退出码 3，不读不写、不启动 EDA）——`build_bom.ps1`、`build_factory_report.ps1`、`verify/run_verify.ps1`（新增包装入口）、`verify/run_verify_pcb.ps1`；`verify/*.js` 头部加守卫（不可直接 invoke）。`selftest_rework17.ps1` 增至 105 项（含 R-4 触发闸与全仓旧口径清零断言）。
 
-## 当前结构（2026-12-17）
+## 当前结构（2026-12-20）
 
 ```
 agent/
@@ -14,13 +16,13 @@ agent/
 ├── run_case.py               # 模型运行 Python 版（Python 3.10+，等价）
 ├── lib_requirement_card.ps1  # PowerShell 版校验/哈希/JSON 提取公共函数
 ├── selftest.ps1              # 需求闸离线自测（22 项，不需要密钥、不联网）
-├── build_bom.ps1             # B-05 案例 2 BOM 生成器（≥2 套方案、换料费、扩展件替代）
-├── selftest_bom.ps1          # BOM 生成器离线自测（17 项）
-├── build_factory_report.ps1  # B-06 出厂报告生成器（读取 verify_result + 需求卡）
+├── build_bom.ps1             # [可选后续] 选型样例 BOM 生成器；不带 -UserSaidContinue 直接跳过（退出码 3）
+├── selftest_bom.ps1          # BOM 生成器离线自测（17 项；内部调用自动带 -UserSaidContinue）
+├── build_factory_report.ps1  # [可选后续] 出厂报告生成器；不带 -UserSaidContinue 直接跳过（退出码 3）
 ├── validate_factory_report.ps1 # 按 schemas/factory_report.schema.json 校验报告
 ├── selftest_report.ps1       # 出厂报告离线自测（27 项，含 9 项篡改必报错）
 ├── run_all.ps1               # 三套旧自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
-├── selftest_rework17.ps1     # 17 号返工 + 20 号整改结构自检（78 项，离线；prompt / 确认页模板 / 决策记录模板 / SKILL 口径）
+├── selftest_rework17.ps1     # 17 号返工 + 20 号整改结构自检（105 项，离线；prompt / 模板 / SKILL / 触发闸 / 旧口径清零）
 ├── chat_layman.ps1           # R-2 多轮人话对话运行器（逐轮打印 + logs/chat_layman_<时间>.json；mock 模式可离线自测）
 ├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，19 项，不需要密钥、不联网）
 ├── prompts/
@@ -32,7 +34,13 @@ agent/
 └── README.md
 logs/
 ├── model_run_<provider>_<yyyymmdd_HHmm>.json   # 每次运行一条，含 model_name / model_version
+├── chat_layman_<yyyymmdd_HHmm>_<tag>.json      # R-2 多轮对话日志（每轮输入输出 / usage / prompt 版本与 sha256）；配套 *_transcript.md 人话转录
+├── decision_log_<yyyymmdd_HHmm>.md             # E-2 决策记录（取舍 / 选项与代价 / 用户选择 / 原话理由 / 风险确认）
 └── README.md
+verify/
+├── run_verify.ps1                 # [可选后续] 原理图最小闭环入口；不带 -UserSaidContinue 跳过（退出码 3）
+├── run_verify_pcb.ps1             # [可选后续] PCB → 制造文件入口；不带 -UserSaidContinue 跳过（退出码 3）
+└── run_verify*.js / pitfall_probe.js  # 头部有「用户已说继续」守卫，不能直接 lceda-pro invoke
 tests/case1_requirement/
 ├── input.txt
 ├── output_requirement_card.json   # 成功运行产出（2026-12-17）
