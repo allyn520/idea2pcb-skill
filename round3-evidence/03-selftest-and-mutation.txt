@@ -1,0 +1,13 @@
+# 六套自测（干净栈 04+03b+05+06+07+10+08）
+selftest               [selftest] 22 passed / 0 failed
+selftest_bom           [selftest-bom] 17 passed / 0 failed
+selftest_report        [selftest-report] 27 passed / 0 failed
+selftest_rework17      [rework17] 91 passed / 0 failed / 0 skipped
+selftest_chat_layman   [selftest_chat_layman] 26 passed / 0 failed
+selftest_behavior      [selftest-behavior] 83 passed / 0 failed
+
+# 变异验证（故意破坏新规则，确认用例会变红）
+mA compare_upper_bound=false → 3 failed（上限判定失效被抓）
+mB promise patterns=[] → 1+ failed（承诺红线失效被抓）
+mC relaxed patterns=[] → 3 failed（放宽变体失效被抓）
+mD options max=120 → 3 failed（选项卡 300 失效被抓）
