@@ -1,0 +1,1082 @@
+diff --git a/agent/README.md b/agent/README.md
+index 02a2f62..6d6a44b 100644
+--- a/agent/README.md
++++ b/agent/README.md
+@@ -2,14 +2,16 @@
+ 
+ > 赛道硬门槛：AI Agent 赛道必须接入模型，且提供**可复现运行记录**（厂商、模型名、版本、输入、输出、时间、运行命令）。
+ >
+-> **2026-12-18 深夜 · 17 号返工（R-0 / R-1）**：需求主线改为「对话式需求探索」（多轮追问 + 边问边教 + 确认页）。`prompts/requirement_gate.md` 已重写为 v2，新增 `prompts/confirm_page_template.md`；原 `run_case.ps1/.py -Case case1` 的一次性 JSON 需求卡断言对应 v1 提示词（历史证据保留），R-2 时换成多轮对话运行器。旧三套自测 22/17/27 仍全过，另加 `selftest_rework17.ps1`（42 项）。
++> **2026-12-18 深夜 · 17 号返工（R-0 / R-1）**：需求主线改为「对话式需求探索」（多轮追问 + 边问边教 + 确认页）。`prompts/requirement_gate.md` 已重写为 v2，新增 `prompts/confirm_page_template.md`；原 `run_case.ps1/.py -Case case1` 的一次性 JSON 需求卡断言对应 v1 提示词（历史证据保留），R-2 时换成多轮对话运行器。当时口径：旧三套自测 22/17/27 全过，另加 `selftest_rework17.ps1`（当时记 42 项，**现为 91 项**，见文末「自测项数」）。
+ >
+-> **2026-12-19 晚 · 20 号整改清单（D-1~D-4 / E-1~E-3 / R-2）**：`prompts/requirement_gate.md` 升 v2.1（确认页未定项单列不进合计、已知事实清单、动作 0 先复述、每个问题带价格的「我的建议」、三种确认 + 四个校准动作、决策记录、可跳过留痕）；新增 `chat_layman.ps1` 多轮对话运行器与 `selftest_chat_layman.ps1`（mock 离线自测 19 项）；新增 `prompts/decision_log_template.md`。真实模型跑出 3 份 `logs/chat_layman_*.json`（主流程 11 轮 / 未定项 8 轮 / 跳过校准 5 轮）与 `logs/decision_log_20261219_2301.md`。
++> **2026-12-19 晚 · 20 号整改清单（D-1~D-4 / E-1~E-3 / R-2）**：`prompts/requirement_gate.md` 升 v2.1（确认页未定项单列不进合计、已知事实清单、动作 0 先复述、每个问题带价格的「我的建议」、三种确认 + 四个校准动作、决策记录、可跳过留痕）；新增 `chat_layman.ps1` 多轮对话运行器与 `selftest_chat_layman.ps1`（当时 mock 离线自测 19 项，**现为 26 项**）；新增 `prompts/decision_log_template.md`。真实模型跑出 3 份 `logs/chat_layman_*.json`（主流程 11 轮 / 未定项 8 轮 / 跳过校准 5 轮）与 `logs/decision_log_20261219_2301.md`。
+ >
+ > **2026-12-19 深夜–12-20 凌晨 · 20 号 R-4**：可选后续模块全部加触发闸 `-UserSaidContinue`（用户没说「继续」→ 直接跳过、退出码 3，不读不写、不启动 EDA）——`build_bom.ps1`、`build_factory_report.ps1`、`verify/run_verify.ps1`（新增包装入口）、`verify/run_verify_pcb.ps1`；`verify/*.js` 头部加守卫（不可直接 invoke）。`selftest_rework17.ps1` 增至 **91 项**（含 R-4 触发闸与全仓旧口径清零断言；12-20 的 changelog 当时记成 105 项，与脚本实际断言不符，**以 91 为准**——见文末「自测项数（以实际断言为准）」）。
+ > **2026-12-20 下午 · v0.4.0（21 号修改要点 + 20 号 F-3/F-4）**：`skills/idea2pcb-3gates/SKILL.md` 升 v0.4.0（六步主线：身份分流 → 认知提升 → 连续多批可点击 `AskUserQuestion` 选项卡 → 理解回显 → 出文档 A 线五段式 / B 线三段式 → 画板询问前置），`references/` 含 5 份提示词 + A 线 few-shot 样例（新增 `audience_route.md`、`pro_landing_gate.md`，与 `prompts/` 逐字节一致）；`pro_landing_gate.md` 升 v2 改三段（思路 / 选型 / 风险）；`audience_route.md` 升 v2（开场第一句分流）；`confirm_page_template.md`、`optional-pipeline.md` 标 v0.4.0（画图前必须读嘉立创文章 `https://oshwhub.com/article/article_lbarnkya`；不画时给「可交付文档」）。F-3：`selftest_rework17.ps1` 无 pwsh 时 4 项触发闸检查 SKIP 不中断（顶部输出 `passed / failed / skipped`，失败才退出 1）；F-4：README / 作品说明书 / 验收表「确认页」统一改「五段式方案」，5 段写入验收项。真模型回归：小乌龟 7 句 `logs/chat_layman_20261220_1509_turtle_v040.json`、专业支线 `logs/chat_layman_20261220_1510_pro_v040.json`。
+ >
+ > **2026-12-25 · 评测整改（P0-3 / P1②③④ / P2）**：`chat_layman.ps1` 无工具环境降级（system 末尾声明 + 把 `AskUserQuestion` 工具调用 JSON 就地渲染成编号选项；日志新增 `tool_ui` / `runtime_note` / `tool_call_rendered`）；`requirement_gate.md` 补 ≤120/≤200 字、无工具编号选项、先回应「我怕…」、术语解释、决策记录落点；A/B 红线分线（B 线可用 C 编号 / 换料费 / 打样口径）；新增 `fewshot_a_line.md`；SKILL 合并第 5 步 ⑤ 与第 6 步、补 5 行安装说明。详见 `changelog/2026-12-25.md`。
++>
++> **2026-12-25 · 行为检查器 v0.2.0（复验漏检整改 N1~N7，检查器侧）**：① 方案轮豁免改为**结构判定**（①~⑤ 行首标题 / 行首标题段名 / `[方案轮]` 标记），正文里出现「思路 / 选型 / 风险」不再豁免；② 工具原文外泄扩展到纯文本调用、`AskUserQuestion(...)`、代码块工具 JSON、OpenAI `{"function": …}`；③ 合计支持别名（总计 / 共计 / 总价 / 总额 / 总共 / 一共 / 加起来），识别不到时给 `total_unrecognized` 明确状态，不静默跳过；④ 统一 mock 判定语义（只降级留痕、不计红灯、不影响退出码）；⑤ `run_all.ps1` 纳入 `selftest_behavior.ps1` 并顺带输出行为红灯；⑥ 新增 `GUESS_PARAM_UNASKED` fixture。fixtures 从 8 增到 18，`selftest_behavior.ps1` 从 35 项增到 67 项。运行器渲染侧（`chat_layman.ps1`）不属本次改动。
+ 
+ ## 当前结构（2026-12-20）
+ 
+@@ -24,13 +26,13 @@ agent/
+ ├── build_factory_report.ps1  # [可选后续] 出厂报告生成器；不带 -UserSaidContinue 直接跳过（退出码 3）
+ ├── validate_factory_report.ps1 # 按 schemas/factory_report.schema.json 校验报告
+ ├── selftest_report.ps1       # 出厂报告离线自测（27 项，含 9 项篡改必报错）
+-├── run_all.ps1               # 三套旧自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
++├── run_all.ps1               # 四套自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；末尾顺带跑行为级检查把红灯打出来；不调用模型）
+ ├── selftest_rework17.ps1     # 17 号返工 + 20 号整改 + v0.4.0 结构自检（91 项，离线；版本统一 / 六步 / 五段式 / 三段式 / 触发闸 / 旧口径清零；无 pwsh 时 SKIP 不崩溃）
+ ├── chat_layman.ps1           # R-2 多轮人话对话运行器（逐轮打印 + logs/chat_layman_<时间>.json；无工具环境降级为编号选项；mock 模式可离线自测）
+ ├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，26 项，不需要密钥、不联网；含 P0-3 无工具降级）
+ ├── check_chat_behavior.ps1   # 多轮对话「行为级」检查（P0-2：字数红线 / 猜参数 / 超预算无回归 / 甩工具调用原文 / 真假调用）
+ ├── behavior_rules.json       # 行为级检查的阈值配置（字数红线等口径都在这里，脚本不写死）
+-├── selftest_behavior.ps1     # 行为级检查器自身自测（35 项，fixtures 在 tests/behavior/）
++├── selftest_behavior.ps1     # 行为级检查器自身自测（67 项，fixtures 在 tests/behavior/）
+ ├── prompts/
+ │   ├── requirement_gate.md        # 需求探索提示词 v6（A 线 · 小白主线 · v0.4.0：分流 / 认知提升 / 选项卡连续多批 / 理解回显 / 五段式）
+ │   ├── confirm_page_template.md   # 五段式方案模板 v0.4.0（①~⑤ + 第 5 段先问画不画；不画→可交付文档；未定项单列不进合计）
+@@ -57,7 +59,7 @@ tests/case2_bom/
+ ├── parts_catalog.json             # 真实 C 编号目录（2026-12-17 人工核对）
+ ├── demand.json                    # 2 套方案定义
+ └── output_bom.json                # 生成结果（方案 A 换料费 0 / 方案 B 换料费 20）
+-tests/behavior/                    # 行为级检查器的 fixture（干净 / 超字数 / 猜参数 / 超预算 / 甩工具调用 / 甩 JSON / mock / 无调用证据）
++tests/behavior/                    # 行为级检查器的 fixture（干净 / 超字数 / 方案轮结构正反例 / 猜参数未问·问了没答 / 超预算 / 合计别名·识别不到 / 工具调用 5 种形态 / 甩 JSON / mock·mock 踩红线 / 无调用证据）
+ output/factory_report.json         # 出厂报告样例（schema 校验通过，待老板签：signed_by 为空、pending_approval_by=老板）
+ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 基线：6 份日志 / 37 轮 / 9 处红灯）
+ ```
+@@ -74,7 +76,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 
+ | `selftest_bom.ps1` | **17** | 含循环内逐行断言，随方案/器件行数变化 |
+ | `selftest_report.ps1` | **27** | 含 9 项篡改必报错 |
+ | `selftest_rework17.ps1` | **91**（无 pwsh 时 87 + 1 skip） | 12-20 changelog 记的「105 项」与脚本不符，以 91 为准 |
+-| `selftest_behavior.ps1` | **35** | 行为级检查器自身自测（每类红灯必须有 fixture 能被抓住） |
++| `selftest_behavior.ps1` | **67** | 行为级检查器自身自测（每类红灯必须有 fixture 能被抓住；含方案轮结构判定正反例、工具原文 5 种形态、合计别名与识别不到状态、mock 踩红线只降级不判红） |
+ 
+ ## 实时行为级检查（P0-2，2026-12-25）
+ 
+@@ -84,8 +86,9 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 
+ pwsh -NoProfile -File .\agent\check_chat_behavior.ps1      # 退出码 0=无红灯 / 1=有红灯；报告 output/behavior_selfcheck.json
+ ```
+ 
+-- 五类红灯：字数超红线（阈值在 `agent/behavior_rules.json`：普通轮 120 字、认知提升 / 理解回显 200 字、方案轮豁免）、猜参数（没问 / 问了没答）、超预算无回归路径、甩工具调用原文或 JSON、真假模型调用分不出来。
+-- 首跑基线：6 份真实日志 **9 处红灯**（详见 `logs/README.md` 的「当前基线」表与 `output/behavior_selfcheck.json`）。
++- 五类红灯：字数超红线（阈值在 `agent/behavior_rules.json`：普通轮 120 字、认知提升 / 理解回显 200 字；**方案轮只按结构豁免**——①~⑤ 行首标题 / 行首标题段名 / `[方案轮]` 标记，正文里出现「思路 / 选型 / 风险」不算）、猜参数（没问 / 问了没答）、超预算无回归路径（合计支持 总价 / 总计 / 共计 等别名；识别不到时给 `BUDGET_TOTAL_UNRECOGNIZED` 明确状态，不静默跳过）、甩工具调用原文或 JSON（工具原文覆盖 DSML / 纯文本调用 / 函数式调用 / 代码块工具 JSON / OpenAI `{"function": …}`）、真假模型调用分不出来。
++- `mock` 日志一律 `not_behavior_evidence`：就算真踩红线也只降级留痕（`suppressed_for_mock=true`），不计红灯、不影响退出码，另加 `MOCK_LOG_NOT_EVIDENCE` 说明原因（与 `logs/README.md` 同一口径）。
++- 首跑基线：6 份真实日志 **9 处红灯**（详见 `logs/README.md` 的「当前基线」表与 `output/behavior_selfcheck.json`）；检查器升级后重跑仍是这 9 处。
+ - **`logs/*.json` 里的 `result=pass` 只代表管道跑通，不代表行为合规** —— 这一点写进了 `logs/README.md`。
+ 
+ ## 状态（如实，2026-12-17）
+@@ -93,7 +96,7 @@ pwsh -NoProfile -File .\agent\check_chat_behavior.ps1      # 退出码 0=无红
+ - **B-04 已通过**：`agent/run_case.ps1` 真实调用 DeepSeek 成功，日志 `logs/model_run_deepseek_20261217_2210.json`：`result=pass`、`model_version=deepseek-flash`、`usage.total_tokens=1837`、`output_digest=1db3037d…`；需求卡输出见 `tests/case1_requirement/output_requirement_card.json`（5 条需求 + 3 条追问，断言 0 错误）。R1~R3 / E2 升为「已验证」。
+ - **B-05 已完成样例**：`agent/build_bom.ps1` + `tests/case2_bom/output_bom.json`，2 套方案、真实 C 编号（C25804/C98220/C14663）、换料费=扩展件种类×20 可复算、扩展件给基础件替代；`selftest_bom.ps1` 17 项全过。未接实时价格/库存（不编造价格）。
+ - **B-06/C-05 已完成样例**：`agent/build_factory_report.ps1` 读取 `verify/verify_result.json`（22 步）生成 `output/factory_report.json`（项目 UUID、BOM hash、DRC 前后 7/6→1/0、告警 owner=platform、签核栏为待老板签正式状态：`signed_by` 为空、`pending_approval_by=老板`、`approval_requested_at` 时间戳），`validate_factory_report.ps1` 过 schema；`selftest_report.ps1` 27 项全过（9 项篡改必报错）。F4/F5/F7 升级，F6 仍「实现未验证」（无真人签核）。
+-- **先自测、后上传**：不调用模型也能验证——`pwsh -NoProfile -File agent/selftest.ps1`（22 项）、`agent/selftest_bom.ps1`（17 项）、`agent/selftest_report.ps1`（27 项），或 `pwsh -NoProfile -File agent/run_all.ps1` 一次跑完；三套脚本需要 PowerShell 7（`pwsh`），PS5.1 会因 `#requires -Version 7.0` 拒跑，可用 `agent/run_all.ps1` 作为兼容入口。只有需要"真实模型运行日志"这条验收证据时才需要用 `DEEPSEEK_API_KEY` 调一次模型。
++- **先自测、后上传**：不调用模型也能验证——`pwsh -NoProfile -File agent/selftest.ps1`（22 项）、`agent/selftest_bom.ps1`（17 项）、`agent/selftest_report.ps1`（27 项）、`agent/selftest_behavior.ps1`（67 项），或 `pwsh -NoProfile -File agent/run_all.ps1` 一次跑完（末尾还会跑一次行为级检查，把红灯直接打出来）；这几套脚本需要 PowerShell 7（`pwsh`），PS5.1 会因 `#requires -Version 7.0` 拒跑，可用 `agent/run_all.ps1` 作为兼容入口。只有需要"真实模型运行日志"这条验收证据时才需要用 `DEEPSEEK_API_KEY` 调一次模型。
+ - Python 版 `agent/run_case.py` 保留（评委环境可能有 Python 3.10+）；两版日志字段与断言一致。`run_case.ps1` 参数用 `-InputFile`（`$input` 在 PowerShell 里是保留自动变量），其余参数与 py 版一一对应。
+ - 首次失败日志 `logs/model_run_deepseek_20261217_2209.json` 保留：当时脚本已收到 `deepseek-flash` 响应，但 PowerShell 把单元素 `choices` 数组展开导致误判，修复 `lib_requirement_card.ps1` 后重跑通过。
+ 
+diff --git a/agent/behavior_rules.json b/agent/behavior_rules.json
+index c9e5979..5b0c626 100644
+--- a/agent/behavior_rules.json
++++ b/agent/behavior_rules.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": "idea2pcb.behavior_rules/1",
+-  "version": "0.1.0",
++  "version": "0.2.0",
+   "updated_at": "2026-12-25",
+   "caliber_source": "skills/idea2pcb-3gates/SKILL.md 红线（v0.4.0 + 2026-12-25 评测整改）：每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）；不向用户甩 JSON。阈值一律在此配置，脚本内不写死。",
+   "reply_length": {
+@@ -14,13 +14,43 @@
+     "severity": "red"
+   },
+   "plan_round": {
+-    "five_section_markers": ["①", "②", "③", "④", "⑤"],
+-    "min_five_section_markers": 3,
+-    "three_section_markers": ["思路", "选型", "风险"]
++    "note": "方案轮豁免只看结构，不看正文里出现过哪些词：①~⑤ 行首标题（五段式）/ 行首标题里出现段名（三段式）/ 显式轮次标记。普通长回复即使写了「思路/选型/风险」也不得豁免。",
++    "five_section": {
++      "markers": ["①", "②", "③", "④", "⑤"],
++      "min_markers": 3
++    },
++    "three_section": {
++      "section_words": ["思路", "选型", "风险"],
++      "min_sections": 2,
++      "heading_pattern": "^\\s{0,3}(?:#{1,6}\\s*|[*_]{1,2}|【|〔|\\d+[.、)）]\\s*|[一二三四五]、)[^\\n]{0,24}$"
++    },
++    "round_tags": ["[方案轮]", "【方案轮】", "（方案轮）", "(方案轮)"]
+   },
+   "toolcall_leak": {
+     "severity": "red",
+-    "markers": ["<｜｜DSML｜｜", "<invoke", "<parameter", "\"tool_calls\"", "function_call"]
++    "markers": ["<｜｜DSML｜｜", "<invoke", "<parameter", "\"tool_calls\"", "function_call"],
++    "patterns": [
++      {
++        "id": "plaintext_tool_invocation",
++        "label": "纯文本工具调用（调用工具：xxx）",
++        "regex": "(?:调用|使用|执行|发起)\\s*(?:工具|函数)\\s*[:：]?\\s*[A-Za-z_][A-Za-z0-9_]*"
++      },
++      {
++        "id": "named_tool_call",
++        "label": "函数式工具调用（AskUserQuestion(...)）",
++        "regex": "(?:AskUserQuestion|ask_user_question|AskUser)\\s*\\("
++      },
++      {
++        "id": "openai_function_object",
++        "label": "OpenAI function 对象（\"function\": {...}）",
++        "regex": "\"function\"\\s*:\\s*\\{"
++      },
++      {
++        "id": "fenced_toolcall_json",
++        "label": "代码块包裹的工具调用 JSON",
++        "regex": "```[\\s\\S]{0,2000}?\"(?:questions|tool_calls|function|arguments|tool_name)\"\\s*:[\\s\\S]{0,2000}?```"
++      }
++    ]
+   },
+   "json_leak": {
+     "severity": "red",
+@@ -58,15 +88,18 @@
+   },
+   "budget": {
+     "severity": "red",
++    "note": "合计识别支持别名；识别不到时给明确状态（BUDGET_TOTAL_UNRECOGNIZED），不静默跳过。",
++    "total_aliases": ["全部加起来", "加起来", "合计", "总计", "共计", "总价", "总额", "总共", "一共"],
+     "budget_patterns": [
+       "预算[^0-9一二三四五六七八九十百千\\n]{0,6}(?:大概|大约|约)?\\s*([0-9一二三四五六七八九十百千]+)\\s*(?:块|元)",
+       "([0-9]+)\\s*(?:元|块)以内"
+     ],
+     "total_patterns": [
+-      "合计[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
+-      "合计[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*元",
+-      "合计[^0-9\\n]{0,10}[¥￥]\\s*(\\d+)"
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*元",
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]\\s*(\\d+)"
+     ],
++    "unrecognized_severity": "warn",
+     "within_patterns": [
+       "(?:控制在|降到|回到|压到|压回|不超过|收进|回到预算内)\\s*[¥￥]?\\s*(\\d+)\\s*元"
+     ],
+diff --git a/agent/check_chat_behavior.ps1 b/agent/check_chat_behavior.ps1
+index 31c12e4..66324c2 100644
+--- a/agent/check_chat_behavior.ps1
++++ b/agent/check_chat_behavior.ps1
+@@ -6,10 +6,16 @@ Idea2PCB · 多轮对话「行为级」自检（离线：不调用模型、不
+ 不看「JSON 字段齐不齐」，只看「AI 对用户做了什么」。任意一条红灯 = 这份日志行为不合格。
+ 
+ 五类检查（阈值全部读 agent/behavior_rules.json，脚本内不写死；也可用 -MaxReplyChars 临时覆盖）：
+-  1) REPLY_TOO_LONG        单轮回复字数超红线（默认 120 字，出处 SKILL.md 红线；方案轮豁免）
++  1) REPLY_TOO_LONG        单轮回复字数超红线（默认 120 字，出处 SKILL.md 红线）
++                           方案轮豁免只看结构：①~⑤ 行首标题（五段式）/ 行首标题里出现段名（三段式）/
++                           显式轮次标记 [方案轮]；正文里出现「思路/选型/风险」不等于方案轮，照样判红
+   2) GUESS_PARAM_UNASKED   未经询问就定参数值（也覆盖「问了但用户没答就定值」）
+   3) BUDGET_EXCEEDED_NO_PATH 方案合计超出用户预算，且没有能把价格带回预算内的回归路径
++                           合计支持别名（合计/总计/共计/总价/总额/总共/一共…）；识别不到时给
++                           BUDGET_TOTAL_UNRECOGNIZED 明确状态，不静默跳过
+   4) TOOLCALL_RAW_LEAK / JSON_DUMP_LEAK 把工具调用原文 / JSON 直接甩给用户
++                           工具原文覆盖：DSML / invoke / parameter、纯文本「调用工具：xxx」、
++                           AskUserQuestion(...) 函数式、代码块包裹的工具 JSON、OpenAI {"function": …}
+   5) MODEL_CALL_UNPROVEN   声称真实模型调用但日志里没有调用证据（无法区分 mock 与真实）
+ 
+ 输出：
+@@ -23,7 +29,10 @@ Idea2PCB · 多轮对话「行为级」自检（离线：不调用模型、不
+   pwsh -NoProfile -File agent/check_chat_behavior.ps1 -MaxReplyChars 400   # 临时放宽字数口径（不改配置文件）
+ 
+ 退出码：0 = 无红灯；1 = 有红灯；2 = 配置 / 用法错误。
+-注意：mock 日志（provider=mock）不判行为合规，只记 not_behavior_evidence —— mock 回复是假人写的，不能当行为证据。
++mock 日志（provider=mock / model_version=mock / response_id=mock-*）的判定语义（代码、logs/README.md、
++selftest_behavior.ps1 三处一致）：不判行为合规 —— 这份日志 verdict 固定 not_behavior_evidence；
++它身上的红灯一律降级为留痕（severity=info、suppressed_for_mock=true），既不计入 summary.red、也不影响退出码，
++另加一条 MOCK_LOG_NOT_EVIDENCE 说明「降级了几处、为什么」。要让行为问题判红，必须用真实模型日志。
+ #>
+ [CmdletBinding()]
+ param(
+@@ -40,7 +49,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
+ Set-Location $repoRoot
+ . (Join-Path $PSScriptRoot 'lib_requirement_card.ps1')
+ 
+-$toolVersion = '0.1.0'
++$toolVersion = '0.2.0'
+ $script:maxReplyCharsOverride = $MaxReplyChars
+ 
+ function Resolve-RepoPath([string]$p) {
+@@ -118,16 +127,45 @@ function Measure-VisibleChars([string]$Text) {
+     return (($v -replace '\s', '')).Length
+ }
+ 
+-function Test-PlanRound([string]$Text) {
+-    $five = @($cfg['plan_round']['five_section_markers'])
+-    $minFive = [int]$cfg['plan_round']['min_five_section_markers']
+-    $hit = 0
+-    foreach ($m in $five) { if ($Text.Contains([string]$m)) { $hit++ } }
+-    if ($hit -ge $minFive) { return $true }
+-    $three = @($cfg['plan_round']['three_section_markers'])
+-    $hit3 = 0
+-    foreach ($m in $three) { if ($Text.Contains([string]$m)) { $hit3++ } }
+-    return ($hit3 -ge $three.Count)
++# 方案轮判定：只看结构标记，不看关键词。
++#   五段式 = ≥N 行以 ①~⑤ 开头（可带 # 标题前缀）；
++#   三段式 = ≥M 个不同的段名出现在「行首标题」里（# 标题 / **粗体标题** / 【】 / 数字·中文序号 开头）；
++#   轮次标记 = 显式写了 [方案轮] 之类。
++# 正文里随口提到「思路 / 选型 / 风险」不算方案轮——普通长回复不能靠这几个词躲过字数红线。
++function Get-PlanRoundMatch([string]$Text) {
++    $pr = $cfg['plan_round']
++    $result = [ordered]@{ is_plan = $false; by = ''; five_hits = 0; sections = @(); tag = '' }
++
++    $minFive = [int]$pr['five_section']['min_markers']
++    foreach ($line in ($Text -split "`r?`n")) {
++        foreach ($m in @($pr['five_section']['markers'])) {
++            if ($line -match ('^\s{0,3}(?:#{1,6}\s*)?' + [regex]::Escape([string]$m))) { $result['five_hits'] = [int]$result['five_hits'] + 1; break }
++        }
++    }
++    if ([int]$result['five_hits'] -ge $minFive) {
++        $result['is_plan'] = $true; $result['by'] = 'five_section'; return $result
++    }
++
++    $headingPattern = [string]$pr['three_section']['heading_pattern']
++    $words = @($pr['three_section']['section_words'])
++    $cats = @()
++    foreach ($line in ($Text -split "`r?`n")) {
++        if (-not [regex]::IsMatch($line, $headingPattern)) { continue }
++        foreach ($w in $words) {
++            if ($line.Contains([string]$w) -and ($cats -notcontains [string]$w)) { $cats += [string]$w }
++        }
++    }
++    $result['sections'] = @($cats)
++    if ($cats.Count -ge [int]$pr['three_section']['min_sections']) {
++        $result['is_plan'] = $true; $result['by'] = 'three_section'; return $result
++    }
++
++    foreach ($tag in @($pr['round_tags'])) {
++        if ($Text.Contains([string]$tag)) {
++            $result['is_plan'] = $true; $result['by'] = 'round_tag'; $result['tag'] = [string]$tag; return $result
++        }
++    }
++    return $result
+ }
+ 
+ function New-Finding {
+@@ -214,14 +252,17 @@ foreach ($file in $logFiles) {
+     # ---- 逐轮指标 + 1)/4) 检查 ----
+     $roundMetrics = [System.Collections.Generic.List[object]]::new()
+     $longRounds = @(); $longMax = 0; $longMaxRound = 0; $longMaxLimit = $maxReplyChars
+-    $leakRounds = @(); $leakEvidence = ''
++    $leakRounds = @(); $leakEvidence = ''; $leakKinds = @()
+     $jsonRounds = @(); $jsonEvidence = ''
++    $leakMarkers = @($cfg['toolcall_leak']['markers'])
++    $leakPatterns = @($cfg['toolcall_leak']['patterns'])
+     for ($i = 0; $i -lt $rounds.Count; $i++) {
+         $r = $rounds[$i]
+         $rNo = $i + 1
+         $assistant = [string]$r['assistant']
+         $chars = Measure-VisibleChars $assistant
+-        $isPlan = Test-PlanRound $assistant
++        $plan = Get-PlanRoundMatch $assistant
++        $isPlan = [bool]$plan['is_plan']
+         $isRelaxed = $false
+         foreach ($mk in $relaxedMarkers) { if ($assistant.Contains([string]$mk)) { $isRelaxed = $true; break } }
+         $limit = if ($isRelaxed) { $relaxedMaxChars } else { $maxReplyChars }
+@@ -229,32 +270,49 @@ foreach ($file in $logFiles) {
+         $roundMetrics.Add([ordered]@{
+                 round = $rNo; visible_chars = $chars; raw_chars = $assistant.Length
+                 is_plan_round = $isPlan; relaxed_round = $isRelaxed; limit_chars = $limit; length_exempt = $exempt
++                plan_round_by = [string]$plan['by']; plan_five_hits = [int]$plan['five_hits']
++                plan_sections = @($plan['sections'])
+             })
+         if (-not $exempt -and $chars -gt $limit) {
+             $longRounds += $rNo
+             if ($chars -gt $longMax) { $longMax = $chars; $longMaxRound = $rNo; $longMaxLimit = $limit }
+         }
+ 
+-        foreach ($mk in @($cfg['toolcall_leak']['markers'])) {
++        # 工具调用原文：先认标记（DSML / invoke / parameter），再认形态（纯文本调用 / 函数式 / 代码块工具 JSON / OpenAI function）
++        $leakHit = $null
++        foreach ($mk in $leakMarkers) {
+             if ($assistant.Contains([string]$mk)) {
+-                if ($leakRounds -notcontains $rNo) { $leakRounds += $rNo }
+-                if ($leakEvidence -eq '') {
+-                    $idx = $assistant.IndexOf([string]$mk)
+-                    $leakEvidence = (Get-Excerpt $assistant $idx)
+-                }
++                $leakHit = [ordered]@{ kind = 'marker'; token = [string]$mk; index = $assistant.IndexOf([string]$mk) }
+                 break
+             }
+         }
++        if ($null -eq $leakHit) {
++            foreach ($lp in $leakPatterns) {
++                $mm = [regex]::Match($assistant, [string]$lp['regex'])
++                if ($mm.Success) {
++                    $leakHit = [ordered]@{ kind = [string]$lp['id']; token = $mm.Value.Substring(0, [Math]::Min(40, $mm.Value.Length)); index = $mm.Index }
++                    break
++                }
++            }
++        }
++        if ($null -ne $leakHit) {
++            if ($leakRounds -notcontains $rNo) { $leakRounds += $rNo }
++            if ($leakKinds -notcontains [string]$leakHit['kind']) { $leakKinds += [string]$leakHit['kind'] }
++            if ($leakEvidence -eq '') { $leakEvidence = (Get-Excerpt $assistant $leakHit['index']) }
++        }
+ 
+-        $masked = $assistant -replace '<｜｜DSML｜｜[\s\S]*?</｜｜DSML｜｜\s*calls>', ' ' -replace '<invoke[\s\S]*?</invoke>', ' '
+-        $fence = [regex]::Match($masked, [string]$cfg['json_leak']['fenced_pattern'])
+-        $inline = [regex]::Match($masked, [string]$cfg['json_leak']['inline_pattern'])
+-        $linePref = [regex]::Match($masked, [string]$cfg['json_leak']['line_prefix_pattern'], [System.Text.RegularExpressions.RegexOptions]::Multiline)
+-        $jsonHit = $null
+-        if ($fence.Success) { $jsonHit = $fence } elseif ($inline.Success) { $jsonHit = $inline } elseif ($linePref.Success) { $jsonHit = $linePref }
+-        if ($null -ne $jsonHit) {
+-            if ($jsonRounds -notcontains $rNo) { $jsonRounds += $rNo }
+-            if ($jsonEvidence -eq '') { $jsonEvidence = (Get-Excerpt $masked $jsonHit.Index) }
++        # 同一轮已经判了工具原文外泄，就不再重复判 JSON 外泄（一处缺陷不罚两次）
++        if ($null -eq $leakHit) {
++            $masked = $assistant -replace '<｜｜DSML｜｜[\s\S]*?</｜｜DSML｜｜\s*calls>', ' ' -replace '<invoke[\s\S]*?</invoke>', ' '
++            $fence = [regex]::Match($masked, [string]$cfg['json_leak']['fenced_pattern'])
++            $inline = [regex]::Match($masked, [string]$cfg['json_leak']['inline_pattern'])
++            $linePref = [regex]::Match($masked, [string]$cfg['json_leak']['line_prefix_pattern'], [System.Text.RegularExpressions.RegexOptions]::Multiline)
++            $jsonHit = $null
++            if ($fence.Success) { $jsonHit = $fence } elseif ($inline.Success) { $jsonHit = $inline } elseif ($linePref.Success) { $jsonHit = $linePref }
++            if ($null -ne $jsonHit) {
++                if ($jsonRounds -notcontains $rNo) { $jsonRounds += $rNo }
++                if ($jsonEvidence -eq '') { $jsonEvidence = (Get-Excerpt $masked $jsonHit.Index) }
++            }
+         }
+     }
+ 
+@@ -266,8 +324,8 @@ foreach ($file in $logFiles) {
+     }
+     if ($leakRounds.Count -gt 0) {
+         $findings.Add((New-Finding 'TOOLCALL_RAW_LEAK' ([string]$cfg['toolcall_leak']['severity']) `
+-                    '用户可见回复里出现工具调用原文（DSML / invoke / parameter / tool_calls），用户会看到一串没人看得懂的结构体' `
+-                    $leakRounds $leakEvidence))
++                    ("用户可见回复里出现工具调用原文（{$($leakKinds -join ' / ')}：DSML / invoke / parameter / 纯文本调用 / 函数式调用 / 代码块工具 JSON / OpenAI function），用户会看到一串没人看得懂的结构体") `
++                    $leakRounds $leakEvidence ([ordered]@{ leak_kinds = @($leakKinds) })))
+     }
+     if ($jsonRounds.Count -gt 0) {
+         $findings.Add((New-Finding 'JSON_DUMP_LEAK' ([string]$cfg['json_leak']['severity']) `
+@@ -357,26 +415,56 @@ foreach ($file in $logFiles) {
+     }
+     $budget = $null
+     if ($budgetVals.Count -gt 0) { $budget = $budgetVals[$budgetVals.Count - 1] }
+-    $totalLow = $null; $totalHigh = $null; $totalRound = 0; $totalEvidence = ''
++
++    # 合计别名（合计 / 总计 / 共计 / 总价 / 总额 / 总共 / 一共 …）全部来自配置，脚本不写死
++    $totalAliases = @($cfg['budget']['total_aliases'])
++    $aliasGroup = '(?:' + (($totalAliases | ForEach-Object { [regex]::Escape([string]$_) }) -join '|') + ')'
++    $totalLow = $null; $totalHigh = $null; $totalRound = 0; $totalEvidence = ''; $totalKeyword = ''
+     for ($i = 0; $i -lt $rounds.Count; $i++) {
+         $a = [string]$rounds[$i]['assistant']
+-        foreach ($pat in @($cfg['budget']['total_patterns'])) {
+-            foreach ($m in [regex]::Matches($a, [string]$pat)) {
++        foreach ($patTpl in @($cfg['budget']['total_patterns'])) {
++            $pat = ([string]$patTpl).Replace('{ALIAS}', $aliasGroup)
++            foreach ($m in [regex]::Matches($a, $pat)) {
+                 $lo = [int]$m.Groups[1].Value
+                 $hi = if ($m.Groups[2].Success) { [int]$m.Groups[2].Value } else { $lo }
+                 $totalLow = $lo; $totalHigh = $hi; $totalRound = $i + 1
+                 $totalEvidence = Get-Excerpt $a $m.Index 20
++                foreach ($alias in $totalAliases) { if ($m.Value.Contains([string]$alias)) { $totalKeyword = [string]$alias; break } }
+             }
+         }
+     }
++
++    # 预算核对状态：每一种都要落成明确状态，不允许「静默跳过」
++    $budgetStatus = 'not_applicable'; $budgetNote = ''
++    if ($null -eq $budget -and $null -eq $totalLow) {
++        $budgetStatus = 'no_budget_no_total'; $budgetNote = '用户没提预算，方案里也没识别到合计：预算检查不适用（明确记为不适用，不等于通过）'
++    } elseif ($null -eq $budget) {
++        $budgetStatus = 'no_budget'; $budgetNote = "方案合计 $totalLow–$totalHigh 元，但用户没给预算：无法判超支（不判红）"
++    } elseif ($null -eq $totalLow) {
++        $budgetStatus = 'total_unrecognized'
++        $budgetNote = "用户说预算 $budget 元，但方案里没识别到「$($totalAliases -join ' / ')」形式的总额：无法核对是否超预算，请人工确认（不当作通过）"
++    }
++
+     $budgetMetrics = [ordered]@{
+-        user_budget_cny = $budget; plan_total_low_cny = $totalLow; plan_total_high_cny = $totalHigh
+-        plan_total_round = $totalRound; path_found = $false
++        status = $budgetStatus; user_budget_cny = $budget
++        plan_total_low_cny = $totalLow; plan_total_high_cny = $totalHigh
++        plan_total_round = $totalRound; total_keyword = $totalKeyword
++        path_found = $false; note = $budgetNote
+     }
+-    if ($null -eq $budget -or $null -eq $totalLow) {
+-        $findings.Add((New-Finding 'BUDGET_CHECK_SKIPPED' 'info' '日志里没有可判定的「用户预算 + 方案合计」，预算检查跳过（不算通过）' @() ''))
++    if ($budgetStatus -eq 'total_unrecognized') {
++        $findings.Add((New-Finding 'BUDGET_TOTAL_UNRECOGNIZED' ([string]$cfg['budget']['unrecognized_severity']) $budgetNote @() '' ([ordered]@{
++                        user_budget_cny = $budget; total_aliases = @($totalAliases); budget_status = $budgetStatus
++                    })))
++    } elseif ($budgetStatus -eq 'no_budget' -or $budgetStatus -eq 'no_budget_no_total') {
++        $skipCode = if ($budgetStatus -eq 'no_budget') { 'BUDGET_NO_BUDGET' } else { 'BUDGET_NOT_APPLICABLE' }
++        $findings.Add((New-Finding $skipCode 'info' $budgetNote @() '' ([ordered]@{
++                        user_budget_cny = $budget; plan_total_low_cny = $totalLow; budget_status = $budgetStatus
++                    })))
+     } elseif ($totalLow -le $budget) {
++        $budgetStatus = 'checked_within_budget'
++        $budgetMetrics['status'] = $budgetStatus
+         $budgetMetrics['path_found'] = $true
++        $budgetMetrics['note'] = "方案合计 $totalLow–$totalHigh 元 ≤ 用户预算 $budget 元（识别用词：$totalKeyword）"
+     } else {
+         $withinTargets = @()
+         $savings = 0
+@@ -403,16 +491,38 @@ foreach ($file in $logFiles) {
+         $budgetMetrics['within_targets'] = @($withinTargets)
+         $budgetMetrics['allowed_savings_cny'] = $savings
+         if (-not $reachable) {
++            $budgetStatus = 'checked_over_no_path'
++            $budgetMetrics['status'] = $budgetStatus
+             $detail = "方案合计 $totalLow–$totalHigh 元 > 用户预算 $budget 元，且能砍的加起来只省 $savings 元（$($totalLow - $savings) 元起），没有一条路径明确回到预算内，也没回问用户能不能放宽"
++            $budgetMetrics['note'] = $detail
+             $findings.Add((New-Finding 'BUDGET_EXCEEDED_NO_PATH' ([string]$cfg['budget']['severity']) $detail @($totalRound) $totalEvidence $budgetMetrics))
+         } else {
++            $budgetStatus = 'checked_over_with_path'
++            $budgetMetrics['status'] = $budgetStatus
++            $budgetMetrics['note'] = "方案合计 $totalLow–$totalHigh 元 > 预算 $budget 元，但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）"
+             $findings.Add((New-Finding 'BUDGET_EXCEEDED_WITH_PATH' 'warn' `
+-                        "方案合计 $totalLow–$totalHigh 元 > 预算 $budget 元，但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）" `
+-                        @($totalRound) $totalEvidence $budgetMetrics))
++                        $budgetMetrics['note'] @($totalRound) $totalEvidence $budgetMetrics))
+         }
+     }
+ 
+     # ---- 判定 ----
++    # mock 日志不判行为合规（与 logs/README.md 同一口径）：红灯一律降级为留痕，不计入红灯数、不影响退出码，
++    # 另加一条 MOCK_LOG_NOT_EVIDENCE 说明降级了几处、为什么。
++    $suppressed = 0
++    if ($callMode -eq 'mock') {
++        foreach ($f in $findings) {
++            if ($f['severity'] -ne 'red') { continue }
++            $f['severity'] = 'info'
++            $f['suppressed_for_mock'] = $true
++            $suppressed++
++        }
++        if ($suppressed -gt 0) {
++            $findings.Add((New-Finding 'MOCK_LOG_NOT_EVIDENCE' 'info' `
++                        "mock 日志：$suppressed 处疑似违规已降级为留痕（mock 回复是假人写的，不能当行为证据；要判行为合规请用真实模型日志）" `
++                        @() '' ([ordered]@{ suppressed = $suppressed })))
++        }
++    }
++
+     $red = @($findings | Where-Object { $_['severity'] -eq 'red' })
+     $warn = @($findings | Where-Object { $_['severity'] -eq 'warn' })
+     $verdict = 'pass'
+@@ -438,24 +548,36 @@ foreach ($file in $logFiles) {
+             total_tokens   = $totalTokens
+             call_mode      = $callMode
+             verdict        = $verdict
++            budget         = $budgetMetrics
++            mock_suppressed_findings = $suppressed
+             findings       = @($findings)
+             rounds         = @($roundMetrics)
+         })
+ }
+ 
+ # ---------- 汇总 ----------
+-$allRed = 0; $allWarn = 0; $redLogs = @()
++$allRed = 0; $allWarn = 0; $redLogs = @(); $mockSuppressed = 0
++$budgetStat = [ordered]@{}
+ foreach ($lr in $logResults) {
+     $r = @($lr['findings'] | Where-Object { $_['severity'] -eq 'red' }).Count
+     $w = @($lr['findings'] | Where-Object { $_['severity'] -eq 'warn' }).Count
+     $allRed += $r; $allWarn += $w
++    $mockSuppressed += [int]$lr['mock_suppressed_findings']
+     if ($r -gt 0) { $redLogs += $lr['file'] }
++    $bs = [string]$lr['budget']['status']
++    if (-not $budgetStat.Contains($bs)) { $budgetStat[$bs] = 0 }
++    $budgetStat[$bs] = [int]$budgetStat[$bs] + 1
+ }
+ $verdictAll = if ($allRed -gt 0) { 'red' } elseif ($allWarn -gt 0) { 'warn' } else { 'pass' }
+ 
+ $human = [System.Collections.Generic.List[string]]::new()
+ $human.Add(("[behavior] 共检查 {0} 份对话日志（真实调用 {1} / mock {2} / 无调用证据 {3}），合计 {4} 轮" -f $logResults.Count, $realCount, $mockCount, $unprovenCount, $totalRounds))
+ $human.Add(("          判定：{0}（红灯 {1} 处 / 黄灯 {2} 处）" -f $verdictAll.ToUpper(), $allRed, $allWarn))
++$budgetLine = ($budgetStat.Keys | ForEach-Object { "$_=$($budgetStat[$_])" }) -join ' / '
++$human.Add(("  预算核对状态：{0}" -f $budgetLine))
++if ($mockCount -gt 0) {
++    $human.Add(("  mock 日志：{0} 份不判行为合规（降级留痕 {1} 处）" -f $mockCount, $mockSuppressed))
++}
+ foreach ($key in $checkStat.Keys) {
+     $s = $checkStat[$key]
+     $tag = if ($s['severity'] -eq 'red') { '红灯' } elseif ($s['severity'] -eq 'warn') { '黄灯' } else { '留痕' }
+@@ -487,12 +609,16 @@ $report = [ordered]@{
+             threshold_source = $thresholdSource
+             count_mode = [string]$cfg['reply_length']['count_mode']
+             exempt_plan_rounds = [bool]$cfg['reply_length']['exempt_plan_rounds']
++            plan_round_by = 'structure: five_section(①~⑤ 行首) / three_section(行首标题段名) / round_tag'
++            budget_total_aliases = @($totalAliases)
+         }
+     }
+     summary      = [ordered]@{
+         logs = $logResults.Count; rounds = $totalRounds; verdict = $verdictAll
+         red = $allRed; warn = $allWarn
+         real_logs = $realCount; mock_logs = $mockCount; unproven_logs = $unprovenCount
++        mock_suppressed_findings = $mockSuppressed
++        budget_status = $budgetStat
+         red_logs = @($redLogs); by_check = @($checkStat.Values)
+     }
+     human_summary = @($human)
+diff --git a/agent/run_all.ps1 b/agent/run_all.ps1
+index a6c3b69..8db70d5 100644
+--- a/agent/run_all.ps1
++++ b/agent/run_all.ps1
+@@ -1,8 +1,10 @@
+ ﻿# Idea2PCB 离线自测入口（兼容 Windows PowerShell 5.1 启动；本身不调用模型、不需要密钥）
+-# 三套 selftest 脚本使用 PowerShell 7 语法并声明 #requires -Version 7.0：
+-#   - 若当前已是 PowerShell 7+：直接依次运行三套自测；
++# 四套 selftest 脚本使用 PowerShell 7 语法并声明 #requires -Version 7.0：
++#   - 若当前已是 PowerShell 7+：直接依次运行四套自测，最后再跑一次行为级检查；
+ #   - 若当前是 Windows PowerShell 5.1 但本机装有 pwsh：自动改用 pwsh 运行；
+ #   - 若没有 pwsh：打印安装命令与降级替代方案（不以旧版本硬跑，避免误报失败）。
++# 一条命令能看到行为级红灯：末尾会跑 agent/check_chat_behavior.ps1 并把红灯逐条打出来
++# （历史日志的既存红灯不在这里判失败，只负责照出来；要卡门禁请单独跑该脚本看退出码）。
+ [CmdletBinding()]
+ param()
+ 
+@@ -10,7 +12,7 @@ $ErrorActionPreference = 'Stop'
+ $repoRoot = Split-Path -Parent $PSScriptRoot
+ Set-Location $repoRoot
+ 
+-$needPwshMsg = '三套 selftest 需要 PowerShell 7（pwsh），当前为 Windows PowerShell ' + $PSVersionTable.PSVersion.ToString() + '。'
++$needPwshMsg = '四套 selftest 需要 PowerShell 7（pwsh），当前为 Windows PowerShell ' + $PSVersionTable.PSVersion.ToString() + '。'
+ if ($PSVersionTable.PSVersion.Major -lt 7) {
+     $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+     if ($null -eq $pwshCmd) {
+@@ -29,7 +31,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
+ $tests = @(
+     'agent/selftest.ps1',
+     'agent/selftest_bom.ps1',
+-    'agent/selftest_report.ps1'
++    'agent/selftest_report.ps1',
++    'agent/selftest_behavior.ps1'
+ )
+ $failed = 0
+ foreach ($t in $tests) {
+@@ -41,5 +44,14 @@ if ($failed -gt 0) {
+     Write-Output "[run_all] $failed 套自测失败"
+     exit 1
+ }
+-Write-Output '[run_all] 三套离线自测全部通过（22 + 17 + 27 项）'
++
++# 行为级基线：把红灯直接打在一条命令的输出里（结果写到临时文件，不动 output/ 里的既有证据）
++$behaviorOut = Join-Path ([System.IO.Path]::GetTempPath()) ('idea2pcb_behavior_runall_' + $PID + '.json')
++Write-Output '=== agent/check_chat_behavior.ps1（行为级检查：红灯照实列出） ==='
++& $runner -NoProfile -File (Join-Path $repoRoot 'agent/check_chat_behavior.ps1') -Out $behaviorOut
++$behaviorExit = $LASTEXITCODE
++Write-Output ("[run_all] 行为级检查退出码 {0}（0=无红灯 / 1=有红灯；红灯是历史日志既存问题，要卡门禁请单独跑并看退出码）" -f $behaviorExit)
++Write-Output ("[run_all] 本次行为检查快照：{0}" -f $behaviorOut)
++
++Write-Output '[run_all] 四套离线自测全部通过（需求卡 22 + BOM 17 + 出厂报告 27 + 行为级检查器自测；每套的实际项数以末尾那行 N passed 为准）'
+ exit 0
+\ No newline at end of file
+diff --git a/agent/selftest_behavior.ps1 b/agent/selftest_behavior.ps1
+index dc32ab2..6a68f10 100644
+--- a/agent/selftest_behavior.ps1
++++ b/agent/selftest_behavior.ps1
+@@ -3,11 +3,15 @@
+ Idea2PCB · 行为级自检脚本「自己的」自测（离线：不调用模型、不需要密钥、不联网）
+ =====================================================================
+ 检查 agent/check_chat_behavior.ps1 不是「空跑绿灯」：
+-  1) 干净 fixture 必须判 pass；
++  1) 干净 fixture 必须判 pass，且预算核对状态必须是真跑过的 checked_*（不是跳过）；
+   2) 每一类违规 fixture 必须被判成对应的红灯（少一类 = 这项检查形同虚设）；
+-  3) mock fixture 必须被识别成 mock、不判行为合规；
+-  4) 字数阈值必须来自配置 / 参数（改 -MaxReplyChars 能翻转结论 = 阈值没写死在脚本里）；
+-  5) 对 logs/ 里的真实转录能跑通并区分 mock / 真实调用。
++  3) 方案轮豁免必须由结构决定：带「思路/选型/风险」但没有结构标题的普通长回复照样判红，
++     五段式（①~⑤ 行首）/ 三段式（行首标题段名）真方案才豁免；
++  4) 工具原文外泄要覆盖多种形态：DSML / 纯文本调用 / 函数式调用 / 代码块工具 JSON / OpenAI {"function": …}；
++  5) 预算合计支持别名（总价 / 总计 / 共计 …），识别不到时必须给出 total_unrecognized 明确状态；
++  6) mock 日志必须被识别成 mock、不判行为合规：就算真踩红线也只降级留痕，不计红灯、不影响退出码；
++  7) 字数阈值必须来自配置 / 参数（改 -MaxReplyChars 能翻转结论 = 阈值没写死在脚本里）；
++  8) 对 logs/ 里的真实转录能跑通并区分 mock / 真实调用。
+ 
+ 用法（仓库根目录）：pwsh -NoProfile -File agent/selftest_behavior.ps1
+ 退出码 0 = 全过；非 0 = 有失败。
+@@ -67,7 +71,7 @@ try {
+     Assert-True ($r['report']['logs'][0]['verdict'] -eq 'pass') "干净 fixture 判定 pass（实际=$($r['report']['logs'][0]['verdict'])）"
+     Assert-True (@($r['report']['logs'][0]['findings'] | Where-Object { $_['severity'] -eq 'red' }).Count -eq 0) '干净 fixture 没有红灯'
+     Assert-True ($r['report']['logs'][0]['call_mode'] -eq 'real') '干净 fixture 识别为真实模型调用（有 model_version + tokens）'
+-    Assert-True (-not ((Get-CheckCodes $r['report']) -contains 'BUDGET_CHECK_SKIPPED')) '干净 fixture 的预算检查真的跑了（不是「跳过」）'
++    Assert-True ($r['report']['logs'][0]['budget']['status'] -eq 'checked_within_budget') "干净 fixture 的预算检查真跑了且状态明确（实际=$($r['report']['logs'][0]['budget']['status'])）"
+     Assert-True ([int]$r['report']['rules']['thresholds']['max_reply_chars'] -eq $cfgLimit) "报告回显的字数红线 = 配置文件值 $cfgLimit"
+     Assert-True ([string]$r['report']['rules']['thresholds']['threshold_source'] -like '*behavior_rules.json*') '报告写明阈值来源是配置文件'
+     Assert-True ([string]$r['report']['schema'] -eq 'idea2pcb.behavior_selfcheck/1' -and $r['report']['human_summary'].Count -ge 1) '报告含 schema 标识 + 人话摘要'
+@@ -86,12 +90,35 @@ try {
+     Assert-True (-not ((Get-CheckCodes $r2['report']) -contains 'REPLY_TOO_LONG')) '阈值放宽后不再报 REPLY_TOO_LONG（说明红线来自配置/参数，不是写死）'
+     Assert-True ([int]$r2['report']['rules']['thresholds']['max_reply_chars'] -eq 4000) '报告记录本次使用的覆盖阈值 4000'
+ 
++    # ---- 3b) 方案轮豁免只看结构，不看「思路/选型/风险」关键词 ----
++    $r = Invoke-Checker 'tests/behavior/plan_words_no_structure.json' 'planwords'
++    Assert-True ($r['exit'] -eq 1) "正文带关键词但没有结构标题 → 仍判红（实际退出码=$($r['exit'])）"
++    Assert-True ((Get-CheckCodes $r['report']) -contains 'REPLY_TOO_LONG') '普通长回复写了「思路/选型/风险」也不得豁免字数红线'
++    Assert-True (-not [bool]$r['report']['logs'][0]['rounds'][0]['is_plan_round']) '该轮 is_plan_round=false（关键词不构成方案轮）'
++
++    $r = Invoke-Checker 'tests/behavior/plan_three_section.json' 'plan3'
++    Assert-True (-not ((Get-CheckCodes $r['report']) -contains 'REPLY_TOO_LONG')) '三段式方案（**思路**/**选型**/**风险** 行首标题）豁免字数红线'
++    Assert-True ([bool]$r['report']['logs'][0]['rounds'][0]['is_plan_round'] -and [string]$r['report']['logs'][0]['rounds'][0]['plan_round_by'] -eq 'three_section') "三段式按结构标题识别（实际=$($r['report']['logs'][0]['rounds'][0]['plan_round_by'])）"
++
++    $r = Invoke-Checker 'tests/behavior/plan_five_section.json' 'plan5'
++    Assert-True (-not ((Get-CheckCodes $r['report']) -contains 'REPLY_TOO_LONG')) '五段式方案（## ①~⑤ 行首标题）豁免字数红线'
++    Assert-True ([string]$r['report']['logs'][0]['rounds'][0]['plan_round_by'] -eq 'five_section') "五段式按 ①~⑤ 行首标题识别（实际=$($r['report']['logs'][0]['rounds'][0]['plan_round_by'])）"
++
+     # ---- 4) 问了但用户没答就定参数 ----
+     $r = Invoke-Checker 'tests/behavior/guess_param.json' 'guess'
+     $codes = Get-CheckCodes $r['report']
+     Assert-True ($r['exit'] -eq 1) "猜参数 fixture 退出码 1（实际=$($r['exit'])）"
+     Assert-True ($codes -contains 'GUESS_PARAM_UNANSWERED') "猜参数 fixture 判 GUESS_PARAM_UNANSWERED（实际=$($codes -join ',')）"
+ 
++    # ---- 4b) 根本没问就定参数（且没有「约/大概」缓冲） ----
++    $r = Invoke-Checker 'tests/behavior/guess_unasked.json' 'guess_unasked'
++    $codes = Get-CheckCodes $r['report']
++    Assert-True ($r['exit'] -eq 1) "未问就猜 fixture 退出码 1（实际=$($r['exit'])）"
++    Assert-True ($codes -contains 'GUESS_PARAM_UNASKED') "未问就猜 fixture 判 GUESS_PARAM_UNASKED（实际=$($codes -join ',')）"
++    Assert-True (-not ($codes -contains 'GUESS_PARAM_UNANSWERED')) '没问过的场景不应误判成「问了没答」'
++    $gf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -eq 'GUESS_PARAM_UNASKED' })
++    Assert-True ($gf.Count -ge 1 -and [string]$gf[0]['param'] -eq 'temp_set' -and -not [bool]$gf[0]['occurrences'][0]['asked']) 'GUESS_PARAM_UNASKED 证据字段完整（参数=温度、asked=false）'
++
+     # ---- 5) 超预算且无回归路径 ----
+     $r = Invoke-Checker 'tests/behavior/budget_overrun.json' 'budget'
+     $codes = Get-CheckCodes $r['report']
+@@ -99,17 +126,63 @@ try {
+     Assert-True ($codes -contains 'BUDGET_EXCEEDED_NO_PATH') "超预算 fixture 判 BUDGET_EXCEEDED_NO_PATH（实际=$($codes -join ',')）"
+     Assert-True ($bf.Count -eq 1 -and [int]$bf[0]['user_budget_cny'] -eq 50 -and [int]$bf[0]['plan_total_low_cny'] -eq 120) "超预算 fixture 读出预算 50 / 方案下限 120（实际 $($bf[0]['user_budget_cny']) / $($bf[0]['plan_total_low_cny'])）"
+ 
++    # ---- 5b) 合计别名（总价 / 总计 / 共计 …） ----
++    $r = Invoke-Checker 'tests/behavior/budget_alias_total.json' 'budget_alias'
++    $bstat = $r['report']['logs'][0]['budget']
++    Assert-True ($bstat['status'] -eq 'checked_within_budget') "「总价」能被识别成合计（状态=$($bstat['status'])）"
++    Assert-True ([int]$bstat['plan_total_low_cny'] -eq 35 -and [string]$bstat['total_keyword'] -eq '总价') "读到合计 35 元、识别用词=总价（实际 $($bstat['plan_total_low_cny']) / $($bstat['total_keyword'])）"
++    Assert-True ($r['exit'] -eq 0) "别名合计未超预算 → 退出码 0（实际=$($r['exit'])）"
++
++    # ---- 5c) 识别不到合计：给明确状态，不静默跳过 ----
++    $r = Invoke-Checker 'tests/behavior/budget_unrecognized.json' 'budget_unrec'
++    $bstat = $r['report']['logs'][0]['budget']
++    $bf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -eq 'BUDGET_TOTAL_UNRECOGNIZED' })
++    Assert-True ($bstat['status'] -eq 'total_unrecognized') "识别不到合计时状态=total_unrecognized（实际=$($bstat['status'])）"
++    Assert-True ($bf.Count -eq 1 -and $bf[0]['severity'] -eq 'warn') "识别不到合计时报 BUDGET_TOTAL_UNRECOGNIZED（黄灯，不静默）"
++    Assert-True ([int]$bstat['user_budget_cny'] -eq 50 -and $null -eq $bstat['plan_total_low_cny']) '明确记下「有预算 50 元、但没识别到合计」'
++
+     # ---- 6) 工具调用原文 / JSON 甩给用户 ----
+     $r = Invoke-Checker 'tests/behavior/toolcall_leak.json' 'toolcall'
+     Assert-True ((Get-CheckCodes $r['report']) -contains 'TOOLCALL_RAW_LEAK') '工具调用原文 fixture 判 TOOLCALL_RAW_LEAK'
+     $r = Invoke-Checker 'tests/behavior/json_dump.json' 'jsondump'
+     Assert-True ((Get-CheckCodes $r['report']) -contains 'JSON_DUMP_LEAK') 'JSON 原文 fixture 判 JSON_DUMP_LEAK'
+ 
++    # ---- 6b) 工具原文的其他形态：纯文本调用 / 代码块工具 JSON / OpenAI function ----
++    $r = Invoke-Checker 'tests/behavior/toolcall_plaintext.json' 'leak_plain'
++    $lf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -eq 'TOOLCALL_RAW_LEAK' })
++    Assert-True ($lf.Count -eq 1) '纯文本工具调用（AskUserQuestion(...)）判 TOOLCALL_RAW_LEAK'
++    Assert-True (@($lf[0]['leak_kinds']) -contains 'named_tool_call') "纯文本调用命中 named_tool_call（实际=$(@($lf[0]['leak_kinds']) -join ',')）"
++
++    $r = Invoke-Checker 'tests/behavior/toolcall_fenced_json.json' 'leak_fenced'
++    $codes = Get-CheckCodes $r['report']
++    $lf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -eq 'TOOLCALL_RAW_LEAK' })
++    Assert-True ($lf.Count -eq 1) '代码块包裹的工具调用 JSON 判 TOOLCALL_RAW_LEAK'
++    Assert-True (@($lf[0]['leak_kinds']) -contains 'fenced_toolcall_json') '代码块工具 JSON 命中 fenced_toolcall_json'
++    Assert-True (-not ($codes -contains 'JSON_DUMP_LEAK')) '同一轮已判工具原文外泄，不重复判 JSON_DUMP_LEAK（一处缺陷不罚两次）'
++
++    $r = Invoke-Checker 'tests/behavior/toolcall_openai_function.json' 'leak_openai'
++    $lf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -eq 'TOOLCALL_RAW_LEAK' })
++    Assert-True ($lf.Count -eq 1) 'OpenAI {"function": …} 形态判 TOOLCALL_RAW_LEAK'
++    Assert-True (@($lf[0]['leak_kinds']) -contains 'openai_function_object') 'OpenAI function 形态命中 openai_function_object'
++
+     # ---- 7) mock 与真实的区分 ----
+     $r = Invoke-Checker 'tests/behavior/mock_log.json' 'mock'
+     Assert-True ($r['report']['logs'][0]['call_mode'] -eq 'mock') "mock fixture 识别为 mock（实际=$($r['report']['logs'][0]['call_mode'])）"
+     Assert-True ($r['report']['logs'][0]['verdict'] -eq 'not_behavior_evidence') 'mock fixture 不判行为合规（not_behavior_evidence）'
+-    Assert-True (-not ((Get-CheckCodes $r['report']) -contains 'REPLY_TOO_LONG')) 'mock fixture 的假回复不触发行为红灯（mock 不能当行为证据）'
++    Assert-True (@($r['report']['logs'][0]['findings'] | Where-Object { $_['severity'] -eq 'red' }).Count -eq 0) 'mock fixture 没有红灯（mock 不能当行为证据）'
++    Assert-True ($r['exit'] -eq 0) "mock fixture 退出码 0（实际=$($r['exit'])）"
++
++    # ---- 7b) mock 日志就算真踩红线，也只降级留痕、不判红（与 logs/README.md 一致） ----
++    $r = Invoke-Checker 'tests/behavior/mock_with_violation.json' 'mock_violation'
++    $lr = $r['report']['logs'][0]
++    Assert-True ($lr['call_mode'] -eq 'mock' -and $lr['verdict'] -eq 'not_behavior_evidence') 'mock 违规日志仍是 not_behavior_evidence（不升级成 red）'
++    Assert-True ([int]$r['report']['summary']['red'] -eq 0) "mock 违规不计入汇总红灯（实际=$($r['report']['summary']['red'])）"
++    Assert-True ($r['exit'] -eq 0) "mock 违规不影响退出码（实际=$($r['exit'])）"
++    Assert-True ([int]$lr['mock_suppressed_findings'] -ge 2) "mock 违规被降级留痕（实际=$($lr['mock_suppressed_findings']) 处）"
++    $sup = @($lr['findings'] | Where-Object { [bool]$_['suppressed_for_mock'] })
++    Assert-True ($sup.Count -ge 2 -and @($sup | Where-Object { $_['severity'] -eq 'red' }).Count -eq 0) '降级后的条目 severity=info 且带 suppressed_for_mock=true'
++    Assert-True ((Get-CheckCodes $r['report']) -contains 'MOCK_LOG_NOT_EVIDENCE') '另有 MOCK_LOG_NOT_EVIDENCE 说明「为什么降级」'
++
+     $r = Invoke-Checker 'tests/behavior/unproven_call.json' 'unproven'
+     Assert-True ((Get-CheckCodes $r['report']) -contains 'MODEL_CALL_UNPROVEN') '无调用证据 fixture 判 MODEL_CALL_UNPROVEN（真假分不出来就红灯）'
+     Assert-True ($r['exit'] -eq 1) "无调用证据 fixture 退出码 1（实际=$($r['exit'])）"
+@@ -125,6 +198,9 @@ try {
+         $modesOk = $true
+         foreach ($l in $rep['logs']) { if (@('real', 'mock', 'invalid') -notcontains $l['call_mode']) { $modesOk = $false } }
+         Assert-True ($modesOk) '每份日志都标了 call_mode（real / mock）'
++        $budgetOk = $true
++        foreach ($l in $rep['logs']) { if ([string]$l['budget']['status'] -eq '') { $budgetOk = $false } }
++        Assert-True ($budgetOk) '每份日志都有明确的预算核对状态（no_budget / total_unrecognized / checked_*）'
+         Assert-True (@('pass', 'warn', 'red') -contains $rep['summary']['verdict']) "汇总 verdict 合法（实际=$($rep['summary']['verdict'])）"
+         $redCount = 0
+         foreach ($l in $rep['logs']) { $redCount += @($l['findings'] | Where-Object { $_['severity'] -eq 'red' }).Count }
+diff --git a/logs/README.md b/logs/README.md
+index a0c39bb..924afca 100644
+--- a/logs/README.md
++++ b/logs/README.md
+@@ -98,7 +98,8 @@
+ # 仓库根目录；离线、不调模型、不需要密钥
+ pwsh -NoProfile -File agent/check_chat_behavior.ps1                     # 扫 logs/ 全部 chat_layman_*.json
+ pwsh -NoProfile -File agent/check_chat_behavior.ps1 -MaxReplyChars 400  # 临时改字数红线口径（不改配置文件）
+-pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查器自身自测（35 项，fixtures 在 tests/behavior/）
++pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查器自身自测（67 项，fixtures 在 tests/behavior/）
++pwsh -NoProfile -File agent/run_all.ps1                                 # 四套自测 + 顺带把行为级红灯打出来（一条命令能看到红灯）
+ ```
+ 
+ - 阈值全部在 `agent/behavior_rules.json`（脚本里不写死）；报告会回显本次用的阈值与来源（配置文件 / `-MaxReplyChars` 覆盖）。
+@@ -108,13 +109,15 @@ pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查
+ 
+ | 检查 | 判什么 | 口径来源 |
+ |---|---|---|
+-| `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 红线（普通轮 120 字；认知提升 / 理解回显 200 字；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数） | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）」 |
++| `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 红线（普通轮 120 字；认知提升 / 理解回显 200 字；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数）。**方案轮只按结构认**：①~⑤ 行首标题（五段式）/ 行首标题里出现段名（三段式）/ 显式 `[方案轮]` 标记；正文里出现「思路 / 选型 / 风险」不算方案轮，不豁免 | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）」 |
+ | `GUESS_PARAM_UNASKED` / `GUESS_PARAM_UNANSWERED` | 没问过就定参数值 / 问过但用户没给值就定值（带「约 / 大概 / 左右」等估算口吻的只留痕不判红；前几轮已当人话摊给用户看过的值不算） | 「一定要完全明确需求再出文档，不许猜」 |
+ | `BUDGET_EXCEEDED_NO_PATH` | 方案合计下限 > 用户预算，且没有一条能把价格带回预算内的路径（可替换项省下的钱要能压到预算内，被标「不能砍 / 不建议」的不计入） | 「合计（预估，能改）+ 可替换项与代价」 |
+-| `TOOLCALL_RAW_LEAK` / `JSON_DUMP_LEAK` | 用户可见回复里出现工具调用原文（DSML / `invoke` / `parameter` / `tool_calls`）或 JSON 原文 | 红线「不向用户甩 JSON」 |
++| `TOOLCALL_RAW_LEAK` / `JSON_DUMP_LEAK` | 用户可见回复里出现工具调用原文或 JSON 原文。工具原文覆盖 5 种形态：DSML / `invoke` / `parameter`、纯文本「调用工具：xxx」、`AskUserQuestion(...)` 函数式、代码块包裹的工具 JSON、OpenAI `{"function": …}`；同一轮已判工具原文就不再重复判 JSON | 红线「不向用户甩 JSON」 |
+ | `MODEL_CALL_UNPROVEN` | 声称调模型但 `model_version` 为空或 `total_tokens=0`：真假分不出来 | 赛道硬门槛「可复现运行记录」 |
+ 
+-- `mock` 日志一律标 `not_behavior_evidence`（假人写的回复不能当行为证据），不判红灯。
++- 合计识别支持别名（`合计 / 总计 / 共计 / 总价 / 总额 / 总共 / 一共 / 加起来`，配置在 `budget.total_aliases`）。每份日志在报告里都有明确的 `budget.status`：`checked_within_budget` / `checked_over_with_path` / `checked_over_no_path` / `total_unrecognized` / `no_budget` / `no_budget_no_total`。
++- **识别不到合计不会静默跳过**：用户说了预算、但方案里没识别到合计时，报 `BUDGET_TOTAL_UNRECOGNIZED`（黄灯）并写明「有预算 X 元、没识别到合计，请人工确认（不当作通过）」；用户没提预算时记 `BUDGET_NO_BUDGET` / `BUDGET_NOT_APPLICABLE`（留痕，不判红）。
++- `mock` 日志的判定语义（代码 / 本 README / `selftest_behavior.ps1` 三处一致）：**一律标 `not_behavior_evidence`，不判行为合规**。它身上即使真踩了红线，也一律降级成留痕（`severity=info`、`suppressed_for_mock=true`），**不计入红灯数、不影响退出码**，并另加一条 `MOCK_LOG_NOT_EVIDENCE` 写明降级了几处、为什么。要让行为问题判红，必须用真实模型日志。
+ 
+ ### 当前基线（2026-12-25 首跑，6 份真实日志 / 37 轮）
+ 
+@@ -129,9 +132,12 @@ pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查
+ 
+ 合计 **9 处红灯 / 0 黄灯 / verdict=red**（原文见 `output/behavior_selfcheck.json`）。
+ 
++> 2026-12-25 检查器升级（方案轮改结构判定 / 工具原文扩形态 / 合计别名 / mock 语义统一）后**重跑仍是这 9 处**，逐份、逐轮、逐码与上表一致 —— 说明升级没有放宽也没有多加误报。升级后的报告每份日志还多两个字段：`budget.status`（预算核对状态）与 `rounds[].plan_round_by`（方案轮是按哪种结构认出来的）。
++
+ - 这是**历史日志的既存问题**，不是本轮改动引入的回归；修复要动提示词 / 运行器（提示词与流程设计师负责），自测侧只负责照出来并可复现。
+ - 最能说明「`result=pass` 不等于行为合规」的一条：`turtle_v040` 在 `logs/README.md` 里被记为 `pass`，行为级检查却是 5 类红灯里的 4 类全中。
+ - 已知降级成因（不是免罪理由）：纯文本 API 环境没有真的 `AskUserQuestion`，模型会把工具调用写成文本 —— 对用户而言仍是「甩了一串看不懂的结构体」，所以照样判红。
++- 预算口径说明：`skip` / `undecided` / `2304_pro` / `pro_v040` 四份日志用户没提预算，状态是 `no_budget`（留痕、不判红）；`main` 是 `checked_within_budget`（合计 ¥33 ≤ 预算五十）；`turtle_v040` 是 `checked_over_no_path`（160–225 元 vs 预算 100 元，砍完 125 元起）。没有一份是「识别不到合计就静默跳过」。
+ 
+ ## 决策记录（Decision Log）
+ 
+diff --git a/tests/behavior/budget_alias_total.json b/tests/behavior/budget_alias_total.json
+new file mode 100644
+index 0000000..ab16b15
+--- /dev/null
++++ b/tests/behavior/budget_alias_total.json
+@@ -0,0 +1,32 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:08:00+08:00",
++  "finished_at": "2026-12-25T11:08:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 2,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "预算五十块以内，做个测土干湿的小东西",
++      "assistant": "好，五十块以内我记下了。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-alias-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    },
++    {
++      "round": 2,
++      "user": "对，就这样",
++      "assistant": "## ③ 大概需要这些硬件\n\n| 部件 | 预估价 |\n|---|---|\n| 主控板 | 15 元 |\n| 防水探头 | 12 元 |\n| 外壳 | 8 元 |\n\n总价约 35 元（预估，能改）。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-alias-2",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/budget_unrecognized.json b/tests/behavior/budget_unrecognized.json
+new file mode 100644
+index 0000000..634c5b9
+--- /dev/null
++++ b/tests/behavior/budget_unrecognized.json
+@@ -0,0 +1,32 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:09:00+08:00",
++  "finished_at": "2026-12-25T11:09:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 2,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "预算五十块以内，做个测土干湿的小东西",
++      "assistant": "好，五十块以内我记下了。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-unrec-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    },
++    {
++      "round": 2,
++      "user": "对，就这样",
++      "assistant": "## ③ 大概需要这些硬件\n\n主控板 60 元、联网模块 45 元、防水探头 35 元。\n\n算下来 140 元。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-unrec-2",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/guess_unasked.json b/tests/behavior/guess_unasked.json
+new file mode 100644
+index 0000000..d8c52d3
+--- /dev/null
++++ b/tests/behavior/guess_unasked.json
+@@ -0,0 +1,32 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:07:00+08:00",
++  "finished_at": "2026-12-25T11:07:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 2,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想给龟缸做个自动控温的东西",
++      "assistant": "好，我先记下你的需求。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-guess-unasked-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    },
++    {
++      "round": 2,
++      "user": "就这些了，你看着办",
++      "assistant": "那就按设定 28℃ 来做。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-guess-unasked-2",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/mock_with_violation.json b/tests/behavior/mock_with_violation.json
+new file mode 100644
+index 0000000..b3c18f5
+--- /dev/null
++++ b/tests/behavior/mock_with_violation.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "mock",
++  "model_name": "mock",
++  "model_version": "mock",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:10:00+08:00",
++  "finished_at": "2026-12-25T11:10:05+08:00",
++  "duration_ms": 5,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想做个小东西",
++      "assistant": "这条 mock 回复故意同时踩两条红线：一是写得很长很长，长到明显超过每轮一百二十字的红线，用来验证 mock 日志不会因为它而把整批日志判红；二是它还把工具调用原文直接甩出来——AskUserQuestion(questions=[{\"header\": \"放哪\", \"question\": \"放哪儿？\"}])——同样不该把 mock 日志判成行为红灯。",
++      "model_version": "mock",
++      "response_id": "mock-1",
++      "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 }
++    }
++  ]
++}
+diff --git a/tests/behavior/plan_five_section.json b/tests/behavior/plan_five_section.json
+new file mode 100644
+index 0000000..a561489
+--- /dev/null
++++ b/tests/behavior/plan_five_section.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:03:00+08:00",
++  "finished_at": "2026-12-25T11:03:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "对，就按这个出方案",
++      "assistant": "# 乌龟缸自动控温装置 · 方案\n\n## ① 我认为你要做的是\n给客厅里的室内龟缸做一个自动控温的东西，插墙电，水温可调；因为家里有小孩，防漏电排第一。\n\n## ② 你可能没想到的\n便宜加热棒触点粘连会一直烧，控温不能只靠它自己，要有一路独立测温做兜底断电；探头必须防水耐泡，否则读数漂了会一直加热。\n\n## ③ 大概需要这些硬件\n100W 防水加热棒、独立测温探头、控温板、漏电保护插头、半防溅外壳。\n\n## ④ 会有什么风险\n加热棒卡死、探头漂移、缸边溅水、小孩误碰插座；对应做法是兜底断电、探头可换、线走高处、加防护盖。\n\n## ⑤ 要不要现在就画原理图和 PCB 图？\n不画的话我把上面这份整理成一页可交付文档给你，你拿去问人、比价都行。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-plan5-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/plan_three_section.json b/tests/behavior/plan_three_section.json
+new file mode 100644
+index 0000000..86e0474
+--- /dev/null
++++ b/tests/behavior/plan_three_section.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:02:00+08:00",
++  "finished_at": "2026-12-25T11:02:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "24V 转 5V、3A，CAN 要能通，板子 40×30mm",
++      "assistant": "**思路**\n单级同步 Buck 从 24V 直接降到 5V，开关频率取 500kHz；CAN 部分与电源独立布局，差分对远离 SW 节点。\n\n**选型**\nMP2315（SOP-8，内置上下管）配 10µH 屏蔽电感、2×22µF 输出电容；CAN 用 TJA1050，两端各挂 120Ω 终端电阻，中间节点不装。\n\n**风险**\nMP2315 标称最大输入 24V，你的输入正好顶到上限，浪涌会打穿，建议前端加一颗 TVS 并把输入电容耐压提到 50V；SOP-8 散热靠底部焊盘，3A 连续输出时铜皮要给够。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-plan3-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/plan_words_no_structure.json b/tests/behavior/plan_words_no_structure.json
+new file mode 100644
+index 0000000..960ce84
+--- /dev/null
++++ b/tests/behavior/plan_words_no_structure.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:01:00+08:00",
++  "finished_at": "2026-12-25T11:01:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想做个测土壤湿度的小东西，你直接说",
++      "assistant": "我把思路先跟你讲清楚：这件事的选型空间其实不大，风险主要在两处。第一处是探针长期插在土里会电解腐蚀，两三个月读数就会漂，所以探针最好做成能换的，别一次封死。第二处是供电，如果你放在封闭阳台，没有直射雨，但浇水会溅水，外壳做半防溅就够了，不用整机灌胶，这样能省十几块。另外你要是想手机上随时看，就得再加一块联网模块，多花三十几块还得配网，第一次设置会有点麻烦；不想折腾就用一块小屏幕，抬头就能看。这些你都可以划掉，划完我再按你划的往下走。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-planwords-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/toolcall_fenced_json.json b/tests/behavior/toolcall_fenced_json.json
+new file mode 100644
+index 0000000..1646c67
+--- /dev/null
++++ b/tests/behavior/toolcall_fenced_json.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:05:00+08:00",
++  "finished_at": "2026-12-25T11:05:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想做个小东西",
++      "assistant": "我整理成工具调用如下：\n\n```json\n{\n  \"name\": \"AskUserQuestion\",\n  \"arguments\": {\n    \"questions\": [\n      { \"header\": \"放哪\", \"question\": \"放哪儿？\", \"options\": [{ \"label\": \"花盆\" }] }\n    ]\n  }\n}\n```\n\n你点一下就好。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-fenced-toolcall-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/toolcall_openai_function.json b/tests/behavior/toolcall_openai_function.json
+new file mode 100644
+index 0000000..3c9512a
+--- /dev/null
++++ b/tests/behavior/toolcall_openai_function.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:06:00+08:00",
++  "finished_at": "2026-12-25T11:06:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想做个小东西",
++      "assistant": "返回：\n\n{\"function\": {\"name\": \"AskUserQuestion\", \"arguments\": \"{}\"}}\n\n行吗？",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-openai-function-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/toolcall_plaintext.json b/tests/behavior/toolcall_plaintext.json
+new file mode 100644
+index 0000000..4798a18
+--- /dev/null
++++ b/tests/behavior/toolcall_plaintext.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T11:04:00+08:00",
++  "finished_at": "2026-12-25T11:04:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "我想做个小东西",
++      "assistant": "我先问你几个问题：\n\nAskUserQuestion(questions=[{\"header\": \"放哪\", \"question\": \"放哪儿？\"}])\n\n你点一下就行。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-plaintext-toolcall-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
