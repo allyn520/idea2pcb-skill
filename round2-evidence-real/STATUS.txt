@@ -1,34 +1,37 @@
-Idea2PCB · round2 真实对话证据包（checker 侧自测工程师）
-=========================================================
-时间：2026-12-25 21:19–21:22 (+08:00)
-基线：干净副本 938843c → 04-integrated → 03b-docs → 05-checker → 06-render（四份全部 --check 通过后应用，无冲突/reject/fuzz）
+Idea2PCB · round2 最终集成 + 真实对话证据
+=========================================
+更新时间：2026-12-25 21:55 (+08:00)
+基线：干净副本 938843c → 04-integrated → 03b-docs → 05-checker → 06-render → 07-polish
+（六份补丁依序 --check 通过后应用，无冲突 / reject / fuzz）
 
-一、结论（一句话）
-  集成与六套自测全部通过；**真实对话证据未完成：缺 key**（DEEPSEEK_API_KEY 未设置），
-  未用 mock 冒充真实日志，logs/ 未新增任何文件，因此 08-real-log.patch 未产出。
+一、结论
+  1) 集成：通过（栈内源码改动 31 个文件 + 新增 1 份日志）。
+  2) 六套自测：22 / 17 / 27 / 91 / 26 / 67，全 0 failed（07 只改 README/changelog，回归无影响，已复跑 selftest / rework17 / behavior）。
+  3) 真实对话：完成 1 次（A 线 turtle 7 句），7 轮、26230 tokens、result=pass，
+     日志 logs/chat_layman_20261225_2151_real.json；未做第二次真实调用。
+  4) 行为检查：RED，1 处红灯（REPLY_TOO_LONG：R2/R3/R4/R5），0 黄灯；
+     猜参数 0、工具原文外泄 0、真实调用已证明；预算状态 checked_within_budget（但上限超预算，见问题 2）。
+  5) 08-real-log.patch：已导出（仅新增该日志，相对 04+03b+05+06+07 基线）。
 
-二、文件清单
-  00-integration.txt        四份补丁 sha256、应用顺序与结果、改动文件数（32）、logs/ 改动仅 logs/README.md
-  01-selftest.txt           六套自测完整输出：22 / 17 / 27 / 91 / 26 / 67，全 0 failed
-  02-key-status.txt         key 核查（env + 5 个可能路径）、真实运行尝试被拒绝的原文、失败日志的行为判定
-  03-behavior-baseline.txt  现有 6 份真实日志的行为基线（9 处红灯，参考用，不是本次新日志）
+二、文件
+  00-integration.txt        四份补丁（04/03b/05/06/07）sha256 与应用结果
+  01-selftest.txt           六套自测输出（22/17/27/91/26/67）
+  02-key-status.txt         缺 key 阶段的核查与「发请求前拒绝」证据（历史，保留）
+  03-behavior-baseline.txt  历史 6 份日志的行为基线（9 红，参考）
   04-secret-scan.txt        密钥形态扫描 0 命中
-  behavior_baseline.json    上述基线的机器可读报告
-  attempt-no-key/           一次真实运行尝试（deepseek + turtle 7 句）的 stdout 与失败日志；
-                            退出码 2，fail_reason=「缺少环境变量 DEEPSEEK_API_KEY，未发起请求」
+  behavior_baseline.json    基线机器可读报告
+  attempt-no-key/           缺 key 时的失败尝试（保留作对照）
+  real-run/                 ★ 本次真实运行
+      run_stdout.txt           运行 stdout（末尾 [pass] 行含 tokens 与日志路径）
+      behavior_real.json       行为检查机器可读报告
+      behavior_real_stdout.txt 行为检查人话输出
+      review.txt               逐轮字数、人工核对、问题清单（按严重度）
+      scan.txt                 key/隐私扫描 + command 字段 + 环境残留
 
-三、为什么停下
-  chat_layman.ps1 的 deepseek provider 只从环境变量 DEEPSEEK_API_KEY 取密钥（agent/chat_layman.ps1:47 keyEnv）。
-  当前环境该变量未设置、也没有任何 key 文件；运行器在发请求前即拒绝（退出码 2）。
-  按任务约束，不跑 mock 冒充真实日志。
-
-四、未完成的验收项（等 key 到位后按这些命令补）
-  1) 真实多轮（A 线 turtle，含「我怕电」）：
-     pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat \
-          -InputFile tests/chat_layman/turtle_7_v040.txt -Tag real
-     → 新文件写入 logs/（只增不改）
-  2) 对新日志做行为检查：
-     pwsh -NoProfile -File agent/check_chat_behavior.ps1 -Path logs/chat_layman_<新>.json -Out output/behavior_real_<新>.json
-  3) 人工核对：交付是「专业方案」而非承诺可画图；「我怕电」原话是否被接住；无工具环境是否渲染成编号选项
-     （日志字段 tool_call_rendered / tool_ui；正文不应出现 DSML / AskUserQuestion 原文）
-  4) 导出 08-real-log.patch：相对 04+03b+05+06 基线，只含新日志
+三、遗留问题（未自行修改任何提示词/检查器）
+  [高] R7 ⑤「能直接拿去画图或采购」= 重新承诺可画图 → 交设计师
+  [高] 预算 80–115 vs 100：检查器只比下限（我这边口径待指示）；方案自称压到 100 内不成立（设计师）
+  [中] 选项卡轮 4 轮超字数（413/260/239/255 vs 120）→ SKILL/提示词侧需明确选项卡轮上限
+  [中] R4/R5 重复问已答项（最怕哪个）→ 提示词侧
+  [中] relaxed 标记漏「我理解你想给…」变体 → 检查器侧
+  [低] A 线专业方案缺型号/关键计算/信号连接
