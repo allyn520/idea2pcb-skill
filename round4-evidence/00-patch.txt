@@ -1,0 +1,3 @@
+12-checker3.patch
+b8b6a8f63a262bc8eb6346889f96109ac24af885cfda6decff74118f8faadb7b  /home/trae/idea2pcb-pipeline/round4/12-checker3.patch
+基线 04+03b+05+06+07+08+09+10；--check+apply 通过；六套 22/17/27/91/26/94

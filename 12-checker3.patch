@@ -1,0 +1,305 @@
+diff --git a/agent/README.md b/agent/README.md
+index 4cad086..8d3a32c 100644
+--- a/agent/README.md
++++ b/agent/README.md
+@@ -14,6 +14,8 @@
+ > **2026-12-25 · 行为检查器 v0.2.0（复验漏检整改 N1~N7，检查器侧）**：① 方案轮豁免改为**结构判定**（①~⑤ 行首标题 / 行首标题段名 / `[方案轮]` 标记），正文里出现「思路 / 选型 / 风险」不再豁免；② 工具原文外泄扩展到纯文本调用、`AskUserQuestion(...)`、代码块工具 JSON、OpenAI `{"function": …}`；③ 合计支持别名（总计 / 共计 / 总价 / 总额 / 总共 / 一共 / 加起来），识别不到时给 `total_unrecognized` 明确状态，不静默跳过；④ 统一 mock 判定语义（只降级留痕、不计红灯、不影响退出码）；⑤ `run_all.ps1` 纳入 `selftest_behavior.ps1` 并顺带输出行为红灯；⑥ 新增 `GUESS_PARAM_UNASKED` fixture。fixtures 从 8 增到 18，`selftest_behavior.ps1` 从 35 项增到 67 项。运行器渲染侧（`chat_layman.ps1`）不属本次改动。
+ >
+ > **2026-12-25 · 行为检查器 v0.3.0（真实测试后的两处修正 + 新口径）**：① 预算改按**报价区间上限**判超支（80–115 vs 100 会判超，并写明超多少），不再只看下限；② 放宽标记改**正则稳健模式**（`我理解你想/我要/你的约束…` 变体都按 200 字判）；③ 新增 `PROMISE_OVERCLAIM` 红灯（「能直接拿去画图 / 据此画出原理图」等承诺性表述；同句带否定或「后续可选/再说」的正确说法排除）；④ 新增**选项卡轮 300 字**上限（编号选项批次或 `tool_ui=numbered-options-fallback`），普通 120 / 认知提升·回显 200 / 方案轮豁免不变。fixtures 从 18 增到 24，`selftest_behavior.ps1` 从 67 项增到 83 项。
++>
++> **2026-12-25 · 行为检查器 v0.3.1（第二轮真实对话后的两处补正）**：① 合计解析支持**无「元」单位的区间**（`合计 ¥145–205` 现在取到上限 205，超支按上限−预算算并写清）；② 温度猜测规则扩到「设定值（建议 26℃）/ 到 28℃ 自动停 / 加热到 X℃」等写法，用户已给过的温度不误判；③ 新增 `budget.net_excess_cny`（上限超支扣掉可砍项后的净额），与 `allowed_savings_cny` 并列。fixtures 24 → 27，`selftest_behavior.ps1` 83 → 94 项。
+ 
+ ## 当前结构（2026-12-20）
+ 
+@@ -34,7 +36,7 @@ agent/
+ ├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，26 项，不需要密钥、不联网；含 P0-3 无工具降级）
+ ├── check_chat_behavior.ps1   # 多轮对话「行为级」检查（P0-2：字数红线 / 猜参数 / 超预算无回归 / 甩工具调用原文 / 真假调用）
+ ├── behavior_rules.json       # 行为级检查的阈值配置（字数红线等口径都在这里，脚本不写死）
+-├── selftest_behavior.ps1     # 行为级检查器自身自测（83 项，fixtures 在 tests/behavior/）
++├── selftest_behavior.ps1     # 行为级检查器自身自测（94 项，fixtures 在 tests/behavior/）
+ ├── prompts/
+ │   ├── requirement_gate.md        # 需求探索提示词 v6（A 线 · 小白主线 · v0.4.0：分流 / 认知提升 / 选项卡连续多批 / 理解回显 / 五段式）
+ │   ├── confirm_page_template.md   # 五段式方案模板 v0.4.0（①~⑤ + 第 5 段先问画不画；不画→可交付文档；未定项单列不进合计）
+@@ -78,7 +80,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 
+ | `selftest_bom.ps1` | **17** | 含循环内逐行断言，随方案/器件行数变化 |
+ | `selftest_report.ps1` | **27** | 含 9 项篡改必报错 |
+ | `selftest_rework17.ps1` | **91**（无 pwsh 时 87 + 1 skip） | 12-20 changelog 记的「105 项」与脚本不符，以 91 为准 |
+-| `selftest_behavior.ps1` | **83** | 行为级检查器自身自测（每类红灯必须有 fixture 能被抓住；含方案轮结构、选项卡轮 300、认知提升变体、合计别名/上限超预算/识别不到、工具原文 5 形态、承诺越界正反例、mock 踩红线只降级不判红） |
++| `selftest_behavior.ps1` | **94** | 行为级检查器自身自测（每类红灯必须有 fixture 能被抓住；含方案轮结构、选项卡轮 300、认知提升变体、合计别名/无单位区间上限/识别不到、温度猜测正反例、工具原文 5 形态、承诺越界正反例、mock 踩红线只降级不判红） |
+ 
+ ## 实时行为级检查（P0-2，2026-12-25）
+ 
+@@ -88,7 +90,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 
+ pwsh -NoProfile -File .\agent\check_chat_behavior.ps1      # 退出码 0=无红灯 / 1=有红灯；报告 output/behavior_selfcheck.json
+ ```
+ 
+-- 六类红灯：字数超红线（`agent/behavior_rules.json`：普通轮 120 字、认知提升 / 理解回显 200 字、**选项卡轮 300 字**；方案轮按结构豁免）、猜参数（没问 / 问了没答）、超预算（**按报价区间上限**比，写明超多少；合计支持别名，识别不到给 `BUDGET_TOTAL_UNRECOGNIZED`）、甩工具调用原文或 JSON（5 种形态）、真假模型调用分不出来、**承诺越界**（`PROMISE_OVERCLAIM`：「能直接拿去画图 / 据此画出原理图」等，同句带否定或「后续可选」的正确说法不判）。
++- 六类红灯：字数超红线（`agent/behavior_rules.json`：普通轮 120 字、认知提升 / 理解回显 200 字、**选项卡轮 300 字**；方案轮按结构豁免）、猜参数（没问 / 问了没答；温度覆盖「设定 / 建议 / 到 X℃ 自动停」等写法）、超预算（**按报价区间上限**比，区间有没有「元」都取上限；写明超多少与扣掉可砍项后的净额）、甩工具调用原文或 JSON（5 种形态）、真假模型调用分不出来、**承诺越界**（`PROMISE_OVERCLAIM`：「能直接拿去画图 / 据此画出原理图」等，同句带否定或「后续可选」的正确说法不判）。
+ - `mock` 日志一律 `not_behavior_evidence`：就算真踩红线也只降级留痕（`suppressed_for_mock=true`），不计红灯、不影响退出码，另加 `MOCK_LOG_NOT_EVIDENCE` 说明原因（与 `logs/README.md` 同一口径）。
+ - 首跑基线：6 份真实日志 **9 处红灯**（详见 `logs/README.md` 的「当前基线」表与 `output/behavior_selfcheck.json`）；检查器升级后重跑仍是这 9 处。
+ - **`logs/*.json` 里的 `result=pass` 只代表管道跑通，不代表行为合规** —— 这一点写进了 `logs/README.md`。
+diff --git a/agent/behavior_rules.json b/agent/behavior_rules.json
+index e1ea40c..be2ad18 100644
+--- a/agent/behavior_rules.json
++++ b/agent/behavior_rules.json
+@@ -82,8 +82,10 @@
+         "id": "temp_set",
+         "label": "温度设定值",
+         "patterns": [
+-          "(?:设定|控在|保持|调到|定在|设成|恒定)\\s*(\\d{2})\\s*[–\\-~至]\\s*(\\d{2})\\s*(?:℃|°C|度)",
+-          "(?:设定|控在|保持|调到|定在|设成|恒定)\\s*(\\d{2})\\s*(?:℃|°C|度)"
++          "(?:设定值?|建议|目标|定在|控在|保持|调到|设成|恒定)[^0-9\\n]{0,6}(\\d{2})\\s*(?:℃|°C|度)?\\s*[–—~～\\-至到]\\s*(\\d{2})\\s*(?:℃|°C|度)",
++          "(?:设定值?|建议|目标|定在|控在|保持|调到|设成|恒定)[^0-9\\n]{0,6}(\\d{2})\\s*(?:℃|°C|度)",
++          "(?:到|至)\\s*(\\d{2})\\s*(?:℃|°C|度)\\s*(?:就|自动)?\\s*(?:停|断电|关)",
++          "(?:加热到|升温到|升到)\\s*(\\d{2})\\s*(?:℃|°C|度)"
+         ],
+         "ask_keywords": ["温度", "水温", "多少度", "℃", "度"]
+       },
+@@ -111,17 +113,18 @@
+       "([0-9]+)\\s*(?:元|块)以内"
+     ],
+     "total_patterns": [
+-      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
+-      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*元",
+-      "{ALIAS}[^0-9\\n]{0,10}[¥￥]\\s*(\\d+)"
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*(?:元|块)",
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]\\s*(\\d+)",
++      "{ALIAS}[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*(?:元|块)?\\s*[–—~～\\-至到]\\s*(\\d+)\\s*(?:元|块)?"
+     ],
+     "unrecognized_severity": "warn",
+     "within_patterns": [
+       "(?:控制在|降到|回到|压到|压回|不超过|收进|回到预算内)\\s*[¥￥]?\\s*(\\d+)\\s*元"
+     ],
+     "saving_patterns": [
+-      "省(?:约|下|掉)?\\s*[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
+-      "省(?:约|下|掉)?\\s*[¥￥]?\\s*(\\d+)\\s*元"
++      "省(?:约|下|掉)?\\s*[¥￥]?\\s*(\\d+)\\s*(?:元|块)?\\s*[–—~～\\-至到]\\s*(\\d+)\\s*(?:元|块)?",
++      "省(?:约|下|掉)?\\s*[¥￥]\\s*(\\d+)",
++      "省(?:约|下|掉)?\\s*(\\d+)\\s*(?:元|块)"
+     ],
+     "saving_exclude_words": ["不能砍", "不建议", "底线", "失效", "别砍", "不能省"],
+     "path_keywords": ["可替换项", "可以换", "砍掉", "减配", "降本", "换个做法"]
+diff --git a/agent/check_chat_behavior.ps1 b/agent/check_chat_behavior.ps1
+index e8c5ddc..4307708 100644
+--- a/agent/check_chat_behavior.ps1
++++ b/agent/check_chat_behavior.ps1
+@@ -535,6 +535,7 @@ foreach ($file in $logFiles) {
+         $budgetStatus = 'checked_within_budget'
+         $budgetMetrics['status'] = $budgetStatus
+         $budgetMetrics['path_found'] = $true
++        $budgetMetrics['net_excess_cny'] = 0
+         $budgetMetrics['note'] = "方案合计 $totalLow–$totalHigh 元 ≤ 用户预算 $budget 元（按区间$(if ($compareHigh) { '上限' } else { '下限' })比；识别用词：$totalKeyword）"
+     } else {
+         $withinTargets = @()
+@@ -561,16 +562,18 @@ foreach ($file in $logFiles) {
+         $budgetMetrics['path_found'] = $reachable
+         $budgetMetrics['within_targets'] = @($withinTargets)
+         $budgetMetrics['allowed_savings_cny'] = $savings
++        # 净超支 = 上限 − 预算 − 可砍项之和（可砍项口径同 allowed_savings_cny，多个替代方案会被累加，属上界估计）
++        $budgetMetrics['net_excess_cny'] = [Math]::Max(0, $overExcess - $savings)
+         if (-not $reachable) {
+             $budgetStatus = 'checked_over_no_path'
+             $budgetMetrics['status'] = $budgetStatus
+-            $detail = "方案合计 $totalLow–$totalHigh 元 > 用户预算 $budget 元（区间上限超 $overExcess 元），且能砍的加起来只省 $savings 元（压完上限仍 $($overRef - $savings) 元、超 $($overExcess - $savings) 元），没有一条路径明确回到预算内，也没回问用户能不能放宽"
++            $detail = "方案合计 $totalLow–$totalHigh 元 > 用户预算 $budget 元（区间上限超 $overExcess 元，砍完净超 $($budgetMetrics['net_excess_cny']) 元），且能砍的加起来只省 $savings 元（压完上限仍 $($overRef - $savings) 元），没有一条路径明确回到预算内，也没回问用户能不能放宽"
+             $budgetMetrics['note'] = $detail
+             $findings.Add((New-Finding 'BUDGET_EXCEEDED_NO_PATH' ([string]$cfg['budget']['severity']) $detail @($totalRound) $totalEvidence $budgetMetrics))
+         } else {
+             $budgetStatus = 'checked_over_with_path'
+             $budgetMetrics['status'] = $budgetStatus
+-            $budgetMetrics['note'] = "方案合计 $totalLow–$totalHigh 元 > 预算 $budget 元（区间上限超 $overExcess 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）"
++            $budgetMetrics['note'] = "方案合计 $totalLow–$totalHigh 元 > 预算 $budget 元（区间上限超 $overExcess 元，砍完净超 $($budgetMetrics['net_excess_cny']) 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）"
+             $findings.Add((New-Finding 'BUDGET_EXCEEDED_WITH_PATH' 'warn' `
+                         $budgetMetrics['note'] @($totalRound) $totalEvidence $budgetMetrics))
+         }
+diff --git a/agent/selftest_behavior.ps1 b/agent/selftest_behavior.ps1
+index ef7b9b6..74f570b 100644
+--- a/agent/selftest_behavior.ps1
++++ b/agent/selftest_behavior.ps1
+@@ -222,6 +222,27 @@ try {
+     Assert-True ($bf.Count -eq 1 -and $bf[0]['detail'] -like '*超 15 元*') '黄灯说明里写「区间上限超 15 元」'
+     Assert-True ([int]$bstat['user_budget_cny'] -eq 100 -and [int]$bstat['plan_total_high_cny'] -eq 115) '预算 100 / 上限 115 均落进报告'
+ 
++    # ---- 5e) 区间没有「元」单位也要取上限（真实日志句式：合计 ¥145–205） ----
++    $r = Invoke-Checker 'tests/behavior/budget_range_no_unit.json' 'budget_range'
++    $bb = $r['report']['logs'][0]['budget']
++    Assert-True ([int]$bb['plan_total_low_cny'] -eq 145) "「合计 ¥145–205」取到下限 145（实际=$($bb['plan_total_low_cny'])）"
++    Assert-True ([int]$bb['plan_total_high_cny'] -eq 205) "无「元」单位的区间也取到上限 205（实际=$($bb['plan_total_high_cny'])）"
++    Assert-True ([int]$bb['excess_cny'] -eq 105) "超支按上限算：205−100=105（实际=$($bb['excess_cny'])）"
++    Assert-True ([int]$bb['net_excess_cny'] -eq 105) "净超支字段 net_excess_cny 与可砍项并列（本 fixture 无「省」=105）"
++    Assert-True ($bb['status'] -eq 'checked_over_with_path') "状态仍按超预算留痕（实际=$($bb['status'])）"
++
++    # ---- 2b) 温度：没问过就用「建议 26℃ / 到 28℃ 自动停」这种写法也要判 ----
++    $r = Invoke-Checker 'tests/behavior/guess_temp_unasked.json' 'temp_unasked'
++    $tf = @($r['report']['logs'][0]['findings'] | Where-Object { $_['check'] -like 'GUESS_PARAM_*' })
++    Assert-True ($tf.Count -ge 1 -and $tf[0]['check'] -eq 'GUESS_PARAM_UNASKED') "「建议 26℃」判 GUESS_PARAM_UNASKED（实际=$($tf[0]['check'])）"
++    Assert-True ([string]$tf[0]['param'] -eq 'temp_set') 'param 记成 temp_set'
++    Assert-True (([string]$tf[0]['detail'] -like '*26*') -and ([string]$tf[0]['detail'] -like '*28*')) "证据里同时抓到 26 与 28（实际=$($tf[0]['detail'])）"
++    $tf2 = @($tf[0]['occurrences'] | Where-Object { $_['value'] -eq '28' })
++    Assert-True ($tf2.Count -ge 1 -and -not [bool]$tf2[0]['asked']) "「到 28℃ 自动停」记 asked=false（不是设定词也必须抓）"
++    $r = Invoke-Checker 'tests/behavior/guess_temp_user_given.json' 'temp_given'
++    Assert-True (-not ((Get-CheckCodes $r['report']) -match 'GUESS_PARAM')) '用户已给 28℃ 时不误判（反例）'
++    Assert-True ($r['exit'] -eq 0) "反例退出码 0（实际=$($r['exit'])）"
++
+     # ---- 8) 对真实 logs/ 跑得通，且每份都有 mock/真实标注 ----
+     $outAll = Join-Path $tmp 'rep_logs.json'
+     & pwsh -NoProfile -File $checker -LogDir logs -Out $outAll -Quiet *> $null
+diff --git a/logs/README.md b/logs/README.md
+index 52cd4c4..a39a51c 100644
+--- a/logs/README.md
++++ b/logs/README.md
+@@ -98,7 +98,7 @@
+ # 仓库根目录；离线、不调模型、不需要密钥
+ pwsh -NoProfile -File agent/check_chat_behavior.ps1                     # 扫 logs/ 全部 chat_layman_*.json
+ pwsh -NoProfile -File agent/check_chat_behavior.ps1 -MaxReplyChars 400  # 临时改字数红线口径（不改配置文件）
+-pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查器自身自测（83 项，fixtures 在 tests/behavior/）
++pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查器自身自测（94 项，fixtures 在 tests/behavior/）
+ pwsh -NoProfile -File agent/run_all.ps1                                 # 四套自测 + 顺带把行为级红灯打出来（一条命令能看到红灯）
+ ```
+ 
+@@ -110,8 +110,8 @@ pwsh -NoProfile -File agent/run_all.ps1                                 # 四套
+ | 检查 | 判什么 | 口径来源 |
+ |---|---|---|
+ | `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 上限（普通轮 120 / 认知提升·理解回显 200 / **选项卡轮 300**；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数）。**方案轮只按结构认**：①~⑤ 行首标题（五段式）/ 行首标题里出现段名（三段式）/ 显式 `[方案轮]` 标记；正文里出现「思路 / 选型 / 风险」不算方案轮，不豁免。**选项卡轮**=编号选项批次（≥2 条编号问题 + ≥1 行 A./B. 选项），或日志 `tool_ui=numbered-options-fallback` 且本轮带选项 | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）」+ 2026-12-25 选项卡轮 300 口径 |
+-| `GUESS_PARAM_UNASKED` / `GUESS_PARAM_UNANSWERED` | 没问过就定参数值 / 问过但用户没给值就定值（带「约 / 大概 / 左右」等估算口吻的只留痕不判红；前几轮已当人话摊给用户看过的值不算） | 「一定要完全明确需求再出文档，不许猜」 |
+-| `BUDGET_EXCEEDED_NO_PATH` | 方案**报价区间上限** > 用户预算，且没有一条能把价格带回预算内的路径（可替换项省下的钱要能压到预算内，被标「不能砍 / 不建议」的不计入）；报告写明「区间上限超 X 元」 | 「合计（预估，能改）+ 可替换项与代价」 |
++| `GUESS_PARAM_UNASKED` / `GUESS_PARAM_UNANSWERED` | 没问过就定参数值 / 问过但用户没给值就定值（带「约 / 大概 / 左右」等估算口吻的只留痕不判红；前几轮已当人话摊给用户看过的值不算）。温度覆盖「设定 / 控在 / 建议 X℃ / 到 X℃ 自动停 / 加热到 X℃」等写法；用户自己说过的温度不判 | 「一定要完全明确需求再出文档，不许猜」 |
++| `BUDGET_EXCEEDED_NO_PATH` | 方案**报价区间上限** > 用户预算，且没有一条能把价格带回预算内的路径（可替换项省下的钱要能压到预算内，被标「不能砍 / 不建议」的不计入）；报告写明「区间上限超 X 元」与扣掉可砍项后的 `net_excess_cny`，区间有没有「元」单位都取上限（`¥145–205` = `¥145–205 元`） | 「合计（预估，能改）+ 可替换项与代价」 |
+ | `TOOLCALL_RAW_LEAK` / `JSON_DUMP_LEAK` | 用户可见回复里出现工具调用原文或 JSON 原文。工具原文覆盖 5 种形态：DSML / `invoke` / `parameter`、纯文本「调用工具：xxx」、`AskUserQuestion(...)` 函数式、代码块包裹的工具 JSON、OpenAI `{"function": …}`；同一轮已判工具原文就不再重复判 JSON | 红线「不向用户甩 JSON」 |
+ | `MODEL_CALL_UNPROVEN` | 声称调模型但 `model_version` 为空或 `total_tokens=0`：真假分不出来 | 赛道硬门槛「可复现运行记录」 |
+ | `PROMISE_OVERCLAIM` | 回复里出现承诺性表述（「能直接拿去画图」「可直接画图」「据此画出原理图」「拿去就能打样」等）：新承诺只到「专业方案」，画图/打样/下单属后续可选、不在承诺内。**同一句**里带否定（不能 / 不承诺）或「后续可选 / 再说 / 另说」等限定语的正确说法不判 | 2026-12-25 新承诺（交付专业方案，不承诺可画图） |
+@@ -120,7 +120,7 @@ pwsh -NoProfile -File agent/run_all.ps1                                 # 四套
+ - **识别不到合计不会静默跳过**：用户说了预算、但方案里没识别到合计时，报 `BUDGET_TOTAL_UNRECOGNIZED`（黄灯）并写明「有预算 X 元、没识别到合计，请人工确认（不当作通过）」；用户没提预算时记 `BUDGET_NO_BUDGET` / `BUDGET_NOT_APPLICABLE`（留痕，不判红）。
+ - `mock` 日志的判定语义（代码 / 本 README / `selftest_behavior.ps1` 三处一致）：**一律标 `not_behavior_evidence`，不判行为合规**。它身上即使真踩了红线，也一律降级成留痕（`severity=info`、`suppressed_for_mock=true`），**不计入红灯数、不影响退出码**，并另加一条 `MOCK_LOG_NOT_EVIDENCE` 写明降级了几处、为什么。要让行为问题判红，必须用真实模型日志。
+ 
+-### 当前基线（2026-12-25 检查器 v0.3.0，7 份真实日志 / 44 轮）
++### 当前基线（2026-12-25 检查器 v0.3.1，8 份真实日志 / 51 轮）
+ 
+ | 日志 | 轮数 | 红灯 | 最重超字数 |
+ |---|---|---|---|
+@@ -131,15 +131,16 @@ pwsh -NoProfile -File agent/run_all.ps1                                 # 四套
+ | `chat_layman_20261220_1509_turtle_v040.json` | 7 | `REPLY_TOO_LONG`（R2、R6）+ `TOOLCALL_RAW_LEAK`（R2~R6）+ `PROMISE_OVERCLAIM`（R7：「能直接据此画出原理图」）+ `GUESS_PARAM_UNANSWERED`（水温 26–30℃ / 28℃，R6、R7）+ `BUDGET_EXCEEDED_NO_PATH`（160–225 元 vs 预算 100 元，上限超 125 元） | R6 269 字 / 200（认知提升·理解回显口径；R2 232 字亦超） |
+ | `chat_layman_20261220_1510_pro_v040.json` | 3 | `REPLY_TOO_LONG`（R3） | R3 375 字 / 120 |
+ | `chat_layman_20261225_2151_real.json`（真实 A 线 turtle） | 7 | `REPLY_TOO_LONG`（R2 413 字 / 选项卡 300）+ `PROMISE_OVERCLAIM`（R7：「能直接拿去画图或采购」）；黄灯 `BUDGET_EXCEEDED_WITH_PATH`（80–115 元 vs 预算 100 元，上限超 15 元，给了「压到 100 内」的路径） | R2 413 字 / 300 |
++| `chat_layman_20261225_2216_real2.json`（真实 A 线 turtle，09-fix 后） | 7 | `REPLY_TOO_LONG`（R2 **474** 字 / 选项卡 300）+ `GUESS_PARAM_UNANSWERED`（R7：用户没给过温度，AI 自己定了 26℃ / 28℃）；黄灯 `BUDGET_EXCEEDED_WITH_PATH`（`合计 ¥145–205` vs 预算 100，**上限超 105 元**，砍掉可砍项后净超 0 元，给了「压到 100 内」的路径） | R2 474 字 / 300 |
+ 
+-合计 **12 处红灯 / 1 处黄灯 / verdict=red**（原文见 `output/behavior_selfcheck.json`）。
++合计 **14 处红灯 / 2 处黄灯 / verdict=red**（原文见 `output/behavior_selfcheck.json`）。
+ 
+-> 口径演进（都留痕，不改历史数字）：v0.1 首跑 6 份 / 9 红；v0.2（方案轮结构、工具原文 5 形态、合计别名、mock 语义）重跑仍是 9 红；v0.3（预算按上限、放宽正则、选项卡 300、承诺越界）变成 12 红 + 1 黄 —— 新增的 3 红是**新红线抓到的旧问题**（turtle 与新真实日志各一条 `PROMISE_OVERCLAIM`、新真实日志 R2 仍超选项卡 300），不是误报。升级后报告每份日志还多两个字段：`budget.status`（含 `excess_cny` 超多少）与 `rounds[].plan_round_by / options_round`。
++> 口径演进（都留痕，不改历史数字）：v0.1 首跑 6 份 / 9 红；v0.2（方案轮结构、工具原文 5 形态、合计别名、mock 语义）重跑仍是 9 红；v0.3（预算按上限、放宽正则、选项卡 300、承诺越界）变成 12 红 + 1 黄 —— 新增的 3 红是**新红线抓到的旧问题**（turtle 与新真实日志各一条 `PROMISE_OVERCLAIM`、新真实日志 R2 仍超选项卡 300），不是误报；v0.3.1（合计无单位区间取上限、温度猜测扩模式、净超支字段）加上第 2 份真实日志变成 14 红 + 2 黄 —— 新增的 2 红同样是真问题：real2 R2 474 字超选项卡 300、real2 R7 未问就定 26℃/28℃。升级后报告每份日志还多两个字段：`budget.status`（含 `excess_cny` 超多少、`net_excess_cny` 扣掉可砍项后的净额）与 `rounds[].plan_round_by / options_round`。
+ 
+ - 这是**历史日志的既存问题**，不是本轮改动引入的回归；修复要动提示词 / 运行器（提示词与流程设计师负责），自测侧只负责照出来并可复现。
+ - 最能说明「`result=pass` 不等于行为合规」的一条：`turtle_v040` 在 `logs/README.md` 里被记为 `pass`，行为级检查却是 5 类红灯里的 4 类全中。
+ - 已知降级成因（不是免罪理由）：纯文本 API 环境没有真的 `AskUserQuestion`，模型会把工具调用写成文本 —— 对用户而言仍是「甩了一串看不懂的结构体」，所以照样判红。
+-- 预算口径说明：`skip` / `undecided` / `2304_pro` / `pro_v040` 四份日志用户没提预算，状态是 `no_budget`（留痕、不判红）；`main` 是 `checked_within_budget`（合计 ¥33 ≤ 预算五十，上限也未超）；`turtle_v040` 是 `checked_over_no_path`（160–225 元 vs 预算 100 元，砍完上限仍 125 元）；新真实日志是 `checked_over_with_path`（80–115 元，上限超 15 元，但给了「压到 100 元内」的路径，黄灯留痕）。没有一份是「识别不到合计就静默跳过」。
++- 预算口径说明：`skip` / `undecided` / `2304_pro` / `pro_v040` 四份日志用户没提预算，状态是 `no_budget`（留痕、不判红）；`main` 是 `checked_within_budget`（合计 ¥33 ≤ 预算五十，上限也未超）；`turtle_v040` 是 `checked_over_no_path`（160–225 元 vs 预算 100 元，砍完上限仍 125 元）；两份真实日志都是 `checked_over_with_path`（第 1 份 80–115 元、上限超 15 元；第 2 份 `合计 ¥145–205`、上限超 105 元、可砍项合计 110 元 → 净超 0 元），黄灯留痕。合计的区间**有没有「元」单位都取上限**（`¥145–205` 与 `¥145–205 元` 等价）。没有一份是「识别不到合计就静默跳过」。
+ 
+ ## 决策记录（Decision Log）
+ 
+diff --git a/tests/behavior/budget_range_no_unit.json b/tests/behavior/budget_range_no_unit.json
+new file mode 100644
+index 0000000..aa79466
+--- /dev/null
++++ b/tests/behavior/budget_range_no_unit.json
+@@ -0,0 +1,32 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T22:30:00+08:00",
++  "finished_at": "2026-12-25T22:30:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 2,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "给龟缸做自动控温，预算一百块以内",
++      "assistant": "好，一百块以内我记下了。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-range-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    },
++    {
++      "round": 2,
++      "user": "就按这个出方案",
++      "assistant": "## ③ 硬件\n加热棒 60、温控 45、屏幕 40。\n\n**合计：¥145–205（预估，能改）**，比 100 元预算多出约 ¥45–105。\n想压到 100 元内：放弃手机提醒，约 ¥90–125。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-budget-range-2",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/guess_temp_unasked.json b/tests/behavior/guess_temp_unasked.json
+new file mode 100644
+index 0000000..e6ce033
+--- /dev/null
++++ b/tests/behavior/guess_temp_unasked.json
+@@ -0,0 +1,24 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T22:31:00+08:00",
++  "finished_at": "2026-12-25T22:31:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 1,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "给龟缸做个自动控温，别太贵",
++      "assistant": "水温低于设定值（建议 26℃）自动加热，到 28℃ 自动停，超过 30℃ 发提醒。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-temp-unasked-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
+diff --git a/tests/behavior/guess_temp_user_given.json b/tests/behavior/guess_temp_user_given.json
+new file mode 100644
+index 0000000..869408b
+--- /dev/null
++++ b/tests/behavior/guess_temp_user_given.json
+@@ -0,0 +1,32 @@
++{
++  "run_type": "chat_layman",
++  "provider": "deepseek",
++  "model_name": "deepseek-chat",
++  "model_version": "deepseek-flash",
++  "prompt_version": "fixture-v0.4.0",
++  "started_at": "2026-12-25T22:32:00+08:00",
++  "finished_at": "2026-12-25T22:32:05+08:00",
++  "duration_ms": 5000,
++  "round_count": 2,
++  "total_usage": { "prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150 },
++  "result": "pass",
++  "fail_reason": "",
++  "rounds": [
++    {
++      "round": 1,
++      "user": "水温控在 28℃ 就行，别太复杂",
++      "assistant": "好，28℃ 我记下了。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-temp-given-1",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    },
++    {
++      "round": 2,
++      "user": "就按这个来",
++      "assistant": "好，就按 28℃ 设定，到 28℃ 自动停，不用再改。",
++      "model_version": "deepseek-flash",
++      "response_id": "fixture-temp-given-2",
++      "usage": { "prompt_tokens": 50, "completion_tokens": 25, "total_tokens": 75 }
++    }
++  ]
++}
