@@ -108,7 +108,7 @@ pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查
 
 | 检查 | 判什么 | 口径来源 |
 |---|---|---|
-| `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 红线（默认 120 字；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数） | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案除外）」 |
+| `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 红线（普通轮 120 字；认知提升 / 理解回显 200 字；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数） | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）」 |
 | `GUESS_PARAM_UNASKED` / `GUESS_PARAM_UNANSWERED` | 没问过就定参数值 / 问过但用户没给值就定值（带「约 / 大概 / 左右」等估算口吻的只留痕不判红；前几轮已当人话摊给用户看过的值不算） | 「一定要完全明确需求再出文档，不许猜」 |
 | `BUDGET_EXCEEDED_NO_PATH` | 方案合计下限 > 用户预算，且没有一条能把价格带回预算内的路径（可替换项省下的钱要能压到预算内，被标「不能砍 / 不建议」的不计入） | 「合计（预估，能改）+ 可替换项与代价」 |
 | `TOOLCALL_RAW_LEAK` / `JSON_DUMP_LEAK` | 用户可见回复里出现工具调用原文（DSML / `invoke` / `parameter` / `tool_calls`）或 JSON 原文 | 红线「不向用户甩 JSON」 |
@@ -124,7 +124,7 @@ pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查
 | `chat_layman_20261219_2300_undecided.json` | 8 | `REPLY_TOO_LONG`（R3、R5、R8） | R8 385 字 / 120 |
 | `chat_layman_20261219_2301_main.json` | 11 | `REPLY_TOO_LONG`（R2~R6、R11） | R6 440 字 / 120 |
 | `chat_layman_20261219_2304_pro.json` | 3 | `REPLY_TOO_LONG`（R3） | R3 188 字 / 120 |
-| `chat_layman_20261220_1509_turtle_v040.json` | 7 | `REPLY_TOO_LONG`（R2、R6）+ `TOOLCALL_RAW_LEAK`（R2~R6）+ `GUESS_PARAM_UNANSWERED`（水温 26–30℃ / 28℃，R6、R7）+ `BUDGET_EXCEEDED_NO_PATH`（160–225 元 vs 预算 100 元，砍完 125 元起） | R6 269 字 / 120 |
+| `chat_layman_20261220_1509_turtle_v040.json` | 7 | `REPLY_TOO_LONG`（R2、R6）+ `TOOLCALL_RAW_LEAK`（R2~R6）+ `GUESS_PARAM_UNANSWERED`（水温 26–30℃ / 28℃，R6、R7）+ `BUDGET_EXCEEDED_NO_PATH`（160–225 元 vs 预算 100 元，砍完 125 元起） | R6 269 字 / 200（认知提升·理解回显口径；R2 232 字亦超） |
 | `chat_layman_20261220_1510_pro_v040.json` | 3 | `REPLY_TOO_LONG`（R3） | R3 375 字 / 120 |
 
 合计 **9 处红灯 / 0 黄灯 / verdict=red**（原文见 `output/behavior_selfcheck.json`）。

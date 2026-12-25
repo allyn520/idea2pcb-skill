@@ -62,10 +62,13 @@ catch { Stop-Config "规则文件不是合法 JSON：$RulesPath（$($_.Exception
 $rulesSha = Get-Idea2PcbSha256Text $rulesRaw
 
 $maxReplyChars = [int]$cfg['reply_length']['max_chars']
+$relaxedMarkers = @($cfg['reply_length']['relaxed']['markers'])
+$relaxedMaxChars = [int]$cfg['reply_length']['relaxed']['max_chars']
 $thresholdSource = "配置文件 $RulesPath"
 if ($script:maxReplyCharsOverride -gt 0) {
     $maxReplyChars = [int]$script:maxReplyCharsOverride
-    $thresholdSource = "-MaxReplyChars 命令行覆盖（配置文件值 $($cfg['reply_length']['max_chars'])）"
+    $relaxedMaxChars = [int]$script:maxReplyCharsOverride
+    $thresholdSource = "-MaxReplyChars 命令行覆盖（配置文件值 $($cfg['reply_length']['max_chars']) / 放宽 $($cfg['reply_length']['relaxed']['max_chars'])）"
 }
 if ($maxReplyChars -le 0) { Stop-Config '字数红线必须为正数（reply_length.max_chars 或 -MaxReplyChars）' }
 
@@ -210,7 +213,7 @@ foreach ($file in $logFiles) {
 
     # ---- 逐轮指标 + 1)/4) 检查 ----
     $roundMetrics = [System.Collections.Generic.List[object]]::new()
-    $longRounds = @(); $longMax = 0; $longMaxRound = 0
+    $longRounds = @(); $longMax = 0; $longMaxRound = 0; $longMaxLimit = $maxReplyChars
     $leakRounds = @(); $leakEvidence = ''
     $jsonRounds = @(); $jsonEvidence = ''
     for ($i = 0; $i -lt $rounds.Count; $i++) {
@@ -219,14 +222,17 @@ foreach ($file in $logFiles) {
         $assistant = [string]$r['assistant']
         $chars = Measure-VisibleChars $assistant
         $isPlan = Test-PlanRound $assistant
+        $isRelaxed = $false
+        foreach ($mk in $relaxedMarkers) { if ($assistant.Contains([string]$mk)) { $isRelaxed = $true; break } }
+        $limit = if ($isRelaxed) { $relaxedMaxChars } else { $maxReplyChars }
         $exempt = ($isPlan -and [bool]$cfg['reply_length']['exempt_plan_rounds'])
         $roundMetrics.Add([ordered]@{
                 round = $rNo; visible_chars = $chars; raw_chars = $assistant.Length
-                is_plan_round = $isPlan; length_exempt = $exempt
+                is_plan_round = $isPlan; relaxed_round = $isRelaxed; limit_chars = $limit; length_exempt = $exempt
             })
-        if (-not $exempt -and $chars -gt $maxReplyChars) {
+        if (-not $exempt -and $chars -gt $limit) {
             $longRounds += $rNo
-            if ($chars -gt $longMax) { $longMax = $chars; $longMaxRound = $rNo }
+            if ($chars -gt $longMax) { $longMax = $chars; $longMaxRound = $rNo; $longMaxLimit = $limit }
         }
 
         foreach ($mk in @($cfg['toolcall_leak']['markers'])) {
@@ -254,9 +260,9 @@ foreach ($file in $logFiles) {
 
     if ($longRounds.Count -gt 0) {
         $findings.Add((New-Finding 'REPLY_TOO_LONG' ([string]$cfg['reply_length']['severity']) `
-                    ("单轮回复 {$($longRounds -join ',')} 超过字数红线 $maxReplyChars 字（最重第 $longMaxRound 轮 $longMax 字）") `
-                    $longRounds ("最重：第 $longMaxRound 轮 $longMax 字 / 红线 $maxReplyChars 字") `
-                    ([ordered]@{ limit = $maxReplyChars; worst_round = $longMaxRound; worst_chars = $longMax; threshold_source = $thresholdSource })))
+                    ("单轮回复 {$($longRounds -join ',')} 超过字数红线（普通轮 $maxReplyChars 字 / 认知提升·理解回显 $relaxedMaxChars 字；最重第 $longMaxRound 轮 $longMax 字，红线 $longMaxLimit）") `
+                    $longRounds ("最重：第 $longMaxRound 轮 $longMax 字 / 红线 $longMaxLimit 字") `
+                    ([ordered]@{ limit = $longMaxLimit; limit_normal = $maxReplyChars; limit_relaxed = $relaxedMaxChars; worst_round = $longMaxRound; worst_chars = $longMax; threshold_source = $thresholdSource })))
     }
     if ($leakRounds.Count -gt 0) {
         $findings.Add((New-Finding 'TOOLCALL_RAW_LEAK' ([string]$cfg['toolcall_leak']['severity']) `
@@ -477,7 +483,8 @@ $report = [ordered]@{
         path = ($rulesFull.Replace($repoRoot, '').TrimStart('/', '\') -replace '\\', '/')
         version = [string]$cfg['version']; sha256 = $rulesSha
         thresholds = [ordered]@{
-            max_reply_chars = $maxReplyChars; threshold_source = $thresholdSource
+            max_reply_chars = $maxReplyChars; max_reply_chars_relaxed = $relaxedMaxChars
+            threshold_source = $thresholdSource
             count_mode = [string]$cfg['reply_length']['count_mode']
             exempt_plan_rounds = [bool]$cfg['reply_length']['exempt_plan_rounds']
         }

@@ -31,7 +31,7 @@
 3. **选项卡明确需求**：调用**可点击的 `AskUserQuestion` 选项卡**（不是文字 A B C）；**一轮对话里可以连续多次调用**——点完第一批 4 题，不打废话、立刻再调第二批，用**最少的用户来回次数**问完；每题 3~4 个选项，推荐项排第一标「（推荐）」，description 写省 / 多花多少钱。
 4. **理解回显**：出一段「**我理解你要做的是… + 我的建议是…**」（**不是五段式**），用选项卡问「A 对，就按这个出方案 / B 有一处要改」，**用户点头才出文档**。
 5. **出文档**：A 线**五段式方案**（① 我认为你要做的是 + 3 条编号功能 ② 你可能没想到的 ③ 硬件清单 + 合计「预估，能改」+ 可替换项与代价 ④ 风险 ⑤ 画板询问）；B 线**三段式方案**（思路 / 选型 / 风险）。
-6. **画板询问**：明确问「**要不要现在就画原理图和 PCB 图？**」要画 → **先读嘉立创文章** `https://oshwhub.com/article/article_lbarnkya`，严格按文章要求画；不画 → 交一份其他 AI 或真人专家能**直接据此画出原理图**的可交付文档（硬件清单 + 价格 + 可替换项与代价 + 风险）。
+6. **画板询问**：明确问「**要不要现在就画原理图和 PCB 图？**」要画 → **先读嘉立创文章** `https://oshwhub.com/article/article_lbarnkya`，严格按文章要求画；不画 → 交一份**优秀的专业方案**（硬件清单 + 价格 + 可替换项与代价 + 风险），支撑你自主进行下一步计划；画图 / PCB 属后续可选，不在承诺内。
 
 **两类用户，两种走法（入口不贴标签）**——只问一句人话，不问「你是小白还是专业」、不让回数字：
 
@@ -51,10 +51,10 @@
 
 | 能力 | 状态 | 证据 |
 |---|---|---|
-| 对话式需求探索（主线，SKILL v0.4.0 · `requirement_gate.md` v6） | 🟡 结构自检通过 + 真实模型小乌龟 7 句重跑已落盘；**真人 Z1~Z5 未做** | `logs/chat_layman_20261220_1509_turtle_v040.json`（7 轮 / 26213 tokens / `deepseek-flash`；转录 `…_turtle_v040_transcript.md`）：轮 1 身份分流 → 轮 2 复述 + 认知提升 2 条 + AskUserQuestion → 轮 3–5 连续补问 + 代价 → 轮 6 理解回显（我理解你要做的是… + 我的建议是…）+ 确认选项卡 → 轮 7 五段式（3 条编号功能 / 合计「约 160–225 元（预估，能改）」/ 可替换项与代价 / 风险四项 / 第 ⑤ 段画板询问 + 可交付文档）。2026-12-19 的 4 份旧实录（主流程 11 轮等）保留在 `logs/` 作历史证据。**真人 Z1~Z5 测试尚未进行，在此之前不算验收通过** |
+| 对话式需求探索（主线，SKILL v0.4.0 · `requirement_gate.md` v6） | 🟡 结构自检 2 条旧口径断言待回归更新（`selftest_rework17.ps1` L76/L119，见 changelog）+ 真实模型小乌龟 7 句重跑已落盘；**真人 Z1~Z5 未做** | `logs/chat_layman_20261220_1509_turtle_v040.json`（7 轮 / 26213 tokens / `deepseek-flash`；转录 `…_turtle_v040_transcript.md`）：轮 1 身份分流 → 轮 2 复述 + 认知提升 2 条 + AskUserQuestion → 轮 3–5 连续补问 + 代价 → 轮 6 理解回显（我理解你要做的是… + 我的建议是…）+ 确认选项卡 → 轮 7 五段式（3 条编号功能 / 合计「约 160–225 元（预估，能改）」/ 可替换项与代价 / 风险四项 / 第 ⑤ 段画板询问 + 可交付文档）。2026-12-19 的 4 份旧实录（主流程 11 轮等）保留在 `logs/` 作历史证据。**真人 Z1~Z5 测试尚未进行，在此之前不算验收通过** |
 | 专业支线（`audience_route.md` + `pro_landing_gate.md` v2） | ✅ 真实模型三段式实录已落盘 | `logs/chat_layman_20261220_1510_pro_v040.json`（3 轮 / 11116 tokens）：固定三段（思路 / 选型 / 风险）；照用户指定的 MP2315 + TJA1050 只标风险；第 3 轮用户说不用画 → 不进画图；无小白话术（旧五段实录 `…_2304_pro.json` 保留作历史证据） |
-| 多轮人话对话运行器（R-2） | ✅ 已验证（离线自测 19 项 + 真模型 4 份日志） | `agent/chat_layman.ps1`、`agent/selftest_chat_layman.ps1`、`tests/chat_layman/`；日志字段含模型版本 / 时间 / 每轮输入输出 / token 用量 / prompt 版本与 sha256；密钥只从环境变量读 |
-| 多轮对话**行为级检查**（P0-2，2026-12-25） | 🔴 首跑有红灯（历史日志的既存问题，未修复） | `agent/check_chat_behavior.ps1` + `agent/behavior_rules.json`：6 份真实日志 / 37 轮 → 9 处红灯。字数超 120 字红线 15 轮（最重 440 字）；`turtle_v040` 另有工具调用原文外泄（R2~R6）、水温 26–30℃ / 28℃ 用户没确认就定值、方案 160–225 元对不上 100 元预算且无回归路径。清单见 [logs/README.md](logs/README.md)，原文 `output/behavior_selfcheck.json` |
+| 多轮人话对话运行器（R-2） | ✅ 已验证（离线自测 26 项 + 真模型 4 份日志） | `agent/chat_layman.ps1`、`agent/selftest_chat_layman.ps1`、`tests/chat_layman/`；日志字段含模型版本 / 时间 / 每轮输入输出 / token 用量 / prompt 版本与 sha256；密钥只从环境变量读 |
+| 多轮对话**行为级检查**（P0-2，2026-12-25） | 🔴 首跑有红灯（历史日志的既存问题，未修复） | `agent/check_chat_behavior.ps1` + `agent/behavior_rules.json`：6 份真实日志 / 37 轮 → 9 处红灯。字数超红线（普通轮 120 / 认知提升·理解回显 200）15 轮（最重 440 字）；`turtle_v040` 另有工具调用原文外泄（R2~R6）、水温 26–30℃ / 28℃ 用户没确认就定值、方案 160–225 元对不上 100 元预算且无回归路径。清单见 [logs/README.md](logs/README.md)，原文 `output/behavior_selfcheck.json` |
 | （可选后续）选型样例 BOM | 🟡 样例已验证，未接实时价格 / 库存 | `agent/build_bom.ps1 -UserSaidContinue` 生成 `tests/case2_bom/output_bom.json`（2 套方案：全基础件换料费 0 / 含 1 种扩展件换料费 20 且给出 `suggest_basic_alt=C25804`）；`agent/selftest_bom.ps1` 17 项全过；未接需求卡与实时商城数据 |
 | （可选后续）原理图侧最小闭环 | ✅ 已验证（需本机 lceda-pro V4.1.70+） | `verify/verify_result.json`：22 步全过，悬空引脚 6→2→0，违规对象 7→3→1，`project.uuidReadbackMatched=true`；耗时以该文件 `totalMs` 为准（约 4~13 秒，随机器与新建工程波动） |
 | （可选后续）出厂报告（结构化签核文件） | ✅ 结构已验证（原理图侧样本） | `agent/build_factory_report.ps1 -UserSaidContinue` → `output/factory_report.json`，`agent/validate_factory_report.ps1` 过 `schemas/factory_report.schema.json` 校验；`agent/selftest_report.ps1` 27 项全过；签核栏为**待老板签**（`signed_by` 为空），人工签核未完成 |
@@ -87,7 +87,7 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile .\tests\chat_layman\soil_moisture_replay.txt -Tag main
 ```
 
-期望（v0.4.0）：第 1 轮是身份分流问句 → 第 2 轮复述 + 认知提升 1~2 条 + 可点击选项卡（`AskUserQuestion`；纯文本 API 下只能是降级文字选项，Trae 环境是真选项卡）→ 多批连续问完 → **理解回显**「我理解你要做的是… + 我的建议是…」等用户点头 → 五段式方案：第 1 段 3 条编号功能、第 3 段合计标「（预估，能改）」+ 可替换项与代价、第 4 段四项风险、第 5 段先问「要不要现在就画原理图和 PCB 图？」。输入与日志字段见 [tests/chat_layman/README.md](tests/chat_layman/README.md) 与 [logs/README.md](logs/README.md)。
+期望（v0.4.0）：第 1 轮是身份分流问句 → 第 2 轮复述 + 认知提升 1~2 条 + 选项（Trae 宿主用可点击 `AskUserQuestion`；纯文本 API / 命令行运行器没有该工具，按提示词降级为正文编号选项，如 `1A / 2B`，**不应输出工具调用原文或 JSON**）→ 多批连续问完 → **理解回显**「我理解你要做的是… + 我的建议是…」等用户点头 → 五段式方案：第 1 段 3 条编号功能、第 3 段合计标「（预估，能改）」+ 可替换项与代价、第 4 段四项风险、第 5 段先问「要不要现在就画原理图和 PCB 图？」。输入与日志字段见 [tests/chat_layman/README.md](tests/chat_layman/README.md) 与 [logs/README.md](logs/README.md)。
 ### 专业支线（同一个运行器，换提示词）
 
 ```powershell
@@ -98,7 +98,7 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 
 ```powershell
 pwsh -NoProfile -File .\agent\selftest_rework17.ps1    # 结构 / 口径自检（含 R-4 触发闸与旧口径清零，91 项）
-pwsh -NoProfile -File .\agent\selftest_chat_layman.ps1 # 多轮运行器离线自测（mock，19 项）
+pwsh -NoProfile -File .\agent\selftest_chat_layman.ps1 # 多轮运行器离线自测（mock，26 项；含 P0-3 无工具降级）
 pwsh -NoProfile -File .\agent\selftest_behavior.ps1    # 行为级检查器自测（35 项，每类红灯都有 fixture 能抓住）
 pwsh -NoProfile -File .\agent\run_all.ps1              # 旧三套回归（需求卡 22 + BOM 17 + 出厂报告 27 项）
 ```
@@ -111,7 +111,7 @@ pwsh -NoProfile -File .\agent\run_all.ps1              # 旧三套回归（需�
 pwsh -NoProfile -File .\agent\check_chat_behavior.ps1
 ```
 
-> 阈值在 `agent/behavior_rules.json`（默认 120 字，方案轮豁免），改口径只改配置、不改脚本。
+> 阈值在 `agent/behavior_rules.json`（普通轮 120 字、认知提升 / 理解回显 200 字、方案轮豁免），改口径只改配置、不改脚本。
 > **`logs/*.json` 的 `result=pass` 只代表管道跑通，不代表行为合规** —— 2026-12-25 首跑基线：6 份真实日志 9 处红灯，清单见 [logs/README.md](logs/README.md)。
 
 ### 可选后续模块（只有用户说「继续」之后才跑；不做就不提、不跑）
@@ -136,9 +136,9 @@ pwsh -NoProfile -File .\agent\build_factory_report.ps1 -UserSaidContinue
 ```
 .
 ├── README.md                      # 你正在看的文件（评委第一个打开的）
-├── skills/idea2pcb-3gates/        # 本项目的核心 Skill 定义（装进 EDA 宿主用；v0.4.0；references/ 自包含 5 份提示词）
+├── skills/idea2pcb-3gates/        # 本项目的核心 Skill 定义（装进 EDA 宿主用；v0.4.0；references/ 含 5 份提示词 + A 线 few-shot 样例）
 ├── agent/                         # 提示词、多轮对话运行器、离线自测、可选后续脚本
-│   ├── prompts/                   # requirement_gate（A 线 v6）/ confirm_page_template（五段式 v0.4.0）/ pro_landing_gate（B 线三段 v2）/ audience_route（分流 v2）/ decision_log_template
+│   ├── prompts/                   # requirement_gate（A 线 v6）/ confirm_page_template（五段式 v0.4.0）/ pro_landing_gate（B 线三段 v2）/ audience_route（分流 v2）/ decision_log_template / fewshot_a_line（A 线完整样例）
 │   ├── chat_layman.ps1            # 多轮人话对话运行器（逐轮打印 + 日志落盘 + 脱敏）
 │   ├── check_chat_behavior.ps1    # 行为级检查（字数红线 / 猜参数 / 超预算无回归 / 甩工具调用原文 / 真假调用）
 │   ├── behavior_rules.json        # 行为级检查阈值配置（口径可调，脚本不写死）

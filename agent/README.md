@@ -7,7 +7,9 @@
 > **2026-12-19 晚 · 20 号整改清单（D-1~D-4 / E-1~E-3 / R-2）**：`prompts/requirement_gate.md` 升 v2.1（确认页未定项单列不进合计、已知事实清单、动作 0 先复述、每个问题带价格的「我的建议」、三种确认 + 四个校准动作、决策记录、可跳过留痕）；新增 `chat_layman.ps1` 多轮对话运行器与 `selftest_chat_layman.ps1`（mock 离线自测 19 项）；新增 `prompts/decision_log_template.md`。真实模型跑出 3 份 `logs/chat_layman_*.json`（主流程 11 轮 / 未定项 8 轮 / 跳过校准 5 轮）与 `logs/decision_log_20261219_2301.md`。
 >
 > **2026-12-19 深夜–12-20 凌晨 · 20 号 R-4**：可选后续模块全部加触发闸 `-UserSaidContinue`（用户没说「继续」→ 直接跳过、退出码 3，不读不写、不启动 EDA）——`build_bom.ps1`、`build_factory_report.ps1`、`verify/run_verify.ps1`（新增包装入口）、`verify/run_verify_pcb.ps1`；`verify/*.js` 头部加守卫（不可直接 invoke）。`selftest_rework17.ps1` 增至 **91 项**（含 R-4 触发闸与全仓旧口径清零断言；12-20 的 changelog 当时记成 105 项，与脚本实际断言不符，**以 91 为准**——见文末「自测项数（以实际断言为准）」）。
-> **2026-12-20 下午 · v0.4.0（21 号修改要点 + 20 号 F-3/F-4）**：`skills/idea2pcb-3gates/SKILL.md` 升 v0.4.0（六步主线：身份分流 → 认知提升 → 连续多批可点击 `AskUserQuestion` 选项卡 → 理解回显 → 出文档 A 线五段式 / B 线三段式 → 画板询问前置），`references/` 自包含 5 份（新增 `audience_route.md`、`pro_landing_gate.md`，与 `prompts/` 4 份逐字节一致）；`pro_landing_gate.md` 升 v2 改三段（思路 / 选型 / 风险）；`audience_route.md` 升 v2（开场第一句分流）；`confirm_page_template.md`、`optional-pipeline.md` 标 v0.4.0（画图前必须读嘉立创文章 `https://oshwhub.com/article/article_lbarnkya`；不画时给「可交付文档」）。F-3：`selftest_rework17.ps1` 无 pwsh 时 4 项触发闸检查 SKIP 不中断（顶部输出 `passed / failed / skipped`，失败才退出 1）；F-4：README / 作品说明书 / 验收表「确认页」统一改「五段式方案」，5 段写入验收项。真模型回归：小乌龟 7 句 `logs/chat_layman_20261220_1509_turtle_v040.json`、专业支线 `logs/chat_layman_20261220_1510_pro_v040.json`。
+> **2026-12-20 下午 · v0.4.0（21 号修改要点 + 20 号 F-3/F-4）**：`skills/idea2pcb-3gates/SKILL.md` 升 v0.4.0（六步主线：身份分流 → 认知提升 → 连续多批可点击 `AskUserQuestion` 选项卡 → 理解回显 → 出文档 A 线五段式 / B 线三段式 → 画板询问前置），`references/` 含 5 份提示词 + A 线 few-shot 样例（新增 `audience_route.md`、`pro_landing_gate.md`，与 `prompts/` 逐字节一致）；`pro_landing_gate.md` 升 v2 改三段（思路 / 选型 / 风险）；`audience_route.md` 升 v2（开场第一句分流）；`confirm_page_template.md`、`optional-pipeline.md` 标 v0.4.0（画图前必须读嘉立创文章 `https://oshwhub.com/article/article_lbarnkya`；不画时给「可交付文档」）。F-3：`selftest_rework17.ps1` 无 pwsh 时 4 项触发闸检查 SKIP 不中断（顶部输出 `passed / failed / skipped`，失败才退出 1）；F-4：README / 作品说明书 / 验收表「确认页」统一改「五段式方案」，5 段写入验收项。真模型回归：小乌龟 7 句 `logs/chat_layman_20261220_1509_turtle_v040.json`、专业支线 `logs/chat_layman_20261220_1510_pro_v040.json`。
+>
+> **2026-12-25 · 评测整改（P0-3 / P1②③④ / P2）**：`chat_layman.ps1` 无工具环境降级（system 末尾声明 + 把 `AskUserQuestion` 工具调用 JSON 就地渲染成编号选项；日志新增 `tool_ui` / `runtime_note` / `tool_call_rendered`）；`requirement_gate.md` 补 ≤120/≤200 字、无工具编号选项、先回应「我怕…」、术语解释、决策记录落点；A/B 红线分线（B 线可用 C 编号 / 换料费 / 打样口径）；新增 `fewshot_a_line.md`；SKILL 合并第 5 步 ⑤ 与第 6 步、补 5 行安装说明。详见 `changelog/2026-12-25.md`。
 
 ## 当前结构（2026-12-20）
 
@@ -24,8 +26,8 @@ agent/
 ├── selftest_report.ps1       # 出厂报告离线自测（27 项，含 9 项篡改必报错）
 ├── run_all.ps1               # 三套旧自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
 ├── selftest_rework17.ps1     # 17 号返工 + 20 号整改 + v0.4.0 结构自检（91 项，离线；版本统一 / 六步 / 五段式 / 三段式 / 触发闸 / 旧口径清零；无 pwsh 时 SKIP 不崩溃）
-├── chat_layman.ps1           # R-2 多轮人话对话运行器（逐轮打印 + logs/chat_layman_<时间>.json；mock 模式可离线自测）
-├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，19 项，不需要密钥、不联网）
+├── chat_layman.ps1           # R-2 多轮人话对话运行器（逐轮打印 + logs/chat_layman_<时间>.json；无工具环境降级为编号选项；mock 模式可离线自测）
+├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，26 项，不需要密钥、不联网；含 P0-3 无工具降级）
 ├── check_chat_behavior.ps1   # 多轮对话「行为级」检查（P0-2：字数红线 / 猜参数 / 超预算无回归 / 甩工具调用原文 / 真假调用）
 ├── behavior_rules.json       # 行为级检查的阈值配置（字数红线等口径都在这里，脚本不写死）
 ├── selftest_behavior.ps1     # 行为级检查器自身自测（35 项，fixtures 在 tests/behavior/）
@@ -34,7 +36,8 @@ agent/
 │   ├── confirm_page_template.md   # 五段式方案模板 v0.4.0（①~⑤ + 第 5 段先问画不画；不画→可交付文档；未定项单列不进合计）
 │   ├── decision_log_template.md   # E-2 决策记录（Decision Log）模板
 │   ├── audience_route.md          # 入口分流 v2（开场第一句就问：陪你把想法捋清楚 还是 心里已经有方案、想让我帮你落地）
-│   └── pro_landing_gate.md        # 专业支线提示词 v2（三段式：思路 → 选型 → 风险；可选理解回显；不写大白话场景）
+│   ├── pro_landing_gate.md        # 专业支线提示词 v2（三段式：思路 → 选型 → 风险；可选理解回显；不写大白话场景）
+│   └── fewshot_a_line.md          # A 线五段式完整合格样例（与 references/ 逐字节一致）
 └── README.md
 logs/
 ├── model_run_<provider>_<yyyymmdd_HHmm>.json   # 每次运行一条，含 model_name / model_version
@@ -66,7 +69,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 �
 
 | 脚本 | 实际断言数 | 说明 |
 |---|---|---|
-| `selftest_chat_layman.ps1` | **19** | mock 管道 / 日志字段 / 脱敏 / 缺密钥 / 提示词不存在 |
+| `selftest_chat_layman.ps1` | **26** | mock 管道 / 日志字段 / 脱敏 / 缺密钥 / 提示词不存在 + **P0-3 无工具降级**（工具调用 JSON → 编号选项、`tool_call_rendered=true`、无 JSON 外泄） |
 | `selftest.ps1` | **22** | 需求卡断言正反例 + 缺密钥端到端 + 标准答案 + 密钥扫描 |
 | `selftest_bom.ps1` | **17** | 含循环内逐行断言，随方案/器件行数变化 |
 | `selftest_report.ps1` | **27** | 含 9 项篡改必报错 |
@@ -81,7 +84,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 �
 pwsh -NoProfile -File .\agent\check_chat_behavior.ps1      # 退出码 0=无红灯 / 1=有红灯；报告 output/behavior_selfcheck.json
 ```
 
-- 五类红灯：字数超红线（阈值在 `agent/behavior_rules.json`，默认 120 字，方案轮豁免）、猜参数（没问 / 问了没答）、超预算无回归路径、甩工具调用原文或 JSON、真假模型调用分不出来。
+- 五类红灯：字数超红线（阈值在 `agent/behavior_rules.json`：普通轮 120 字、认知提升 / 理解回显 200 字、方案轮豁免）、猜参数（没问 / 问了没答）、超预算无回归路径、甩工具调用原文或 JSON、真假模型调用分不出来。
 - 首跑基线：6 份真实日志 **9 处红灯**（详见 `logs/README.md` 的「当前基线」表与 `output/behavior_selfcheck.json`）。
 - **`logs/*.json` 里的 `result=pass` 只代表管道跑通，不代表行为合规** —— 这一点写进了 `logs/README.md`。
 

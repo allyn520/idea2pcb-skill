@@ -5,13 +5,14 @@
     "version": "0.1.0",
     "pwsh": "7.5.4"
   },
-  "generated_at": "2026-12-25T20:37:30+08:00",
+  "generated_at": "2026-12-25T20:43:39+08:00",
   "rules": {
     "path": "agent/behavior_rules.json",
     "version": "0.1.0",
-    "sha256": "d5f752413bdfdb9466ff1507c1cd43b40894d81176e6b254b97e9f7699feb1e2",
+    "sha256": "b0fe6e0e329a1e1132412ae12112ff89bce823d674155768b4a1af0d9fe6ee85",
     "thresholds": {
       "max_reply_chars": 120,
+      "max_reply_chars_relaxed": 200,
       "threshold_source": "配置文件 agent/behavior_rules.json",
       "count_mode": "chars_no_whitespace",
       "exempt_plan_rounds": true
@@ -114,13 +115,15 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {3,4} 超过字数红线 120 字（最重第 3 轮 344 字）",
+          "detail": "单轮回复 {3,4} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 3 轮 344 字，红线 120）",
           "rounds": [
             3,
             4
           ],
           "evidence": "最重：第 3 轮 344 字 / 红线 120 字",
           "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 3,
           "worst_chars": 344,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -139,6 +142,8 @@
           "visible_chars": 42,
           "raw_chars": 42,
           "is_plan_round": false,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": false
         },
         {
@@ -146,6 +151,8 @@
           "visible_chars": 120,
           "raw_chars": 126,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -153,6 +160,8 @@
           "visible_chars": 344,
           "raw_chars": 402,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -160,6 +169,8 @@
           "visible_chars": 131,
           "raw_chars": 137,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -167,6 +178,8 @@
           "visible_chars": 40,
           "raw_chars": 44,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         }
       ]
@@ -186,7 +199,7 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {3,5,8} 超过字数红线 120 字（最重第 8 轮 385 字）",
+          "detail": "单轮回复 {3,5,8} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 8 轮 385 字，红线 120）",
           "rounds": [
             3,
             5,
@@ -194,6 +207,8 @@
           ],
           "evidence": "最重：第 8 轮 385 字 / 红线 120 字",
           "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 8,
           "worst_chars": 385,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -212,6 +227,8 @@
           "visible_chars": 35,
           "raw_chars": 35,
           "is_plan_round": false,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": false
         },
         {
@@ -219,6 +236,8 @@
           "visible_chars": 104,
           "raw_chars": 106,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -226,6 +245,8 @@
           "visible_chars": 155,
           "raw_chars": 161,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -233,6 +254,8 @@
           "visible_chars": 90,
           "raw_chars": 94,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -240,6 +263,8 @@
           "visible_chars": 142,
           "raw_chars": 146,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -247,6 +272,8 @@
           "visible_chars": 108,
           "raw_chars": 112,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -254,6 +281,8 @@
           "visible_chars": 90,
           "raw_chars": 92,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -261,6 +290,8 @@
           "visible_chars": 385,
           "raw_chars": 453,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         }
       ]
@@ -280,7 +311,7 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {2,3,4,5,6,11} 超过字数红线 120 字（最重第 6 轮 440 字）",
+          "detail": "单轮回复 {2,3,4,5,6,11} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 6 轮 440 字，红线 120）",
           "rounds": [
             2,
             3,
@@ -291,6 +322,8 @@
           ],
           "evidence": "最重：第 6 轮 440 字 / 红线 120 字",
           "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 6,
           "worst_chars": 440,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -302,6 +335,8 @@
           "visible_chars": 54,
           "raw_chars": 56,
           "is_plan_round": false,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": false
         },
         {
@@ -309,6 +344,8 @@
           "visible_chars": 126,
           "raw_chars": 134,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -316,6 +353,8 @@
           "visible_chars": 132,
           "raw_chars": 140,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -323,6 +362,8 @@
           "visible_chars": 160,
           "raw_chars": 170,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -330,6 +371,8 @@
           "visible_chars": 197,
           "raw_chars": 207,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -337,6 +380,8 @@
           "visible_chars": 440,
           "raw_chars": 511,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -344,6 +389,8 @@
           "visible_chars": 96,
           "raw_chars": 100,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -351,6 +398,8 @@
           "visible_chars": 76,
           "raw_chars": 78,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -358,6 +407,8 @@
           "visible_chars": 113,
           "raw_chars": 117,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -365,6 +416,8 @@
           "visible_chars": 93,
           "raw_chars": 97,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -372,6 +425,8 @@
           "visible_chars": 180,
           "raw_chars": 200,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         }
       ]
@@ -391,12 +446,14 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {3} 超过字数红线 120 字（最重第 3 轮 188 字）",
+          "detail": "单轮回复 {3} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 3 轮 188 字，红线 120）",
           "rounds": [
             3
           ],
           "evidence": "最重：第 3 轮 188 字 / 红线 120 字",
           "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 3,
           "worst_chars": 188,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -424,6 +481,8 @@
           "visible_chars": 2728,
           "raw_chars": 3287,
           "is_plan_round": true,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": true
         },
         {
@@ -431,6 +490,8 @@
           "visible_chars": 2576,
           "raw_chars": 3118,
           "is_plan_round": true,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": true
         },
         {
@@ -438,6 +499,8 @@
           "visible_chars": 188,
           "raw_chars": 215,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         }
       ]
@@ -457,13 +520,15 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {2,6} 超过字数红线 120 字（最重第 6 轮 269 字）",
+          "detail": "单轮回复 {2,6} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 6 轮 269 字，红线 200）",
           "rounds": [
             2,
             6
           ],
-          "evidence": "最重：第 6 轮 269 字 / 红线 120 字",
-          "limit": 120,
+          "evidence": "最重：第 6 轮 269 字 / 红线 200 字",
+          "limit": 200,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 6,
           "worst_chars": 269,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -544,6 +609,8 @@
           "visible_chars": 32,
           "raw_chars": 32,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -551,6 +618,8 @@
           "visible_chars": 232,
           "raw_chars": 1442,
           "is_plan_round": false,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": false
         },
         {
@@ -558,6 +627,8 @@
           "visible_chars": 86,
           "raw_chars": 1306,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -565,6 +636,8 @@
           "visible_chars": 79,
           "raw_chars": 771,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -572,6 +645,8 @@
           "visible_chars": 44,
           "raw_chars": 731,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         },
         {
@@ -579,6 +654,8 @@
           "visible_chars": 269,
           "raw_chars": 644,
           "is_plan_round": false,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": false
         },
         {
@@ -586,6 +663,8 @@
           "visible_chars": 1389,
           "raw_chars": 1586,
           "is_plan_round": true,
+          "relaxed_round": true,
+          "limit_chars": 200,
           "length_exempt": true
         }
       ]
@@ -605,12 +684,14 @@
         {
           "check": "REPLY_TOO_LONG",
           "severity": "red",
-          "detail": "单轮回复 {3} 超过字数红线 120 字（最重第 3 轮 375 字）",
+          "detail": "单轮回复 {3} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字；最重第 3 轮 375 字，红线 120）",
           "rounds": [
             3
           ],
           "evidence": "最重：第 3 轮 375 字 / 红线 120 字",
           "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
           "worst_round": 3,
           "worst_chars": 375,
           "threshold_source": "配置文件 agent/behavior_rules.json"
@@ -629,6 +710,8 @@
           "visible_chars": 1679,
           "raw_chars": 1924,
           "is_plan_round": true,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": true
         },
         {
@@ -636,6 +719,8 @@
           "visible_chars": 1816,
           "raw_chars": 2099,
           "is_plan_round": true,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": true
         },
         {
@@ -643,6 +728,8 @@
           "visible_chars": 375,
           "raw_chars": 426,
           "is_plan_round": false,
+          "relaxed_round": false,
+          "limit_chars": 120,
           "length_exempt": false
         }
       ]

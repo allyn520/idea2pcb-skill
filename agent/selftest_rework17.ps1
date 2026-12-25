@@ -73,7 +73,7 @@ Check-True ($skill.Contains('A 对，就按这个出方案') -and $skill.Contain
 Check-True ($skill.Contains('A 线 · 五段式') -and $skill.Contains('B 线 · 三段式') -and $skill.Contains('思路 → 选型 → 风险')) 'SKILL 输出结构：A 线五段式 / B 线三段式（思路 → 选型 → 风险）'
 Check-True ($skill.Contains('要不要现在就画原理图和 PCB 图？')) 'SKILL 第 6 步：明确问「要不要现在就画原理图和 PCB 图？」'
 Check-True ($skill.Contains('https://oshwhub.com/article/article_lbarnkya') -and $skill.Contains('画图前必须读取')) 'SKILL 引用嘉立创画图文章（画图前必须读取）'
-Check-True ($skill.Contains('其他 AI 或真人专家') -and $skill.Contains('直接据此画出原理图')) 'SKILL 可交付文档要求：其他 AI/专家能直接据此画原理图'
+Check-True ($skill.Contains('能支撑用户自主进行下一步计划') -and $skill.Contains('后续可选功能') -and $skill.Contains('不列为本次交付门槛') -and (-not $skill.Contains('其他 AI 或真人专家'))) 'SKILL 交付口径（2026-12-25 起）：方案够专业、支撑用户自主进行下一步计划，画图/PCB 是后续可选功能不列为交付门槛（旧句「其他 AI 或真人专家直接据此画出原理图」不再作为交付要求）'
 Check-True ($skill.Contains('不提旧流程的内部代号') -and $skill.Contains('不提打样') -and $skill.Contains('不向用户甩 JSON')) 'SKILL 红线保留：不提内部代号 / 不提打样 / 不甩 JSON'
 Check-True ($skill.Contains('不提打样、实物、点亮')) 'SKILL 红线：不提打样 / 实物 / 点亮'
 
@@ -116,7 +116,7 @@ Check-True ($tplRef.Contains('这时才展开') -and $tplRef.Contains('四步路
 Check-True ($tplRef.Contains('## 可交付文档（用户不画原理图 / PCB 时交这份）')) '新增「可交付文档」段（用户不画时交）'
 Check-True ($tplRef.Contains('### 硬件清单') -and $tplRef.Contains('### 可替换项与代价') -and $tplRef.Contains('### 风险')) '可交付文档含：硬件清单 / 可替换项与代价 / 风险'
 Check-True ($tplRef.Contains('合计：¥XX–XX（预估，能改）')) '可交付文档：合计标「（预估，能改）」'
-Check-True ($tplRef.Contains('其他 AI 或真人专家') -and $tplRef.Contains('直接据此画出原理图') -and $tplRef.Contains('不许有模糊表述')) '可交付文档：其他 AI 或真人专家能直接据此画原理图、不许有模糊表述'
+Check-True ($tplRef.Contains('支撑用户自主进行下一步计划') -and $tplRef.Contains('优秀的专业方案') -and $tplRef.Contains('不许有模糊表述') -and (-not $tplRef.Contains('其他 AI 或真人专家'))) '可交付文档：交付标准改为「优秀的专业方案、支撑用户自主进行下一步计划」(v0.4.0 起)，不许有模糊表述；旧句「其他 AI 或真人专家直接据此画出原理图」不再作为交付要求'
 Check-True ($tplRef.Contains('❌ 第 ⑤ 段没问')) '反例：第 ⑤ 段没问画板询问算不合格'
 
 # =====================================================================

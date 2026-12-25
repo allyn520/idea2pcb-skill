@@ -2,9 +2,13 @@
   "schema": "idea2pcb.behavior_rules/1",
   "version": "0.1.0",
   "updated_at": "2026-12-25",
-  "caliber_source": "skills/idea2pcb-3gates/SKILL.md 红线：每轮 ≤120 字（五段式方案 / 三段式方案除外）；不向用户甩 JSON。阈值一律在此配置，脚本内不写死。",
+  "caliber_source": "skills/idea2pcb-3gates/SKILL.md 红线（v0.4.0 + 2026-12-25 评测整改）：每轮 ≤120 字（五段式方案 / 三段式方案 / 认知提升 / 理解回显除外；认知提升与理解回显 ≤200 字）；不向用户甩 JSON。阈值一律在此配置，脚本内不写死。",
   "reply_length": {
     "max_chars": 120,
+    "relaxed": {
+      "max_chars": 200,
+      "markers": ["认知提升", "你可能没想到", "我理解你想做的是", "我理解你要做的是", "我理解你的约束是"]
+    },
     "count_mode": "chars_no_whitespace",
     "exempt_plan_rounds": true,
     "severity": "red"
