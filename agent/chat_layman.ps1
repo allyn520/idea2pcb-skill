@@ -69,6 +69,57 @@ function Get-PromptVersion([string]$text, [string]$fallback) {
     return $fallback
 }
 
+# P0-3：本运行器没有工具执行回路。传 tools 只会拿到 tool_calls（content 为空），
+# 因此不传 tools；改为在 system 末尾声明「无工具环境」，并要求正文渲染编号选项。
+$toolFallbackNote = @'
+【运行环境说明】本次对话没有 AskUserQuestion 等交互选项卡工具，也无法执行工具调用。禁止输出工具调用原文、函数名或 JSON（例如 {"name":"AskUserQuestion",...}）。需要用户选择时，直接在正文渲染编号选项（如 1A / 2B），并注明「本环境无点击选项，可回复序号」。
+'@
+
+# 兜底：模型仍吐出 AskUserQuestion 的工具调用 JSON 时，就地渲染成编号选项，避免原文甩给用户。
+function Convert-Idea2PcbToolCallToOptions {
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $Text }
+    $s = $Text.Trim()
+    if (-not ($s.StartsWith('{') -or $s.StartsWith('```'))) { return $Text }
+    try { $obj = ConvertFrom-Idea2PcbModelJson $s } catch { return $Text }
+    if ($obj -isnot [System.Collections.IDictionary]) { return $Text }
+    $name = [string](Get-Idea2PcbMapValue $obj 'name')
+    if ($name -notmatch 'AskUserQuestion') { return $Text }
+    $argsObj = Get-Idea2PcbMapValue $obj 'arguments'
+    if ($null -eq $argsObj) { $argsObj = Get-Idea2PcbMapValue $obj 'parameters' }
+    if ($null -eq $argsObj) { $argsObj = $obj }
+    $questions = Get-Idea2PcbMapValue $argsObj 'questions'
+    if (($questions -isnot [System.Collections.IList]) -or ($questions.Count -lt 1)) { return $Text }
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('本环境无点击选项，可回复序号（如 1A 2B）：')
+    for ($qi = 0; $qi -lt $questions.Count; $qi++) {
+        $q = $questions[$qi]
+        if ($q -isnot [System.Collections.IDictionary]) { continue }
+        $qText = [string](Get-Idea2PcbMapValue $q 'question')
+        if ([string]::IsNullOrWhiteSpace($qText)) { $qText = [string](Get-Idea2PcbMapValue $q 'header') }
+        if ([string]::IsNullOrWhiteSpace($qText)) { $qText = ('请选择（第 ' + ($qi + 1) + ' 题）') }
+        $multi = Get-Idea2PcbMapValue $q 'multiSelect'
+        $suffix = ''
+        if ($multi -eq $true) { $suffix = '（可多选）' }
+        $lines.Add(('{0}. {1}{2}' -f ($qi + 1), $qText, $suffix))
+        $opts = Get-Idea2PcbMapValue $q 'options'
+        if (($opts -is [System.Collections.IList]) -and ($opts.Count -gt 0)) {
+            for ($oi = 0; $oi -lt $opts.Count; $oi++) {
+                $o = $opts[$oi]
+                if ($o -isnot [System.Collections.IDictionary]) { continue }
+                $label = [string](Get-Idea2PcbMapValue $o 'label')
+                $desc = [string](Get-Idea2PcbMapValue $o 'description')
+                $letter = [string][char](65 + $oi)
+                $line = '  ' + $letter + '. ' + $label
+                if (-not [string]::IsNullOrWhiteSpace($desc)) { $line += ' —— ' + $desc }
+                $lines.Add($line)
+            }
+        }
+    }
+    if ($lines.Count -le 1) { return $Text }
+    return ($lines -join "`n")
+}
+
 $startedDt = [DateTimeOffset]::Now
 $startedAt = $startedDt.ToString('yyyy-MM-ddTHH:mm:sszzz')
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -93,6 +144,8 @@ $log = [ordered]@{
     prompt_file       = ($Prompt -replace '\\', '/')
     prompt_version    = ''
     prompt_sha256     = ''
+    tool_ui           = 'n/a'
+    runtime_note      = ''
     temperature       = $Temperature
     max_tokens        = $MaxTokens
     input_file        = ($InputFile -replace '\\', '/')
@@ -142,6 +195,13 @@ $promptText = [System.IO.File]::ReadAllText($promptFull, [System.Text.UTF8Encodi
 $log.prompt_sha256 = Get-Idea2PcbSha256Text $promptText
 $log.prompt_version = Get-PromptVersion $promptText '(未标注版本)'
 
+$systemText = $promptText
+if ($Provider -ne 'mock' -and $promptText.Contains('AskUserQuestion')) {
+    $systemText = $promptText + "`n`n" + $toolFallbackNote
+    $log.tool_ui = 'numbered-options-fallback'
+    $log.runtime_note = 'no AskUserQuestion tool: render numbered options, forbid tool-call JSON'
+}
+
 $userTurns = [System.Collections.Generic.List[string]]::new()
 foreach ($line in [System.IO.File]::ReadAllLines($inputFull, [System.Text.UTF8Encoding]::new($false))) {
     $t = $line.Trim()
@@ -181,7 +241,7 @@ if ($Provider -ne 'mock') {
 
 # ---------- 3) 逐轮对话 ----------
 $messages = [System.Collections.Generic.List[object]]::new()
-$messages.Add([ordered]@{ role = 'system'; content = $promptText })
+$messages.Add([ordered]@{ role = 'system'; content = $systemText })
 $roundLogs = [System.Collections.Generic.List[object]]::new()
 $usageTotals = [ordered]@{ prompt_tokens = 0; completion_tokens = 0; total_tokens = 0 }
 $modelsSeen = [System.Collections.Generic.List[string]]::new()
@@ -257,6 +317,8 @@ for ($i = 0; $i -lt $userTurns.Count; $i++) {
     }
 
     $roundSw.Stop()
+    $replyRaw = $reply
+    $reply = Convert-Idea2PcbToolCallToOptions $reply
     $reply = Protect-Idea2PcbSecretText $reply
     $messages.Add([ordered]@{ role = 'assistant'; content = $reply })
 
@@ -279,6 +341,7 @@ for ($i = 0; $i -lt $userTurns.Count; $i++) {
         model_version = $roundModel
         response_id   = $roundId
         usage         = [ordered]@{ prompt_tokens = $promptTok; completion_tokens = $completionTok; total_tokens = $totalTok }
+        tool_call_rendered = ($reply -ne (Protect-Idea2PcbSecretText $replyRaw))
         duration_ms   = [int]$roundSw.ElapsedMilliseconds
     })
 

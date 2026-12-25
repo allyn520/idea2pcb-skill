@@ -61,3 +61,4 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 | `logs/chat_layman_20261220_1510_pro_v040.json`（转录 `…_pro_v040_transcript.md`） | 3 | `model_version=deepseek-flash`，总 tokens 11116；每轮固定三段（思路 / 选型 / 风险）；指定型号只标风险；第 3 轮不画板则止于方案 |
 
 > 2026-12-19 的 4 份 v2.1 日志（main / undecided / skip / pro）保留作历史证据，不再代表当前口径。
+> 2026-12-25 P0-3：`chat_layman.ps1` 已加无工具环境降级（system 末尾声明 + 工具调用 JSON 就地渲染编号选项）；上表 2026-12-20 日志里的 `AskUserQuestion` 工具调用文本属修复前历史证据，原样保留不改。
