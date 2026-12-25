@@ -1,0 +1,11 @@
+# real6 行为检查（v0.3.6）
+[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 0），合计 7 轮
+          判定：RED（红灯 2 处 / 黄灯 0 处）
+  预算核对状态：checked_over_paths_all_discarded=1
+  [红灯] REPLY_TOO_LONG：1 份日志 / 2 轮
+  [红灯] BUDGET_EXCEEDED_PATHS_DISCARDED：1 份日志 / 1 轮
+  —— 红灯日志 ——
+  · logs/chat_layman_20261226_0004_real6.json（7 轮）：REPLY_TOO_LONG / BUDGET_EXCEEDED_PATHS_DISCARDED
+  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。
+          机器可读结果：output/behavior_selfcheck.json
+退出码=1
