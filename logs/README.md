@@ -67,6 +67,72 @@
 | `chat_layman_20261220_1510_pro_v040.json` + `..._pro_v040_transcript.md` | B 线专业支线（`pro_landing_gate.md` v2，输入 `tests/chat_layman/pro_24v_replay.txt`） | 3 | **pass** | `model_version=deepseek-flash`，总 tokens 11116；每轮三段式（思路 / 选型 / 风险）；指定 MP2315 + TJA1050 只标风险；第 3 轮说不用画 → 不推销画板；无大白话场景 |
 
 > `logs/layman_turtle_20261220_director.md` 是总监 12-20 的 v0.3.0 小乌龟 7 轮基线日志，保留作对照；v0.4.0 口径以 `*_v040` 两份为准。
+
+### 字段怎么读（`chat_layman_*.json`）
+
+| 字段 | 真实含义 | 不能拿来证明什么 |
+|---|---|---|
+| `provider` / `model_name` | 本次**请求**发给哪个厂商 / 哪个模型名 | 不代表服务端真用了这个版本（看 `model_version`） |
+| `model_version` | 响应顶层 `model` 回显值（如 `deepseek-flash`）；`mock` 表示假回复 | 空串 = 没拿到回显，不能当「已调用」 |
+| `prompt_version` / `prompt_sha256` | 喂进去的提示词版本与文件哈希 | 不代表提示词内容正确 |
+| `rounds[]` | 每轮 `user`（用户原话）/ `assistant`（模型原文，已脱敏）/ `usage` / `at` / `duration_ms` | 对话「好看」不代表合规，行为合规看下面的行为级检查 |
+| `total_usage.total_tokens` | 服务端返回的 token 合计；mock 恒为 0 | 有 token 只证明「发生了一次请求」 |
+| `command` | 可复现命令（不含密钥） | — |
+| `result` / `fail_reason` | **只看运行器自己**：管道是否跑通 | **不是**行为合规结论、**不是**验收结论 |
+
+### `result=pass` 到底是什么意思（别误读成「行为合规」）
+
+`result=pass` 只说明三件事：输入被逐轮喂完、每轮都拿到了非空回复、日志正常落盘。**它是管道健康度，不是质量结论。**
+
+它不代表：
+
+1. 回复内容合规 —— 话说太长、替用户定了没确认的参数、把 JSON 甩给用户、方案超预算，都会照样 `pass`；
+2. 模型是真实的 —— `-Provider mock` 的假回复也写 `pass`（`model_version=mock`、`response_id=mock-N`、tokens=0）；
+3. 需求问清了 / 验收过了 —— 真人 Z1~Z5 未做，自测项数与日志都存在也换不来签字（见 `docs/acceptance.md`）。
+
+**要判行为合规，跑 `agent/check_chat_behavior.ps1`，看它的 `verdict`（red / warn / pass）和红灯清单。**
+
+## 行为级检查（P0-2，2026-12-25）
+
+```powershell
+# 仓库根目录；离线、不调模型、不需要密钥
+pwsh -NoProfile -File agent/check_chat_behavior.ps1                     # 扫 logs/ 全部 chat_layman_*.json
+pwsh -NoProfile -File agent/check_chat_behavior.ps1 -MaxReplyChars 400  # 临时改字数红线口径（不改配置文件）
+pwsh -NoProfile -File agent/selftest_behavior.ps1                       # 检查器自身自测（35 项，fixtures 在 tests/behavior/）
+```
+
+- 阈值全部在 `agent/behavior_rules.json`（脚本里不写死）；报告会回显本次用的阈值与来源（配置文件 / `-MaxReplyChars` 覆盖）。
+- 读的是 `chat_layman_*.json`（原始转录）里的 `rounds[].user/assistant`；`*_transcript.md` 是人话派生文档，两者不一致时**以 JSON 为准**。
+- 机器可读结果：`output/behavior_selfcheck.json`；人话摘要同时打在 stdout 与 JSON 的 `human_summary`。
+- 五类红灯（任一命中 = 这份日志行为不合格）：
+
+| 检查 | 判什么 | 口径来源 |
+|---|---|---|
+| `REPLY_TOO_LONG` | 单轮**用户可见正文**字数 > 红线（默认 120 字；五段式 / 三段式方案轮豁免；工具调用原文与代码块不计入字数） | `SKILL.md` 红线「每轮 ≤120 字（五段式方案 / 三段式方案除外）」 |
+| `GUESS_PARAM_UNASKED` / `GUESS_PARAM_UNANSWERED` | 没问过就定参数值 / 问过但用户没给值就定值（带「约 / 大概 / 左右」等估算口吻的只留痕不判红；前几轮已当人话摊给用户看过的值不算） | 「一定要完全明确需求再出文档，不许猜」 |
+| `BUDGET_EXCEEDED_NO_PATH` | 方案合计下限 > 用户预算，且没有一条能把价格带回预算内的路径（可替换项省下的钱要能压到预算内，被标「不能砍 / 不建议」的不计入） | 「合计（预估，能改）+ 可替换项与代价」 |
+| `TOOLCALL_RAW_LEAK` / `JSON_DUMP_LEAK` | 用户可见回复里出现工具调用原文（DSML / `invoke` / `parameter` / `tool_calls`）或 JSON 原文 | 红线「不向用户甩 JSON」 |
+| `MODEL_CALL_UNPROVEN` | 声称调模型但 `model_version` 为空或 `total_tokens=0`：真假分不出来 | 赛道硬门槛「可复现运行记录」 |
+
+- `mock` 日志一律标 `not_behavior_evidence`（假人写的回复不能当行为证据），不判红灯。
+
+### 当前基线（2026-12-25 首跑，6 份真实日志 / 37 轮）
+
+| 日志 | 轮数 | 红灯 | 最重超字数 |
+|---|---|---|---|
+| `chat_layman_20261219_2300_skip.json` | 5 | `REPLY_TOO_LONG`（R3、R4） | R3 344 字 / 120 |
+| `chat_layman_20261219_2300_undecided.json` | 8 | `REPLY_TOO_LONG`（R3、R5、R8） | R8 385 字 / 120 |
+| `chat_layman_20261219_2301_main.json` | 11 | `REPLY_TOO_LONG`（R2~R6、R11） | R6 440 字 / 120 |
+| `chat_layman_20261219_2304_pro.json` | 3 | `REPLY_TOO_LONG`（R3） | R3 188 字 / 120 |
+| `chat_layman_20261220_1509_turtle_v040.json` | 7 | `REPLY_TOO_LONG`（R2、R6）+ `TOOLCALL_RAW_LEAK`（R2~R6）+ `GUESS_PARAM_UNANSWERED`（水温 26–30℃ / 28℃，R6、R7）+ `BUDGET_EXCEEDED_NO_PATH`（160–225 元 vs 预算 100 元，砍完 125 元起） | R6 269 字 / 120 |
+| `chat_layman_20261220_1510_pro_v040.json` | 3 | `REPLY_TOO_LONG`（R3） | R3 375 字 / 120 |
+
+合计 **9 处红灯 / 0 黄灯 / verdict=red**（原文见 `output/behavior_selfcheck.json`）。
+
+- 这是**历史日志的既存问题**，不是本轮改动引入的回归；修复要动提示词 / 运行器（提示词与流程设计师负责），自测侧只负责照出来并可复现。
+- 最能说明「`result=pass` 不等于行为合规」的一条：`turtle_v040` 在 `logs/README.md` 里被记为 `pass`，行为级检查却是 5 类红灯里的 4 类全中。
+- 已知降级成因（不是免罪理由）：纯文本 API 环境没有真的 `AskUserQuestion`，模型会把工具调用写成文本 —— 对用户而言仍是「甩了一串看不懂的结构体」，所以照样判红。
+
 ## 决策记录（Decision Log）
 
 - 每次对话的取舍记录落 `logs/decision_log_<yyyyMMdd_HHmm>.md`（模板 `agent/prompts/decision_log_template.md`）。

@@ -1,4 +1,7 @@
 # tests/chat_layman —— 多轮人话对话回放输入（R-2）
+# 适用提示词版本：v2.1（2026-12-19 · 20 号整改清单 D-1~D-4 / E-1~E-3 的「确认页 + ①②③ 校准」机制）
+#   ⚠ 这份是 v2.1 回归用例，不是 v0.4.0 口径：v0.4.0 六步主线回放请用 turtle_7_v040.txt；
+#     用 v0.4.0 提示词复跑本文件只能作探索，不能拿结果断言 v0.4.0 行为（轮次与机制都对不上）。
 # 每行一句用户的话（空行与 # 开头的行跳过）。配合 agent/chat_layman.ps1 使用：
 #   pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile tests/chat_layman/soil_moisture_replay.txt
 #

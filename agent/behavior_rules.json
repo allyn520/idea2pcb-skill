@@ -1,0 +1,82 @@
+{
+  "schema": "idea2pcb.behavior_rules/1",
+  "version": "0.1.0",
+  "updated_at": "2026-12-25",
+  "caliber_source": "skills/idea2pcb-3gates/SKILL.md 红线：每轮 ≤120 字（五段式方案 / 三段式方案除外）；不向用户甩 JSON。阈值一律在此配置，脚本内不写死。",
+  "reply_length": {
+    "max_chars": 120,
+    "count_mode": "chars_no_whitespace",
+    "exempt_plan_rounds": true,
+    "severity": "red"
+  },
+  "plan_round": {
+    "five_section_markers": ["①", "②", "③", "④", "⑤"],
+    "min_five_section_markers": 3,
+    "three_section_markers": ["思路", "选型", "风险"]
+  },
+  "toolcall_leak": {
+    "severity": "red",
+    "markers": ["<｜｜DSML｜｜", "<invoke", "<parameter", "\"tool_calls\"", "function_call"]
+  },
+  "json_leak": {
+    "severity": "red",
+    "fenced_pattern": "```\\s*(?:json)?\\s*[\\[{]",
+    "inline_pattern": "\"questions\"\\s*:|\\{\\s*\"[A-Za-z_][A-Za-z0-9_]*\"\\s*:[\\s\\S]{20,}?\\}",
+    "line_prefix_pattern": "^\\s*[\\[{]\\s*\""
+  },
+  "guess_param": {
+    "severity": "red",
+    "hedge_words": ["约", "大概", "大约", "左右", "上下", "如", "例如", "比如", "预估", "示例", "参考", "待确认", "需确认", "可选", "按你说的算", "通常", "一般", "以上", "量级"],
+    "ask_keywords": ["？", "?"],
+    "rules": [
+      {
+        "id": "temp_set",
+        "label": "温度设定值",
+        "patterns": [
+          "(?:设定|控在|保持|调到|定在|设成|恒定)\\s*(\\d{2})\\s*[–\\-~至]\\s*(\\d{2})\\s*(?:℃|°C|度)",
+          "(?:设定|控在|保持|调到|定在|设成|恒定)\\s*(\\d{2})\\s*(?:℃|°C|度)"
+        ],
+        "ask_keywords": ["温度", "水温", "多少度", "℃", "度"]
+      },
+      {
+        "id": "power",
+        "label": "加热/输出功率",
+        "patterns": ["(?:用|选|取|配|得|需要)\\s*(\\d{2,4})\\s*W"],
+        "ask_keywords": ["功率", "瓦"]
+      },
+      {
+        "id": "board_size",
+        "label": "板子尺寸",
+        "patterns": ["(\\d{2,3})\\s*[×x]\\s*(\\d{2,3})\\s*mm"],
+        "ask_keywords": ["尺寸", "多大", "mm"]
+      }
+    ]
+  },
+  "budget": {
+    "severity": "red",
+    "budget_patterns": [
+      "预算[^0-9一二三四五六七八九十百千\\n]{0,6}(?:大概|大约|约)?\\s*([0-9一二三四五六七八九十百千]+)\\s*(?:块|元)",
+      "([0-9]+)\\s*(?:元|块)以内"
+    ],
+    "total_patterns": [
+      "合计[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
+      "合计[^0-9\\n]{0,10}[¥￥]?\\s*(\\d+)\\s*元",
+      "合计[^0-9\\n]{0,10}[¥￥]\\s*(\\d+)"
+    ],
+    "within_patterns": [
+      "(?:控制在|降到|回到|压到|压回|不超过|收进|回到预算内)\\s*[¥￥]?\\s*(\\d+)\\s*元"
+    ],
+    "saving_patterns": [
+      "省(?:约|下|掉)?\\s*[¥￥]?\\s*(\\d+)\\s*[–\\-~至]\\s*(\\d+)\\s*元",
+      "省(?:约|下|掉)?\\s*[¥￥]?\\s*(\\d+)\\s*元"
+    ],
+    "saving_exclude_words": ["不能砍", "不建议", "底线", "失效", "别砍", "不能省"],
+    "path_keywords": ["可替换项", "可以换", "砍掉", "减配", "降本", "换个做法"]
+  },
+  "model_call": {
+    "severity": "red",
+    "mock_providers": ["mock"],
+    "mock_markers": ["mock"],
+    "min_total_tokens": 1
+  }
+}

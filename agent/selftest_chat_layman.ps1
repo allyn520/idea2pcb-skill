@@ -20,7 +20,7 @@ Check-True (Test-Path -LiteralPath $runner -PathType Leaf) 'R-2 runner 存在：
 $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
 if (-not $pwshCmd) { Write-Output '[FAIL] 找不到 pwsh（PowerShell 7），无法运行子进程自测'; exit 2 }
 
-$tmp = Join-Path $env:TEMP ('chat_layman_selftest_' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('chat_layman_selftest_' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
 
 try {

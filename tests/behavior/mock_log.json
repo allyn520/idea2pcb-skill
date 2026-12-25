@@ -1,0 +1,24 @@
+{
+  "run_type": "chat_layman",
+  "provider": "mock",
+  "model_name": "mock",
+  "model_version": "mock",
+  "prompt_version": "fixture-v0.4.0",
+  "started_at": "2026-12-25T10:06:00+08:00",
+  "finished_at": "2026-12-25T10:06:05+08:00",
+  "duration_ms": 5,
+  "round_count": 1,
+  "total_usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 },
+  "result": "pass",
+  "fail_reason": "",
+  "rounds": [
+    {
+      "round": 1,
+      "user": "我想做个小东西",
+      "assistant": "这是一段假回复，故意写得很长很长，用来说明 mock 日志不能当行为证据：假人写的回复就算超过字数红线、就算把 JSON 甩给用户，也不能拿来证明真模型的行为合规，所以检查脚本只把它标成 not_behavior_evidence，不判红灯。",
+      "model_version": "mock",
+      "response_id": "mock-1",
+      "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 }
+    }
+  ]
+}
