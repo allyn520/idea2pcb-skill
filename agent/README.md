@@ -27,7 +27,7 @@ agent/
 ├── run_all.ps1               # 三套旧自测兼容入口（PS5.1 有 pwsh 自动转交，无 pwsh 给出安装指引；不调用模型）
 ├── selftest_rework17.ps1     # 17 号返工 + 20 号整改 + v0.4.0 结构自检（91 项，离线；版本统一 / 六步 / 五段式 / 三段式 / 触发闸 / 旧口径清零；无 pwsh 时 SKIP 不崩溃）
 ├── chat_layman.ps1           # R-2 多轮人话对话运行器（逐轮打印 + logs/chat_layman_<时间>.json；无工具环境降级为编号选项；mock 模式可离线自测）
-├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，26 项，不需要密钥、不联网；含 P0-3 无工具降级）
+├── selftest_chat_layman.ps1  # chat_layman 离线自测（mock，39 项，不需要密钥、不联网；含 P0-3 纯 JSON / DSML 混合降级）
 ├── check_chat_behavior.ps1   # 多轮对话「行为级」检查（P0-2：字数红线 / 猜参数 / 超预算无回归 / 甩工具调用原文 / 真假调用）
 ├── behavior_rules.json       # 行为级检查的阈值配置（字数红线等口径都在这里，脚本不写死）
 ├── selftest_behavior.ps1     # 行为级检查器自身自测（35 项，fixtures 在 tests/behavior/）
@@ -69,7 +69,7 @@ output/behavior_selfcheck.json     # 行为级检查首跑报告（2026-12-25 �
 
 | 脚本 | 实际断言数 | 说明 |
 |---|---|---|
-| `selftest_chat_layman.ps1` | **26** | mock 管道 / 日志字段 / 脱敏 / 缺密钥 / 提示词不存在 + **P0-3 无工具降级**（工具调用 JSON → 编号选项、`tool_call_rendered=true`、无 JSON 外泄） |
+| `selftest_chat_layman.ps1` | **39** | mock 管道 / 日志字段 / 脱敏 / 缺密钥 / 提示词不存在 + **P0-3 无工具降级**（工具调用 JSON → 编号选项、`tool_call_rendered=true`、无 JSON 外泄） |
 | `selftest.ps1` | **22** | 需求卡断言正反例 + 缺密钥端到端 + 标准答案 + 密钥扫描 |
 | `selftest_bom.ps1` | **17** | 含循环内逐行断言，随方案/器件行数变化 |
 | `selftest_report.ps1` | **27** | 含 9 项篡改必报错 |

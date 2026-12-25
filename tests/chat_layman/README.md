@@ -10,6 +10,8 @@
 | `undecided_power_replay.txt` | v2.1（未定项机制 v0.4.0 仍保留） | D-1 未定项场景：供电一直没定 → 「这几件还没定」，不进合计。可换 v0.4.0 提示词复跑，只判「未定项有没有混进合计」 |
 | `skip_calibration_replay.txt` | v2.1（跳过校准 v0.4.0 仍保留） | E-3 场景：连续三次「别问了，直接给方案」→ 不卡住、不重复劝、有「校准状态：用户跳过」。可换 v0.4.0 提示词复跑，只判留痕 |
 | `mock_replies.json` | 任意 | 离线自测用的假回复（mock 模式，不联网、不需要密钥） |
+| `mock_toolcall_pure_json.json` | 任意 | **P0-3 降级 fixture（纯 JSON）**：整段就是 `AskUserQuestion` 工具调用 JSON，无正文；断言渲染成编号选项、不甩 JSON |
+| `mock_dsml_mixed.json` | 任意 | **P0-3 降级 fixture（正文 + DSML 混合）**：`logs/chat_layman_20261220_1509_turtle_v040.json` 第 2 轮 assistant 原文（1442 字符 / 6 处 DSML 标记）固化；断言 DSML / JSON / `AskUserQuestion` / `"questions"` 0 命中、正文保留、编号选项 ≥4 题、`tool_ui=numbered-options-fallback`、`tool_call_rendered=true` |
 
 > **版本注记（P1⑤）**：上面 3 份 `*_replay.txt` 是 2026-12-19 v2.1 的回归用例，**没有改写**（改写会动既有断言的判定口径）；
 > 现在按「文件头写明适用提示词版本 + 本表标注」的方式区分口径。v0.4.0 的行为判据以 `turtle_7_v040.txt`（A 线）与

@@ -1,0 +1,6 @@
+{
+  "replies": [
+    "{\"name\": \"AskUserQuestion\", \"arguments\": {\"questions\": [{\"header\": \"缸多大\", \"question\": \"龟缸大概多大？\", \"multiSelect\": false, \"options\": [{\"label\": \"小缸 20L 内（推荐）\", \"description\": \"加热棒 50W，几十块\"}, {\"label\": \"中缸 20–60L\", \"description\": \"贵二三十块\"}]}, {\"header\": \"怎么供电\", \"question\": \"打算怎么供电？\", \"options\": [{\"label\": \"插墙电（推荐）\", \"description\": \"最省事最便宜\"}, {\"label\": \"电池\", \"description\": \"撑不住，不推荐\"}]}]}}"
+  ],
+  "note": "纯工具调用 JSON（无正文）形态的 mock 回复"
+}

@@ -22,7 +22,7 @@
 |---|---|---|---|
 | ① 认知提升（内核） | 主动点出你没想到的坑，让每个选择都带上价格 / 代价 | 1~2 条你没想到的点 + 带价选项 | 变成只会追问的问卷 |
 | ② 可执行方案 | 把想清楚的事变成功能、器件、价格、风险 | **五段式方案**（A 线）/ **三段式方案**（B 线：思路 / 选型 / 风险） | 聊完就散 |
-| ③ 画图（可选） | 用户说「要画」才读文章、才动 EDA | 原理图 / PCB / 制造文件 + 报价页 | 只停在纸面 |
+| ③ 画图（可选） | 用户说「要画」才读文章、才动 EDA | 原理图 / PCB / 制造文件 + 下单 URL（报价页截图受登录拦截，未闭环） | 方案照样交付；画图属后续功能，不在承诺内 |
 
 **主线六步（顺序固定）**：
 
@@ -43,7 +43,7 @@
 | 交付物 | **五段式方案**（功能 / 硬件 / 价格 / 风险 / 要不要画） | **三段式方案**：思路 / 选型 / 风险 |
 | 出口 | 问「要不要现在就画原理图和 PCB 图？」 | 他要画图才进画图 |
 
-**这个仓库解决谁的什么问题**：给有硬件想法、但说不清需求、也不知道价格由什么决定的零基础用户（学生、爱好者、软件转硬件）一条从大白话到「想清楚 + 五段式方案」的路径；他愿意的话，再走到能下单的制造文件（Gerber / BOM / 坐标文件 + 下单页 URL，不支付、不下单、不采购）。同时把提示词、多轮对话日志、验收表、出厂报告 Schema 与已知陷阱开源，供想给 EDA 流程加「可判定质量关」的开发者复用。**能力现状以下表为准，未实现的不宣称。**
+**这个仓库解决谁的什么问题**：给有硬件想法、但说不清需求、也不知道价格由什么决定的零基础用户（学生、爱好者、软件转硬件）一条从大白话到「想清楚 + 五段式方案」的路径；拿到这份优秀的专业方案后，用户可以自己进行下一步计划（自己画图、找工程师、采购或其他），**画图 / 制造文件属后续可选功能，不在本次承诺内**（用户说要画才走，不画不影响方案本身算交付）。同时把提示词、多轮对话日志、验收表、出厂报告 Schema 与已知陷阱开源，供想给 EDA 流程加「可判定质量关」的开发者复用。**能力现状以下表为准，未实现的不宣称。**
 
 ---
 
@@ -51,9 +51,9 @@
 
 | 能力 | 状态 | 证据 |
 |---|---|---|
-| 对话式需求探索（主线，SKILL v0.4.0 · `requirement_gate.md` v6） | 🟡 结构自检 2 条旧口径断言待回归更新（`selftest_rework17.ps1` L76/L119，见 changelog）+ 真实模型小乌龟 7 句重跑已落盘；**真人 Z1~Z5 未做** | `logs/chat_layman_20261220_1509_turtle_v040.json`（7 轮 / 26213 tokens / `deepseek-flash`；转录 `…_turtle_v040_transcript.md`）：轮 1 身份分流 → 轮 2 复述 + 认知提升 2 条 + AskUserQuestion → 轮 3–5 连续补问 + 代价 → 轮 6 理解回显（我理解你要做的是… + 我的建议是…）+ 确认选项卡 → 轮 7 五段式（3 条编号功能 / 合计「约 160–225 元（预估，能改）」/ 可替换项与代价 / 风险四项 / 第 ⑤ 段画板询问 + 可交付文档）。2026-12-19 的 4 份旧实录（主流程 11 轮等）保留在 `logs/` 作历史证据。**真人 Z1~Z5 测试尚未进行，在此之前不算验收通过** |
+| 对话式需求探索（主线，SKILL v0.4.0 · `requirement_gate.md` v6） | 🟡 结构自检已过：`selftest_rework17.ps1` **91 passed / 0 failed / 0 skipped**（exit 0，2026-12-25 集成阶段已把 L76/L119 两条旧口径断言改为新承诺口径，见 changelog）+ 真实模型小乌龟 7 句重跑已落盘；**真人 Z1~Z5 未做** | `logs/chat_layman_20261220_1509_turtle_v040.json`（7 轮 / 26213 tokens / `deepseek-flash`；转录 `…_turtle_v040_transcript.md`）：轮 1 身份分流 → 轮 2 复述 + 认知提升 2 条 + AskUserQuestion → 轮 3–5 连续补问 + 代价 → 轮 6 理解回显（我理解你要做的是… + 我的建议是…）+ 确认选项卡 → 轮 7 五段式（3 条编号功能 / 合计「约 160–225 元（预估，能改）」/ 可替换项与代价 / 风险四项 / 第 ⑤ 段画板询问 + 可交付文档）。2026-12-19 的 4 份旧实录（主流程 11 轮等）保留在 `logs/` 作历史证据。**真人 Z1~Z5 测试尚未进行，在此之前不算验收通过** |
 | 专业支线（`audience_route.md` + `pro_landing_gate.md` v2） | ✅ 真实模型三段式实录已落盘 | `logs/chat_layman_20261220_1510_pro_v040.json`（3 轮 / 11116 tokens）：固定三段（思路 / 选型 / 风险）；照用户指定的 MP2315 + TJA1050 只标风险；第 3 轮用户说不用画 → 不进画图；无小白话术（旧五段实录 `…_2304_pro.json` 保留作历史证据） |
-| 多轮人话对话运行器（R-2） | ✅ 已验证（离线自测 26 项 + 真模型 4 份日志） | `agent/chat_layman.ps1`、`agent/selftest_chat_layman.ps1`、`tests/chat_layman/`；日志字段含模型版本 / 时间 / 每轮输入输出 / token 用量 / prompt 版本与 sha256；密钥只从环境变量读 |
+| 多轮人话对话运行器（R-2） | ✅ 已验证（离线自测 39 项 + 真模型 4 份日志） | `agent/chat_layman.ps1`、`agent/selftest_chat_layman.ps1`、`tests/chat_layman/`；日志字段含模型版本 / 时间 / 每轮输入输出 / token 用量 / prompt 版本与 sha256；密钥只从环境变量读 |
 | 多轮对话**行为级检查**（P0-2，2026-12-25） | 🔴 首跑有红灯（历史日志的既存问题，未修复） | `agent/check_chat_behavior.ps1` + `agent/behavior_rules.json`：6 份真实日志 / 37 轮 → 9 处红灯。字数超红线（普通轮 120 / 认知提升·理解回显 200）15 轮（最重 440 字）；`turtle_v040` 另有工具调用原文外泄（R2~R6）、水温 26–30℃ / 28℃ 用户没确认就定值、方案 160–225 元对不上 100 元预算且无回归路径。清单见 [logs/README.md](logs/README.md)，原文 `output/behavior_selfcheck.json` |
 | （可选后续）选型样例 BOM | 🟡 样例已验证，未接实时价格 / 库存 | `agent/build_bom.ps1 -UserSaidContinue` 生成 `tests/case2_bom/output_bom.json`（2 套方案：全基础件换料费 0 / 含 1 种扩展件换料费 20 且给出 `suggest_basic_alt=C25804`）；`agent/selftest_bom.ps1` 17 项全过；未接需求卡与实时商城数据 |
 | （可选后续）原理图侧最小闭环 | ✅ 已验证（需本机 lceda-pro V4.1.70+） | `verify/verify_result.json`：22 步全过，悬空引脚 6→2→0，违规对象 7→3→1，`project.uuidReadbackMatched=true`；耗时以该文件 `totalMs` 为准（约 4~13 秒，随机器与新建工程波动） |
@@ -98,7 +98,7 @@ pwsh -NoProfile -File .\agent\chat_layman.ps1 -Provider deepseek -Model deepseek
 
 ```powershell
 pwsh -NoProfile -File .\agent\selftest_rework17.ps1    # 结构 / 口径自检（含 R-4 触发闸与旧口径清零，91 项）
-pwsh -NoProfile -File .\agent\selftest_chat_layman.ps1 # 多轮运行器离线自测（mock，26 项；含 P0-3 无工具降级）
+pwsh -NoProfile -File .\agent\selftest_chat_layman.ps1 # 多轮运行器离线自测（mock，39 项；含 P0-3 无工具降级：纯 JSON + 正文/DSML 混合两条 fixture）
 pwsh -NoProfile -File .\agent\selftest_behavior.ps1    # 行为级检查器自测（35 项，每类红灯都有 fixture 能抓住）
 pwsh -NoProfile -File .\agent\run_all.ps1              # 旧三套回归（需求卡 22 + BOM 17 + 出厂报告 27 项）
 ```

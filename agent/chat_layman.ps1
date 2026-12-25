@@ -75,25 +75,86 @@ $toolFallbackNote = @'
 【运行环境说明】本次对话没有 AskUserQuestion 等交互选项卡工具，也无法执行工具调用。禁止输出工具调用原文、函数名或 JSON（例如 {"name":"AskUserQuestion",...}）。需要用户选择时，直接在正文渲染编号选项（如 1A / 2B），并注明「本环境无点击选项，可回复序号」。
 '@
 
-# 兜底：模型仍吐出 AskUserQuestion 的工具调用 JSON 时，就地渲染成编号选项，避免原文甩给用户。
-function Convert-Idea2PcbToolCallToOptions {
-    param([AllowEmptyString()][string]$Text)
-    if ([string]::IsNullOrWhiteSpace($Text)) { return $Text }
-    $s = $Text.Trim()
-    if (-not ($s.StartsWith('{') -or $s.StartsWith('```'))) { return $Text }
-    try { $obj = ConvertFrom-Idea2PcbModelJson $s } catch { return $Text }
-    if ($obj -isnot [System.Collections.IDictionary]) { return $Text }
-    $name = [string](Get-Idea2PcbMapValue $obj 'name')
-    if ($name -notmatch 'AskUserQuestion') { return $Text }
-    $argsObj = Get-Idea2PcbMapValue $obj 'arguments'
-    if ($null -eq $argsObj) { $argsObj = Get-Idea2PcbMapValue $obj 'parameters' }
-    if ($null -eq $argsObj) { $argsObj = $obj }
-    $questions = Get-Idea2PcbMapValue $argsObj 'questions'
-    if (($questions -isnot [System.Collections.IList]) -or ($questions.Count -lt 1)) { return $Text }
+# 兜底：模型仍吐出 AskUserQuestion 工具调用时，就地渲染成编号选项，避免原文甩给用户。
+# 覆盖两种真实形态：① 整段就是工具调用 JSON；②「大白话正文 + DSML / <tool_call> / 裸 JSON 工具块」。
+# 第 ② 种是历史日志里用户最容易撞上的形态（正文以中文开头，原判据 StartsWith('{') 拦不住）。
+$script:Idea2PcbToolCallRendered = $false
+
+# 从任意文本里扫出所有平衡的 {...} 片段（跳过字符串内的括号），用于切裸 JSON 工具块。
+function Get-Idea2PcbJsonObjectCandidates {
+    param([string]$Text)
+    $list = [System.Collections.Generic.List[object]]::new()
+    $quote = [char]34; $slash = [char]92; $lb = [char]123; $rb = [char]125
+    $depth = 0; $start = -1; $inStr = $false; $esc = $false
+    for ($i = 0; $i -lt $Text.Length; $i++) {
+        $c = $Text[$i]
+        if ($inStr) {
+            if ($esc) { $esc = $false }
+            elseif ($c -eq $slash) { $esc = $true }
+            elseif ($c -eq $quote) { $inStr = $false }
+            continue
+        }
+        if ($c -eq $quote) { $inStr = $true; continue }
+        if ($c -eq $lb) { if ($depth -eq 0) { $start = $i }; $depth++ }
+        elseif ($c -eq $rb -and $depth -gt 0) {
+            $depth--
+            if ($depth -eq 0 -and $start -ge 0) {
+                $list.Add([pscustomobject]@{ Start = $start; Text = $Text.Substring($start, $i - $start + 1) })
+                $start = -1
+            }
+        }
+    }
+    return ,$list
+}
+
+# 从解析后的对象 / 数组里取出 questions 列表（兼容 arguments / parameters / function.arguments 字符串）。
+function Get-Idea2PcbQuestionList {
+    param($Node)
+    $out = [System.Collections.Generic.List[object]]::new()
+    if ($null -eq $Node) { return ,$out }
+    if (($Node -is [System.Collections.IList]) -and ($Node -isnot [System.Collections.IDictionary])) {
+        foreach ($q in $Node) { if ($q -is [System.Collections.IDictionary]) { $out.Add($q) } }
+        return ,$out
+    }
+    if ($Node -isnot [System.Collections.IDictionary]) { return ,$out }
+    # 数组只有一个元素时 ConvertFrom-Json 会展开成单个对象，这里还原成「一道题」。
+    if ((Test-Idea2PcbHasKey $Node 'options') -and -not (Test-Idea2PcbHasKey $Node 'questions') -and
+        -not (Test-Idea2PcbHasKey $Node 'name') -and -not (Test-Idea2PcbHasKey $Node 'function')) {
+        $out.Add($Node)
+        return ,$out
+    }
+    $argsObj = $Node
+    $name = [string](Get-Idea2PcbMapValue $Node 'name')
+    if ($name -match 'AskUserQuestion') {
+        $argsObj = Get-Idea2PcbMapValue $Node 'arguments'
+        if ($null -eq $argsObj) { $argsObj = Get-Idea2PcbMapValue $Node 'parameters' }
+    } elseif (-not $name -and (Test-Idea2PcbHasKey $Node 'function')) {
+        $fn = Get-Idea2PcbMapValue $Node 'function'
+        if ($fn -is [System.Collections.IDictionary] -and (([string](Get-Idea2PcbMapValue $fn 'name')) -match 'AskUserQuestion')) {
+            $argsObj = Get-Idea2PcbMapValue $fn 'arguments'
+        }
+    }
+    if ($argsObj -is [string]) {
+        try { $argsObj = ConvertFrom-Idea2PcbModelJson ([string]$argsObj) } catch { $argsObj = $null }
+    }
+    if ($argsObj -isnot [System.Collections.IDictionary]) { return ,$out }
+    $qs = Get-Idea2PcbMapValue $argsObj 'questions'
+    if (($qs -is [System.Collections.IList]) -and ($qs -isnot [System.Collections.IDictionary])) {
+        foreach ($q in $qs) { if ($q -is [System.Collections.IDictionary]) { $out.Add($q) } }
+    } elseif ($qs -is [System.Collections.IDictionary]) {
+        $out.Add($qs)
+    }
+    return ,$out
+}
+
+# questions → 编号选项文本（1 / 2 题号 + A / B 选项 + 代价说明）。
+function Format-Idea2PcbQuestionOptions {
+    param($Questions)
+    if ($null -eq $Questions -or $Questions.Count -lt 1) { return '' }
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add('本环境无点击选项，可回复序号（如 1A 2B）：')
-    for ($qi = 0; $qi -lt $questions.Count; $qi++) {
-        $q = $questions[$qi]
+    for ($qi = 0; $qi -lt $Questions.Count; $qi++) {
+        $q = $Questions[$qi]
         if ($q -isnot [System.Collections.IDictionary]) { continue }
         $qText = [string](Get-Idea2PcbMapValue $q 'question')
         if ([string]::IsNullOrWhiteSpace($qText)) { $qText = [string](Get-Idea2PcbMapValue $q 'header') }
@@ -103,6 +164,7 @@ function Convert-Idea2PcbToolCallToOptions {
         if ($multi -eq $true) { $suffix = '（可多选）' }
         $lines.Add(('{0}. {1}{2}' -f ($qi + 1), $qText, $suffix))
         $opts = Get-Idea2PcbMapValue $q 'options'
+        if ($opts -is [System.Collections.IDictionary]) { $opts = @($opts) }
         if (($opts -is [System.Collections.IList]) -and ($opts.Count -gt 0)) {
             for ($oi = 0; $oi -lt $opts.Count; $oi++) {
                 $o = $opts[$oi]
@@ -116,8 +178,94 @@ function Convert-Idea2PcbToolCallToOptions {
             }
         }
     }
-    if ($lines.Count -le 1) { return $Text }
+    if ($lines.Count -le 1) { return '' }
     return ($lines -join "`n")
+}
+
+# 切出文本里的工具调用块（DSML invoke / <tool_call> / 裸 JSON），返回 Start / Length / Json 片段。
+function Get-Idea2PcbToolCallBlocks {
+    param([string]$Text)
+    $blocks = [System.Collections.Generic.List[object]]::new()
+    $rxInvoke = [regex]'(?is)<[^<>]*?\binvoke\s+name\s*=\s*"([^"]*)"[^<>]*>(.*?)</[^<>]*?\binvoke\s*>'
+    foreach ($m in $rxInvoke.Matches($Text)) {
+        $body = [string]$m.Groups[2].Value
+        $qText = ''
+        $pm = [regex]::Match($body, '(?is)<[^<>]*?\bparameter\s+name\s*=\s*"questions"[^<>]*>(.*?)</[^<>]*?\bparameter\s*>')
+        if ($pm.Success) { $qText = $pm.Groups[1].Value.Trim() }
+        $blocks.Add([pscustomobject]@{ Start = $m.Index; Length = $m.Length; Name = [string]$m.Groups[1].Value; Json = $qText })
+    }
+    if ($blocks.Count -eq 0) {
+        $rxTool = [regex]'(?is)<tool_call>(.*?)</tool_call>'
+        foreach ($m in $rxTool.Matches($Text)) {
+            $blocks.Add([pscustomobject]@{ Start = $m.Index; Length = $m.Length; Name = 'tool_call'; Json = ([string]$m.Groups[1].Value).Trim() })
+        }
+    }
+    if ($blocks.Count -eq 0 -and $Text -match 'AskUserQuestion|"arguments"') {
+        foreach ($cand in (Get-Idea2PcbJsonObjectCandidates $Text)) {
+            $isTool = ($cand.Text -match 'AskUserQuestion') -or
+                (($cand.Text -match '"arguments"\s*:') -and ($cand.Text -match '"name"\s*:'))
+            if (-not $isTool) { continue }
+            $blocks.Add([pscustomobject]@{ Start = $cand.Start; Length = $cand.Text.Length; Name = 'json-tool-call'; Json = $cand.Text })
+        }
+    }
+    return ,$blocks
+}
+
+function Convert-Idea2PcbToolCallToOptions {
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $Text }
+    $script:Idea2PcbToolCallRendered = $false
+
+    # 形态 ①：整段就是工具调用 JSON（含 ```json / ``` 包裹）。
+    $s = $Text.Trim()
+    if ($s.StartsWith('{') -or $s.StartsWith('[') -or $s.StartsWith('`')) {
+        $obj = $null
+        try { $obj = ConvertFrom-Idea2PcbModelJson $s } catch { $obj = $null }
+        if ($null -ne $obj) {
+            $qs = Get-Idea2PcbQuestionList $obj
+            if ($qs.Count -gt 0) {
+                $r = Format-Idea2PcbQuestionOptions $qs
+                if ($r) { $script:Idea2PcbToolCallRendered = $true; return $r }
+            }
+        }
+        if ($s.StartsWith('{') -or $s.StartsWith('[')) { return $Text }
+    }
+
+    # 形态 ②：正文 + 工具调用块。切掉所有工具块，第一处问题块替换为编号选项，正文原样保留。
+    $blocks = Get-Idea2PcbToolCallBlocks $Text
+    if ($blocks.Count -eq 0) { return $Text }
+
+    $renderText = ''
+    $renderIndex = -1
+    for ($i = 0; $i -lt $blocks.Count; $i++) {
+        if ($renderText) { break }
+        $qs = [System.Collections.Generic.List[object]]::new()
+        if (-not [string]::IsNullOrWhiteSpace([string]$blocks[$i].Json)) {
+            $parsed = $null
+            try { $parsed = ConvertFrom-Idea2PcbModelJson ([string]$blocks[$i].Json) } catch { $parsed = $null }
+            if ($null -ne $parsed) { $qs = Get-Idea2PcbQuestionList $parsed }
+        }
+        if ($qs.Count -gt 0) {
+            $r = Format-Idea2PcbQuestionOptions $qs
+            if ($r) { $renderText = $r; $renderIndex = $i }
+        }
+    }
+
+    $out = $Text
+    for ($i = $blocks.Count - 1; $i -ge 0; $i--) {
+        $st = [int]$blocks[$i].Start
+        $len = [int]$blocks[$i].Length
+        $repl = ''
+        if ($i -eq $renderIndex) { $repl = "`n" + $renderText + "`n" }
+        $out = $out.Substring(0, $st) + $repl + $out.Substring($st + $len)
+    }
+    # 清掉残留的 DSML 空标记与多余空行，保证工具调用原文一个字都不漏。
+    $out = [regex]::Replace($out, '(?i)<[^<>\r\n]*DSML[^<>\r\n]*>', '')
+    $out = $out -replace '(?s)\n[ \t]*\n[ \t]*\n+', "`n`n"
+    $out = $out.Trim()
+    if ($renderText) { $script:Idea2PcbToolCallRendered = $true }
+    if ([string]::IsNullOrWhiteSpace($out)) { $out = '本环境无点击选项，请直接用一句话告诉我你的选择。' }
+    return $out
 }
 
 $startedDt = [DateTimeOffset]::Now
@@ -320,6 +468,8 @@ for ($i = 0; $i -lt $userTurns.Count; $i++) {
     $replyRaw = $reply
     $reply = Convert-Idea2PcbToolCallToOptions $reply
     $reply = Protect-Idea2PcbSecretText $reply
+    $toolCallRendered = [bool]$script:Idea2PcbToolCallRendered
+    if ($toolCallRendered) { $log.tool_ui = 'numbered-options-fallback' }
     $messages.Add([ordered]@{ role = 'assistant'; content = $reply })
 
     $promptTok = 0; $completionTok = 0; $totalTok = 0
@@ -341,7 +491,7 @@ for ($i = 0; $i -lt $userTurns.Count; $i++) {
         model_version = $roundModel
         response_id   = $roundId
         usage         = [ordered]@{ prompt_tokens = $promptTok; completion_tokens = $completionTok; total_tokens = $totalTok }
-        tool_call_rendered = ($reply -ne (Protect-Idea2PcbSecretText $replyRaw))
+        tool_call_rendered = $toolCallRendered
         duration_ms   = [int]$roundSw.ElapsedMilliseconds
     })
 

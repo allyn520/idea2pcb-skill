@@ -58,6 +58,8 @@ try {
         Check-True (($j1.rounds[0].PSObject.Properties.Name -contains 'usage') -and ($j1.PSObject.Properties.Name -contains 'total_usage')) '每轮与合计 token 用量字段存在'
         Check-True ($j1.command -like '*chat_layman.ps1*' -and $j1.command -notlike '*sk-*') 'command 字段可复现且不含密钥'
         Check-True ($j1.result -eq 'pass' -and $j1.fail_reason -eq '') 'result=pass / fail_reason 为空'
+        $noRender = @($j1.rounds | Where-Object { $_['tool_call_rendered'] -eq $true }).Count -eq 0
+        Check-True ($j1.tool_ui -eq 'n/a' -and $noRender) "普通流程不误触发降级渲染（tool_ui=n/a，逐轮 tool_call_rendered=false；实际 tool_ui=$($j1.tool_ui)）"
     }
 
     # 2) 脱敏：mock 回复里塞一个「s k-」形态的串（拼接构造，避免本文件命中密钥扫描）
@@ -73,47 +75,54 @@ try {
         Check-True ($raw2.Contains($fake) -eq $false -and $raw2.Contains('s' + 'k-***')) '日志落盘前对密钥形态脱敏（不出现原串）'
     }
 
-    # 2b) P0-3 无工具降级：模型仍吐 AskUserQuestion 工具调用 JSON → 必须就地渲染成编号选项，不许把 JSON 甩给用户
-    $toolCall = [ordered]@{
-        name      = 'AskUserQuestion'
-        arguments = [ordered]@{
-            questions = @(
-                [ordered]@{
-                    header = '缸多大'; question = '龟缸大概多大？'; multiSelect = $false
-                    options = @(
-                        [ordered]@{ label = '小缸 20L 内（推荐）'; description = '加热棒 50W，几十块' },
-                        [ordered]@{ label = '中缸 20–60L'; description = '贵二三十块' }
-                    )
-                },
-                [ordered]@{
-                    header = '怎么供电'; question = '打算怎么供电？'
-                    options = @(
-                        [ordered]@{ label = '插墙电（推荐）'; description = '最省事最便宜' },
-                        [ordered]@{ label = '电池'; description = '撑不住，不推荐' }
-                    )
-                }
-            )
-        }
-    }
-    $toolCallJson = ($toolCall | ConvertTo-Json -Depth 12 -Compress)
-    $mock3 = Join-Path $tmp 'mock_toolcall.json'
-    [System.IO.File]::WriteAllText($mock3, ((ConvertTo-Json -InputObject @($toolCallJson)) + "`n"), [System.Text.UTF8Encoding]::new($false))
+    # 2b) P0-3 无工具降级（纯工具调用 JSON）：整段 AskUserQuestion JSON → 就地渲染编号选项，不许把 JSON 甩给用户
+    $mock3 = 'tests/chat_layman/mock_toolcall_pure_json.json'
+    Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $mock3) -PathType Leaf) "纯 JSON fixture 已入库：$mock3"
     $logDir2b = Join-Path $tmp 'logs2b'
     $out2b = & pwsh -NoProfile -File $runner -Provider mock -MockResponsesFile $mock3 -InputFile $inputPath -LogDir $logDir2b -Tag toolcall -MaxRounds 1 2>&1
-    Check-True ($LASTEXITCODE -eq 0) "P0-3 降级：mock 跑通（exit=$LASTEXITCODE）"
+    Check-True ($LASTEXITCODE -eq 0) "P0-3 降级（纯 JSON）：mock 跑通（exit=$LASTEXITCODE）"
     $logFile2b = Get-ChildItem -LiteralPath $logDir2b -Filter 'chat_layman_*_toolcall.json' -ErrorAction SilentlyContinue | Select-Object -First 1
-    Check-True ($null -ne $logFile2b) 'P0-3 降级：降级场景日志落盘'
+    Check-True ($null -ne $logFile2b) 'P0-3 降级（纯 JSON）：降级场景日志落盘'
     $j2b = $null
     $a2b = ''
     if ($logFile2b) {
         $j2b = [System.IO.File]::ReadAllText($logFile2b.FullName, [System.Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
         if ($j2b.rounds.Count -gt 0) { $a2b = [string]$j2b.rounds[0].assistant }
     }
-    Check-True ($null -ne $j2b -and $j2b.rounds[0].tool_call_rendered -eq $true) 'P0-3 降级：日志逐轮标记 tool_call_rendered=true（渲染发生过）'
-    Check-True ($a2b -like '*本环境无点击选项*' -and $a2b -like '*1. *' -and $a2b -like '*2. *' -and $a2b -like '*A. *' -and $a2b -like '*B. *') 'P0-3 降级：正文输出编号选项（题号 1/2 + 选项 A/B）'
-    Check-True ($a2b -like '*小缸 20L 内（推荐）*' -and $a2b -like '*插墙电（推荐）*') 'P0-3 降级：原选项 label 原样保留（信息不丢）'
-    Check-True (-not ($a2b.Contains('"questions"') -or $a2b.Contains('AskUserQuestion') -or $a2b.Contains('{"name"'))) 'P0-3 降级：无 JSON 原文 / 工具调用原文外泄'
-    Check-True ($null -ne $j2b -and (@('n/a', 'numbered-options-fallback') -contains [string]$j2b.tool_ui)) "P0-3 降级：日志带 tool_ui 字段（实际=$($j2b.tool_ui)）"
+    Check-True ($null -ne $j2b -and $j2b.rounds[0].tool_call_rendered -eq $true) 'P0-3 降级（纯 JSON）：日志逐轮标记 tool_call_rendered=true（渲染发生过）'
+    Check-True ($a2b -like '*本环境无点击选项*' -and $a2b -like '*1. *' -and $a2b -like '*2. *' -and $a2b -like '*A. *' -and $a2b -like '*B. *') 'P0-3 降级（纯 JSON）：正文输出编号选项（题号 1/2 + 选项 A/B）'
+    Check-True ($a2b -like '*小缸 20L 内（推荐）*' -and $a2b -like '*插墙电（推荐）*') 'P0-3 降级（纯 JSON）：原选项 label 原样保留（信息不丢）'
+    Check-True (-not ($a2b.Contains('"questions"') -or $a2b.Contains('AskUserQuestion') -or $a2b.Contains('{"name"'))) 'P0-3 降级（纯 JSON）：无 JSON 原文 / 工具调用原文外泄'
+    Check-True ($null -ne $j2b -and [string]$j2b.tool_ui -eq 'numbered-options-fallback') "P0-3 降级（纯 JSON）：tool_ui=numbered-options-fallback（实际=$($j2b.tool_ui)）"
+
+    # 2c) P0-3 降级（正文 + DSML 混合）：logs/chat_layman_20261220_1509_turtle_v040.json 第 2 轮原文固化 fixture
+    #     （1442 字符 / 6 处 DSML 标记：真实模型在无工具环境吐出的形态，正文必须保留、结构体必须清零）
+    $mock4 = 'tests/chat_layman/mock_dsml_mixed.json'
+    Check-True (Test-Path -LiteralPath (Join-Path $repoRoot $mock4) -PathType Leaf) "混合 fixture 已入库：$mock4"
+    $logDir2c = Join-Path $tmp 'logs2c'
+    $out2c = & pwsh -NoProfile -File $runner -Provider mock -MockResponsesFile $mock4 -InputFile $inputPath -LogDir $logDir2c -Tag dsml -MaxRounds 1 2>&1
+    Check-True ($LASTEXITCODE -eq 0) "P0-3 降级（混合）：mock 跑通（exit=$LASTEXITCODE）"
+    $logFile2c = Get-ChildItem -LiteralPath $logDir2c -Filter 'chat_layman_*_dsml.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $j2c = $null
+    $a2c = ''
+    if ($logFile2c) {
+        $j2c = [System.IO.File]::ReadAllText($logFile2c.FullName, [System.Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
+        if ($j2c.rounds.Count -gt 0) { $a2c = [string]$j2c.rounds[0].assistant }
+    }
+    Check-True ($null -ne $j2c) 'P0-3 降级（混合）：降级场景日志落盘'
+    $residual = @(@('DSML', '<invoke', '<parameter') | Where-Object { $a2c.Contains($_) }) -join ','
+    Check-True ($residual -eq '') "P0-3 降级（混合）：DSML / invoke / parameter 标记 0 命中（实际残留='$residual'）"
+    Check-True (-not ($a2c.Contains('AskUserQuestion') -or $a2c.Contains('"questions"'))) 'P0-3 降级（混合）：AskUserQuestion / "questions" 原文 0 命中'
+    Check-True (-not ($a2c -match '\{\s*"[A-Za-z_]+"\s*:')) 'P0-3 降级（混合）：JSON 原文 0 命中'
+    Check-True ($a2c.Contains('我理解你想做的是') -and $a2c.Contains('你可能没想到')) 'P0-3 降级（混合）：大白话正文保留（复述 + 认知提升）'
+    $optBlock = ''
+    $optIdx = $a2c.IndexOf('本环境无点击选项')
+    if ($optIdx -ge 0) { $optBlock = $a2c.Substring($optIdx) }
+    $qCount2c = ([regex]::Matches($optBlock, '(?m)^[1-9]\.\s')).Count
+    Check-True ($qCount2c -ge 4) "P0-3 降级（混合）：编号选项 ≥4 题（实际=$qCount2c 题）"
+    Check-True ($a2c.Contains('本环境无点击选项')) 'P0-3 降级（混合）：注明「本环境无点击选项，可回复序号」'
+    Check-True ($null -ne $j2c -and [string]$j2c.tool_ui -eq 'numbered-options-fallback') "P0-3 降级（混合）：tool_ui=numbered-options-fallback（实际=$($j2c.tool_ui)）"
+    Check-True ($null -ne $j2c -and $j2c.rounds[0].tool_call_rendered -eq $true) 'P0-3 降级（混合）：tool_call_rendered=true'
 
     # 3) 缺 DEEPSEEK_API_KEY：不发请求、退出码 2、写 fail 日志
     $oldKey = $env:DEEPSEEK_API_KEY
