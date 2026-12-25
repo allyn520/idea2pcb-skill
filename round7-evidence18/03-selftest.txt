@@ -1,0 +1,7 @@
+# 六套自测（04..17 + 18）
+selftest             [selftest] 22 passed / 0 failed
+selftest_bom         [selftest-bom] 17 passed / 0 failed
+selftest_report      [selftest-report] 27 passed / 0 failed
+selftest_rework17    [rework17] 91 passed / 0 failed / 0 skipped
+selftest_chat_layman [selftest_chat_layman] 26 passed / 0 failed
+selftest_behavior    [selftest-behavior] 131 passed / 0 failed

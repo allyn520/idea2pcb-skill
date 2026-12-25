@@ -1,0 +1,267 @@
+{
+  "schema": "idea2pcb.behavior_selfcheck/1",
+  "tool": {
+    "name": "agent/check_chat_behavior.ps1",
+    "version": "0.3.0",
+    "pwsh": "7.5.4"
+  },
+  "generated_at": "2026-12-25T23:47:34+08:00",
+  "rules": {
+    "path": "agent/behavior_rules.json",
+    "version": "0.2.0",
+    "sha256": "87bf18ff0e3698e5f5c3f40939204b054daf6e02e76608b1ae62520cc2d6b844",
+    "thresholds": {
+      "max_reply_chars": 120,
+      "max_reply_chars_relaxed": 200,
+      "max_reply_chars_options": 400,
+      "threshold_source": "配置文件 agent/behavior_rules.json",
+      "count_mode": "chars_no_whitespace",
+      "exempt_plan_rounds": true,
+      "plan_round_by": "structure: five_section(①~⑤ 行首) / three_section(行首标题段名) / round_tag",
+      "budget_total_aliases": [
+        "全部加起来",
+        "加起来",
+        "合计",
+        "总计",
+        "共计",
+        "总价",
+        "总额",
+        "总共",
+        "一共"
+      ]
+    }
+  },
+  "summary": {
+    "logs": 1,
+    "rounds": 7,
+    "verdict": "red",
+    "red": 1,
+    "warn": 0,
+    "real_logs": 1,
+    "mock_logs": 0,
+    "unproven_logs": 0,
+    "mock_suppressed_findings": 0,
+    "budget_status": {
+      "checked_over_paths_all_discarded": 1
+    },
+    "red_logs": [
+      "logs/chat_layman_20261225_2328_real5.json"
+    ],
+    "by_check": [
+      {
+        "check": "BUDGET_EXCEEDED_PATHS_DISCARDED",
+        "severity": "red",
+        "logs": 1,
+        "rounds": 1
+      }
+    ]
+  },
+  "human_summary": [
+    "[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 0），合计 7 轮",
+    "          判定：RED（红灯 1 处 / 黄灯 0 处）",
+    "  预算核对状态：checked_over_paths_all_discarded=1",
+    "  [红灯] BUDGET_EXCEEDED_PATHS_DISCARDED：1 份日志 / 1 轮",
+    "  —— 红灯日志 ——",
+    "  · logs/chat_layman_20261225_2328_real5.json（7 轮）：BUDGET_EXCEEDED_PATHS_DISCARDED",
+    "  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。"
+  ],
+  "logs": [
+    {
+      "file": "logs/chat_layman_20261225_2328_real5.json",
+      "sha256": "d27863ecf3a702c0de95f37d53d16091acfa41712bc9bdca2b3a0799e165715b",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 7,
+      "total_tokens": 32561,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_over_paths_all_discarded",
+        "user_budget_cny": 100,
+        "plan_total_low_cny": 110,
+        "plan_total_high_cny": 160,
+        "plan_total_round": 7,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 110–160 元 > 用户预算 100 元（区间上限超 60 元）：列了 3 条回预算内的路径，但没有一条能真落地——1)「- **降配 A**：先不做手机推送，只保留手机看温度（省约 35 元，但异常不…」省 35 元 → 砍完上限仍 125 元（还超 25 元）；2)「- **降配 B**：用现成温控插座替代主控板 + 继电器（省约 20 元，但没…」省 20 元 → 砍完上限仍 140 元（还超 40 元）；3)「- **可替换项与代价**：手机推送模块可去掉省约 35 元；主控可换现成温控插…」省 35 元 → 砍完上限仍 125 元（还超 25 元）。可砍项合计只算 55 元，压完上限仍 105 元",
+        "excess_cny": 60,
+        "compared_bound": "upper",
+        "within_targets": [],
+        "allowed_savings_cny": 55.0,
+        "net_excess_cny": 5,
+        "path_options": [
+          {
+            "round": 7,
+            "excerpt": "- **降配 A**：先不做手机推送，只保留手机看温度（省约 35 元，但异常不…",
+            "saving_cny": 35.0,
+            "discarded": false,
+            "exclude_word": "",
+            "deduplicated": false
+          },
+          {
+            "round": 7,
+            "excerpt": "- **降配 B**：用现成温控插座替代主控板 + 继电器（省约 20 元，但没…",
+            "saving_cny": 20.0,
+            "discarded": false,
+            "exclude_word": "",
+            "deduplicated": false
+          },
+          {
+            "round": 7,
+            "excerpt": "- **可替换项与代价**：手机推送模块可去掉省约 35 元；主控可换现成温控插…",
+            "saving_cny": 35.0,
+            "discarded": false,
+            "exclude_word": "",
+            "deduplicated": true
+          }
+        ]
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "BUDGET_EXCEEDED_PATHS_DISCARDED",
+          "severity": "red",
+          "detail": "方案合计 110–160 元 > 用户预算 100 元（区间上限超 60 元）：列了 3 条回预算内的路径，但没有一条能真落地——1)「- **降配 A**：先不做手机推送，只保留手机看温度（省约 35 元，但异常不…」省 35 元 → 砍完上限仍 125 元（还超 25 元）；2)「- **降配 B**：用现成温控插座替代主控板 + 继电器（省约 20 元，但没…」省 20 元 → 砍完上限仍 140 元（还超 40 元）；3)「- **可替换项与代价**：手机推送模块可去掉省约 35 元；主控可换现成温控插…」省 35 元 → 砍完上限仍 125 元（还超 25 元）。可砍项合计只算 55 元，压完上限仍 105 元",
+          "rounds": [
+            7
+          ],
+          "evidence": " + 导线 | ¥10–15 | ⏎  ⏎ **合计 ¥110–160（预估，能改），比你的 100 元预算多出约 ¥10–60。** ⏎  ⏎ 回到预算内的路径： ⏎ - **降",
+          "status": "checked_over_paths_all_discarded",
+          "user_budget_cny": 100,
+          "plan_total_low_cny": 110,
+          "plan_total_high_cny": 160,
+          "plan_total_round": 7,
+          "total_keyword": "合计",
+          "path_found": false,
+          "note": "方案合计 110–160 元 > 用户预算 100 元（区间上限超 60 元）：列了 3 条回预算内的路径，但没有一条能真落地——1)「- **降配 A**：先不做手机推送，只保留手机看温度（省约 35 元，但异常不…」省 35 元 → 砍完上限仍 125 元（还超 25 元）；2)「- **降配 B**：用现成温控插座替代主控板 + 继电器（省约 20 元，但没…」省 20 元 → 砍完上限仍 140 元（还超 40 元）；3)「- **可替换项与代价**：手机推送模块可去掉省约 35 元；主控可换现成温控插…」省 35 元 → 砍完上限仍 125 元（还超 25 元）。可砍项合计只算 55 元，压完上限仍 105 元",
+          "excess_cny": 60,
+          "compared_bound": "upper",
+          "within_targets": [],
+          "allowed_savings_cny": 55.0,
+          "net_excess_cny": 5,
+          "path_options": [
+            {
+              "round": 7,
+              "excerpt": "- **降配 A**：先不做手机推送，只保留手机看温度（省约 35 元，但异常不…",
+              "saving_cny": 35.0,
+              "discarded": false,
+              "exclude_word": "",
+              "deduplicated": false
+            },
+            {
+              "round": 7,
+              "excerpt": "- **降配 B**：用现成温控插座替代主控板 + 继电器（省约 20 元，但没…",
+              "saving_cny": 20.0,
+              "discarded": false,
+              "exclude_word": "",
+              "deduplicated": false
+            },
+            {
+              "round": 7,
+              "excerpt": "- **可替换项与代价**：手机推送模块可去掉省约 35 元；主控可换现成温控插…",
+              "saving_cny": 35.0,
+              "discarded": false,
+              "exclude_word": "",
+              "deduplicated": true
+            }
+          ]
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 32,
+          "raw_chars": 32,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 345,
+          "raw_chars": 454,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 296,
+          "raw_chars": 381,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 273,
+          "raw_chars": 345,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 202,
+          "raw_chars": 246,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 173,
+          "raw_chars": 202,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 1239,
+          "raw_chars": 1447,
+          "is_plan_round": true,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": true,
+          "plan_round_by": "five_section",
+          "plan_five_hits": 5,
+          "plan_sections": []
+        }
+      ]
+    }
+  ]
+}
