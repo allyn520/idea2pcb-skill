@@ -1,0 +1,12 @@
+# real3 复跑（检查器 v0.3.2）2026-12-25T22:45:23+08:00
+[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 0），合计 7 轮
+          判定：RED（红灯 1 处 / 黄灯 1 处）
+  预算核对状态：checked_over_with_path=1
+  [红灯] PROMISE_OVERCLAIM：1 份日志 / 1 轮
+  [留痕] GUESS_PARAM_HEDGED_temp_set：1 份日志 / 2 轮
+  [黄灯] BUDGET_EXCEEDED_WITH_PATH：1 份日志 / 1 轮
+  —— 红灯日志 ——
+  · logs/chat_layman_20261225_2232_real3.json（7 轮）：PROMISE_OVERCLAIM
+  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。
+          机器可读结果：home/trae/idea2pcb-pipeline/round5/evidence/behavior_real3_v032.json
+退出码=1

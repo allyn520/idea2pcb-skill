@@ -1,4 +1,3 @@
-# 全量日志基线（终版包复现树，9 份）
 [behavior] 共检查 9 份对话日志（真实调用 9 / mock 0 / 无调用证据 0），合计 58 轮
           判定：RED（红灯 15 处 / 黄灯 3 处）
   预算核对状态：no_budget=4 / checked_within_budget=1 / checked_over_no_path=1 / checked_over_with_path=3
@@ -24,4 +23,3 @@
   · logs/chat_layman_20261225_2232_real3.json（7 轮）：REPLY_TOO_LONG
   人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。
           机器可读结果：home/trae/idea2pcb-pipeline/round5/evidence/behavior_all_final.json
-退出码=1

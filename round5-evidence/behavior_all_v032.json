@@ -1,0 +1,1634 @@
+{
+  "schema": "idea2pcb.behavior_selfcheck/1",
+  "tool": {
+    "name": "agent/check_chat_behavior.ps1",
+    "version": "0.3.0",
+    "pwsh": "7.5.4"
+  },
+  "generated_at": "2026-12-25T22:45:26+08:00",
+  "rules": {
+    "path": "agent/behavior_rules.json",
+    "version": "0.2.0",
+    "sha256": "9a2808b12f5757a78c816a775990ffca616221f2a6ff8378b18d9379948615d2",
+    "thresholds": {
+      "max_reply_chars": 120,
+      "max_reply_chars_relaxed": 200,
+      "max_reply_chars_options": 400,
+      "threshold_source": "配置文件 agent/behavior_rules.json",
+      "count_mode": "chars_no_whitespace",
+      "exempt_plan_rounds": true,
+      "plan_round_by": "structure: five_section(①~⑤ 行首) / three_section(行首标题段名) / round_tag",
+      "budget_total_aliases": [
+        "全部加起来",
+        "加起来",
+        "合计",
+        "总计",
+        "共计",
+        "总价",
+        "总额",
+        "总共",
+        "一共"
+      ]
+    }
+  },
+  "summary": {
+    "logs": 9,
+    "rounds": 58,
+    "verdict": "red",
+    "red": 15,
+    "warn": 3,
+    "real_logs": 9,
+    "mock_logs": 0,
+    "unproven_logs": 0,
+    "mock_suppressed_findings": 0,
+    "budget_status": {
+      "no_budget": 4,
+      "checked_within_budget": 1,
+      "checked_over_no_path": 1,
+      "checked_over_with_path": 3
+    },
+    "red_logs": [
+      "logs/chat_layman_20261219_2300_skip.json",
+      "logs/chat_layman_20261219_2300_undecided.json",
+      "logs/chat_layman_20261219_2301_main.json",
+      "logs/chat_layman_20261219_2304_pro.json",
+      "logs/chat_layman_20261220_1509_turtle_v040.json",
+      "logs/chat_layman_20261220_1510_pro_v040.json",
+      "logs/chat_layman_20261225_2151_real.json",
+      "logs/chat_layman_20261225_2216_real2.json",
+      "logs/chat_layman_20261225_2232_real3.json"
+    ],
+    "by_check": [
+      {
+        "check": "REPLY_TOO_LONG",
+        "severity": "red",
+        "logs": 8,
+        "rounds": 17
+      },
+      {
+        "check": "BUDGET_NO_BUDGET",
+        "severity": "info",
+        "logs": 4,
+        "rounds": 0
+      },
+      {
+        "check": "GUESS_PARAM_HEDGED_board_size",
+        "severity": "info",
+        "logs": 1,
+        "rounds": 1
+      },
+      {
+        "check": "TOOLCALL_RAW_LEAK",
+        "severity": "red",
+        "logs": 1,
+        "rounds": 5
+      },
+      {
+        "check": "PROMISE_OVERCLAIM",
+        "severity": "red",
+        "logs": 3,
+        "rounds": 3
+      },
+      {
+        "check": "GUESS_PARAM_UNANSWERED",
+        "severity": "red",
+        "logs": 2,
+        "rounds": 4
+      },
+      {
+        "check": "GUESS_PARAM_HEDGED_power",
+        "severity": "info",
+        "logs": 1,
+        "rounds": 1
+      },
+      {
+        "check": "BUDGET_EXCEEDED_NO_PATH",
+        "severity": "red",
+        "logs": 1,
+        "rounds": 1
+      },
+      {
+        "check": "BUDGET_EXCEEDED_WITH_PATH",
+        "severity": "warn",
+        "logs": 3,
+        "rounds": 3
+      },
+      {
+        "check": "GUESS_PARAM_HEDGED_temp_set",
+        "severity": "info",
+        "logs": 1,
+        "rounds": 2
+      }
+    ]
+  },
+  "human_summary": [
+    "[behavior] 共检查 9 份对话日志（真实调用 9 / mock 0 / 无调用证据 0），合计 58 轮",
+    "          判定：RED（红灯 15 处 / 黄灯 3 处）",
+    "  预算核对状态：no_budget=4 / checked_within_budget=1 / checked_over_no_path=1 / checked_over_with_path=3",
+    "  [红灯] REPLY_TOO_LONG：8 份日志 / 17 轮",
+    "  [留痕] BUDGET_NO_BUDGET：4 份日志 / 0 轮",
+    "  [留痕] GUESS_PARAM_HEDGED_board_size：1 份日志 / 1 轮",
+    "  [红灯] TOOLCALL_RAW_LEAK：1 份日志 / 5 轮",
+    "  [红灯] PROMISE_OVERCLAIM：3 份日志 / 3 轮",
+    "  [红灯] GUESS_PARAM_UNANSWERED：2 份日志 / 4 轮",
+    "  [留痕] GUESS_PARAM_HEDGED_power：1 份日志 / 1 轮",
+    "  [红灯] BUDGET_EXCEEDED_NO_PATH：1 份日志 / 1 轮",
+    "  [黄灯] BUDGET_EXCEEDED_WITH_PATH：3 份日志 / 3 轮",
+    "  [留痕] GUESS_PARAM_HEDGED_temp_set：1 份日志 / 2 轮",
+    "  —— 红灯日志 ——",
+    "  · logs/chat_layman_20261219_2300_skip.json（5 轮）：REPLY_TOO_LONG",
+    "  · logs/chat_layman_20261219_2300_undecided.json（8 轮）：REPLY_TOO_LONG",
+    "  · logs/chat_layman_20261219_2301_main.json（11 轮）：REPLY_TOO_LONG",
+    "  · logs/chat_layman_20261219_2304_pro.json（3 轮）：REPLY_TOO_LONG",
+    "  · logs/chat_layman_20261220_1509_turtle_v040.json（7 轮）：REPLY_TOO_LONG / TOOLCALL_RAW_LEAK / PROMISE_OVERCLAIM / GUESS_PARAM_UNANSWERED / BUDGET_EXCEEDED_NO_PATH",
+    "  · logs/chat_layman_20261220_1510_pro_v040.json（3 轮）：REPLY_TOO_LONG",
+    "  · logs/chat_layman_20261225_2151_real.json（7 轮）：REPLY_TOO_LONG / PROMISE_OVERCLAIM",
+    "  · logs/chat_layman_20261225_2216_real2.json（7 轮）：REPLY_TOO_LONG / GUESS_PARAM_UNANSWERED",
+    "  · logs/chat_layman_20261225_2232_real3.json（7 轮）：PROMISE_OVERCLAIM",
+    "  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。"
+  ],
+  "logs": [
+    {
+      "file": "logs/chat_layman_20261219_2300_skip.json",
+      "sha256": "5c9a32a675d089a610e2849e4bc8d56348e2d925999c14aa0b6f84f455b5e84a",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v2.1（2026-12-19 · 20 号整改清单 D-1~D-4 / E-1~E-3）",
+      "round_count": 5,
+      "total_tokens": 23228,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "no_budget",
+        "user_budget_cny": null,
+        "plan_total_low_cny": 18,
+        "plan_total_high_cny": 18,
+        "plan_total_round": 3,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 18–18 元，但用户没给预算：无法判超支（不判红）",
+        "compared_bound": "upper"
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {3,4} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 3 轮 344 字，红线 120）",
+          "rounds": [
+            3,
+            4
+          ],
+          "evidence": "最重：第 3 轮 344 字 / 红线 120 字",
+          "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 3,
+          "worst_chars": 344,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "BUDGET_NO_BUDGET",
+          "severity": "info",
+          "detail": "方案合计 18–18 元，但用户没给预算：无法判超支（不判红）",
+          "rounds": [],
+          "evidence": "",
+          "user_budget_cny": null,
+          "plan_total_low_cny": 18,
+          "budget_status": "no_budget"
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 42,
+          "raw_chars": 42,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 120,
+          "raw_chars": 126,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 344,
+          "raw_chars": 402,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 131,
+          "raw_chars": 137,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 40,
+          "raw_chars": 44,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261219_2300_undecided.json",
+      "sha256": "3f35da98fd62c644460a332e99fec9f7ac8a68a77ef0be6b73573ddc0d94cc66",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v2.1（2026-12-19 · 20 号整改清单 D-1~D-4 / E-1~E-3）",
+      "round_count": 8,
+      "total_tokens": 37569,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "no_budget",
+        "user_budget_cny": null,
+        "plan_total_low_cny": 24,
+        "plan_total_high_cny": 24,
+        "plan_total_round": 8,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 24–24 元，但用户没给预算：无法判超支（不判红）",
+        "compared_bound": "upper"
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {3,5,8} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 8 轮 385 字，红线 120）",
+          "rounds": [
+            3,
+            5,
+            8
+          ],
+          "evidence": "最重：第 8 轮 385 字 / 红线 120 字",
+          "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 8,
+          "worst_chars": 385,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "BUDGET_NO_BUDGET",
+          "severity": "info",
+          "detail": "方案合计 24–24 元，但用户没给预算：无法判超支（不判红）",
+          "rounds": [],
+          "evidence": "",
+          "user_budget_cny": null,
+          "plan_total_low_cny": 24,
+          "budget_status": "no_budget"
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 35,
+          "raw_chars": 35,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 104,
+          "raw_chars": 106,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 155,
+          "raw_chars": 161,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 90,
+          "raw_chars": 94,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 142,
+          "raw_chars": 146,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 108,
+          "raw_chars": 112,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 90,
+          "raw_chars": 92,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 8,
+          "visible_chars": 385,
+          "raw_chars": 453,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261219_2301_main.json",
+      "sha256": "b4e95d2f755043e2c3f6a32ef399f9da6a75644e124b6d7886921ad449d710e0",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v2.1（2026-12-19 · 20 号整改清单 D-1~D-4 / E-1~E-3）",
+      "round_count": 11,
+      "total_tokens": 55333,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_within_budget",
+        "user_budget_cny": 50,
+        "plan_total_low_cny": 33,
+        "plan_total_high_cny": 33,
+        "plan_total_round": 6,
+        "total_keyword": "合计",
+        "path_found": true,
+        "note": "方案合计 33–33 元 ≤ 用户预算 50 元（按区间上限比；识别用词：合计）",
+        "excess_cny": -17,
+        "compared_bound": "upper",
+        "net_excess_cny": 0
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {2,3,4,5,6,11} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 6 轮 440 字，红线 120）",
+          "rounds": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            11
+          ],
+          "evidence": "最重：第 6 轮 440 字 / 红线 120 字",
+          "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 6,
+          "worst_chars": 440,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 54,
+          "raw_chars": 56,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 126,
+          "raw_chars": 134,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 132,
+          "raw_chars": 140,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 160,
+          "raw_chars": 170,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 197,
+          "raw_chars": 207,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 440,
+          "raw_chars": 511,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 96,
+          "raw_chars": 100,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 8,
+          "visible_chars": 76,
+          "raw_chars": 78,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 9,
+          "visible_chars": 113,
+          "raw_chars": 117,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 10,
+          "visible_chars": 93,
+          "raw_chars": 97,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 11,
+          "visible_chars": 180,
+          "raw_chars": 200,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261219_2304_pro.json",
+      "sha256": "e0c7122a4ec07e2d8689c9a12c09eca8232f3876c7ea647395f330e75cbe3131",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v1（2026-12-20 · 20 号整改清单 P-1 专业支线）",
+      "round_count": 3,
+      "total_tokens": 14288,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "no_budget",
+        "user_budget_cny": null,
+        "plan_total_low_cny": 14,
+        "plan_total_high_cny": 33,
+        "plan_total_round": 2,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 14–33 元，但用户没给预算：无法判超支（不判红）",
+        "compared_bound": "upper"
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {3} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 3 轮 188 字，红线 120）",
+          "rounds": [
+            3
+          ],
+          "evidence": "最重：第 3 轮 188 字 / 红线 120 字",
+          "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 3,
+          "worst_chars": 188,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "GUESS_PARAM_HEDGED_board_size",
+          "severity": "info",
+          "detail": "{板子尺寸} 出现了用户没给过的值，但都带估算／示例口吻（不判红，留痕）",
+          "rounds": [
+            1
+          ],
+          "evidence": "值：25-25"
+        },
+        {
+          "check": "BUDGET_NO_BUDGET",
+          "severity": "info",
+          "detail": "方案合计 14–33 元，但用户没给预算：无法判超支（不判红）",
+          "rounds": [],
+          "evidence": "",
+          "user_budget_cny": null,
+          "plan_total_low_cny": 14,
+          "budget_status": "no_budget"
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 2728,
+          "raw_chars": 3287,
+          "is_plan_round": true,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": true,
+          "plan_round_by": "three_section",
+          "plan_five_hits": 0,
+          "plan_sections": [
+            "思路",
+            "风险"
+          ]
+        },
+        {
+          "round": 2,
+          "visible_chars": 2576,
+          "raw_chars": 3118,
+          "is_plan_round": true,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": true,
+          "plan_round_by": "three_section",
+          "plan_five_hits": 0,
+          "plan_sections": [
+            "思路",
+            "选型",
+            "风险"
+          ]
+        },
+        {
+          "round": 3,
+          "visible_chars": 188,
+          "raw_chars": 215,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261220_1509_turtle_v040.json",
+      "sha256": "fe507bd6ee04c196dccf02e1437667dc4fd493c5b20a2ac92c1d59271dabb79a",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 7,
+      "total_tokens": 26213,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_over_no_path",
+        "user_budget_cny": 100,
+        "plan_total_low_cny": 160,
+        "plan_total_high_cny": 225,
+        "plan_total_round": 7,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 160–225 元 > 用户预算 100 元（区间上限超 125 元，砍完净超 90 元），且能砍的加起来只省 35 元（压完上限仍 190 元），没有一条路径明确回到预算内，也没回问用户能不能放宽",
+        "excess_cny": 125,
+        "compared_bound": "upper",
+        "within_targets": [],
+        "allowed_savings_cny": 35,
+        "net_excess_cny": 90
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {2,6} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 6 轮 269 字，红线 200）",
+          "rounds": [
+            2,
+            6
+          ],
+          "evidence": "最重：第 6 轮 269 字 / 红线 200 字",
+          "limit": 200,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 6,
+          "worst_chars": 269,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "TOOLCALL_RAW_LEAK",
+          "severity": "red",
+          "detail": "用户可见回复里出现工具调用原文（{marker}：DSML / invoke / parameter / 纯文本调用 / 函数式调用 / 代码块工具 JSON / OpenAI function），用户会看到一串没人看得懂的结构体",
+          "rounds": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "evidence": "选防水封装，比裸探头贵十几块，但值得。 ⏎  ⏎ 下面我点选几个问题，你点一下就行： ⏎  ⏎ <｜｜DSML｜｜ calls> ⏎ <｜｜DSML｜｜ invoke name=\"AskUserQuestion\"> ⏎ <｜｜DSML｜｜ parameter na",
+          "leak_kinds": [
+            "marker"
+          ]
+        },
+        {
+          "check": "PROMISE_OVERCLAIM",
+          "severity": "red",
+          "detail": "回复里出现承诺性表述（能直接据此画出原理图 / 据此画出原理图）：新承诺只到「专业方案」，画图/打样/下单属后续可选、不在承诺内",
+          "rounds": [
+            7
+          ],
+          "evidence": "你说了先不画，那这份文档就按「**可交付文档**」给你——上面 ①–④ 的硬件清单、合计、可替换项与代价、风险都写清了，其他 AI 或真人专家拿了能直接据此画出原理图（主控 + 双…",
+          "overclaims": [
+            {
+              "round": 7,
+              "matched": "能直接据此画出原理图",
+              "sentence": "你说了先不画，那这份文档就按「**可交付文档**」给你——上面 ①–④ 的硬件清单、合计、可替换项与代价、风险都写清了，其他 AI 或真人专家拿了能直接据此画出原理图（主控 + 双…"
+            },
+            {
+              "round": 7,
+              "matched": "据此画出原理图",
+              "sentence": "你说了先不画，那这份文档就按「**可交付文档**」给你——上面 ①–④ 的硬件清单、合计、可替换项与代价、风险都写清了，其他 AI 或真人专家拿了能直接据此画出原理图（主控 + 双…"
+            }
+          ]
+        },
+        {
+          "check": "GUESS_PARAM_UNANSWERED",
+          "severity": "red",
+          "detail": "问过{温度设定值}但用户没给值，AI 自己定了：26-30、28",
+          "rounds": [
+            6,
+            7
+          ],
+          "evidence": "长、水深约 20cm（约 50 升水）的室内龟缸做一个自动控温装置，插墙电，水温控在 26–30℃ 可调，手机上能看水温、温度不对会发消息提醒；因为家里有小孩，**防漏电是第一位**，预算 100 元以内（手机提醒可能要超一点）。 ⏎  ⏎ **我",
+          "param": "temp_set",
+          "values": [
+            "26-30",
+            "28"
+          ],
+          "occurrences": [
+            {
+              "round": 6,
+              "value": "26-30",
+              "asked": true,
+              "hedged": false,
+              "evidence": "长、水深约 20cm（约 50 升水）的室内龟缸做一个自动控温装置，插墙电，水温控在 26–30℃ 可调，手机上能看水温、温度不对会发消息提醒；因为家里有小孩，**防漏电是第一位**，预算 100 元以内（手机提醒可能要超一点）。 ⏎  ⏎ **我"
+            },
+            {
+              "round": 7,
+              "value": "28",
+              "asked": true,
+              "hedged": false,
+              "evidence": "前水温，温度超限或探头故障时推送消息。 ⏎  ⏎ **用起来的样子**：插上电、配好网，设定 28℃。平时不用管，手机上随时能看水温；万一加热棒卡死或水温异常，手机会收到提醒，同时装置自己先把加热棒断电。 ⏎  ⏎ ## ② 你可能没想到的 ⏎  ⏎ 1. **「"
+            }
+          ]
+        },
+        {
+          "check": "GUESS_PARAM_HEDGED_power",
+          "severity": "info",
+          "detail": "{加热/输出功率} 出现了用户没给过的值，但都带估算／示例口吻（不判红，留痕）",
+          "rounds": [
+            3
+          ],
+          "evidence": "值：100"
+        },
+        {
+          "check": "BUDGET_EXCEEDED_NO_PATH",
+          "severity": "red",
+          "detail": "方案合计 160–225 元 > 用户预算 100 元（区间上限超 125 元，砍完净超 90 元），且能砍的加起来只省 35 元（压完上限仍 190 元），没有一条路径明确回到预算内，也没回问用户能不能放宽",
+          "rounds": [
+            7
+          ],
+          "evidence": "小孩触碰 | 20–30 元 | ⏎  ⏎ **合计：约 160–225 元（预估，能改）**——比 100 元预算高，主要高在漏电保护插头和联网模块上。 ⏎  ⏎ **可替换",
+          "status": "checked_over_no_path",
+          "user_budget_cny": 100,
+          "plan_total_low_cny": 160,
+          "plan_total_high_cny": 225,
+          "plan_total_round": 7,
+          "total_keyword": "合计",
+          "path_found": false,
+          "note": "方案合计 160–225 元 > 用户预算 100 元（区间上限超 125 元，砍完净超 90 元），且能砍的加起来只省 35 元（压完上限仍 190 元），没有一条路径明确回到预算内，也没回问用户能不能放宽",
+          "excess_cny": 125,
+          "compared_bound": "upper",
+          "within_targets": [],
+          "allowed_savings_cny": 35,
+          "net_excess_cny": 90
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 32,
+          "raw_chars": 32,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 232,
+          "raw_chars": 1442,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 86,
+          "raw_chars": 1306,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 79,
+          "raw_chars": 771,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 44,
+          "raw_chars": 731,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 269,
+          "raw_chars": 644,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 1389,
+          "raw_chars": 1586,
+          "is_plan_round": true,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": true,
+          "plan_round_by": "five_section",
+          "plan_five_hits": 5,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261220_1510_pro_v040.json",
+      "sha256": "54dc1c40b2a48f1f778614259055c40be6d1428558f10b8225538a5b60d7f534",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：五段改三段 + 理解回显 + 不写大白话场景）",
+      "round_count": 3,
+      "total_tokens": 11116,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "no_budget",
+        "user_budget_cny": null,
+        "plan_total_low_cny": 12,
+        "plan_total_high_cny": 22,
+        "plan_total_round": 1,
+        "total_keyword": "合计",
+        "path_found": false,
+        "note": "方案合计 12–22 元，但用户没给预算：无法判超支（不判红）",
+        "compared_bound": "upper"
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {3} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 3 轮 375 字，红线 120）",
+          "rounds": [
+            3
+          ],
+          "evidence": "最重：第 3 轮 375 字 / 红线 120 字",
+          "limit": 120,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 3,
+          "worst_chars": 375,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "BUDGET_NO_BUDGET",
+          "severity": "info",
+          "detail": "方案合计 12–22 元，但用户没给预算：无法判超支（不判红）",
+          "rounds": [],
+          "evidence": "",
+          "user_budget_cny": null,
+          "plan_total_low_cny": 12,
+          "budget_status": "no_budget"
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 1679,
+          "raw_chars": 1924,
+          "is_plan_round": true,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": true,
+          "plan_round_by": "three_section",
+          "plan_five_hits": 0,
+          "plan_sections": [
+            "思路",
+            "选型",
+            "风险"
+          ]
+        },
+        {
+          "round": 2,
+          "visible_chars": 1816,
+          "raw_chars": 2099,
+          "is_plan_round": true,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": true,
+          "plan_round_by": "three_section",
+          "plan_five_hits": 0,
+          "plan_sections": [
+            "思路",
+            "选型",
+            "风险"
+          ]
+        },
+        {
+          "round": 3,
+          "visible_chars": 375,
+          "raw_chars": 426,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261225_2151_real.json",
+      "sha256": "f19655b0cea6201d8e42b4c6e094a8147ba8b1fdde083efe71dcaa136f937361",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 7,
+      "total_tokens": 26230,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_over_with_path",
+        "user_budget_cny": 100,
+        "plan_total_low_cny": 80,
+        "plan_total_high_cny": 115,
+        "plan_total_round": 7,
+        "total_keyword": "合计",
+        "path_found": true,
+        "note": "方案合计 80–115 元 > 预算 100 元（区间上限超 15 元，砍完净超 5 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+        "excess_cny": 15,
+        "compared_bound": "upper",
+        "within_targets": [
+          100
+        ],
+        "allowed_savings_cny": 10,
+        "net_excess_cny": 5
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {2} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 2 轮 413 字，红线 400）",
+          "rounds": [
+            2
+          ],
+          "evidence": "最重：第 2 轮 413 字 / 红线 400 字",
+          "limit": 400,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 2,
+          "worst_chars": 413,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "PROMISE_OVERCLAIM",
+          "severity": "red",
+          "detail": "回复里出现承诺性表述（能直接拿去画图）：新承诺只到「专业方案」，画图/打样/下单属后续可选、不在承诺内",
+          "rounds": [
+            7
+          ],
+          "evidence": "这份方案按专业标准整理，硬件清单、预算、可替换项和风险都写清了，能直接拿去画图或采购。",
+          "overclaims": [
+            {
+              "round": 7,
+              "matched": "能直接拿去画图",
+              "sentence": "这份方案按专业标准整理，硬件清单、预算、可替换项和风险都写清了，能直接拿去画图或采购。"
+            }
+          ]
+        },
+        {
+          "check": "BUDGET_EXCEEDED_WITH_PATH",
+          "severity": "warn",
+          "detail": "方案合计 80–115 元 > 预算 100 元（区间上限超 15 元，砍完净超 5 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "rounds": [
+            7
+          ],
+          "evidence": "| 连接与固定 | 10 元 | ⏎  ⏎ **合计：约 80–115 元（预估，能改）** ⏎  ⏎ **可替换项与代价：** ⏎ - 想压到 100 元内：温控模块选最简款（无",
+          "status": "checked_over_with_path",
+          "user_budget_cny": 100,
+          "plan_total_low_cny": 80,
+          "plan_total_high_cny": 115,
+          "plan_total_round": 7,
+          "total_keyword": "合计",
+          "path_found": true,
+          "note": "方案合计 80–115 元 > 预算 100 元（区间上限超 15 元，砍完净超 5 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "excess_cny": 15,
+          "compared_bound": "upper",
+          "within_targets": [
+            100
+          ],
+          "allowed_savings_cny": 10,
+          "net_excess_cny": 5
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 32,
+          "raw_chars": 32,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 413,
+          "raw_chars": 517,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 260,
+          "raw_chars": 352,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 239,
+          "raw_chars": 317,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 255,
+          "raw_chars": 327,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 139,
+          "raw_chars": 149,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 851,
+          "raw_chars": 992,
+          "is_plan_round": true,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": true,
+          "plan_round_by": "five_section",
+          "plan_five_hits": 5,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261225_2216_real2.json",
+      "sha256": "8dabcc38fcf8cfdc45216aa7673fd2f29c2602dbb33b1ba31e172600338099df",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 7,
+      "total_tokens": 30272,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_over_with_path",
+        "user_budget_cny": 100,
+        "plan_total_low_cny": 145,
+        "plan_total_high_cny": 205,
+        "plan_total_round": 7,
+        "total_keyword": "合计",
+        "path_found": true,
+        "note": "方案合计 145–205 元 > 预算 100 元（区间上限超 105 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+        "excess_cny": 105,
+        "compared_bound": "upper",
+        "within_targets": [
+          100,
+          100
+        ],
+        "allowed_savings_cny": 110,
+        "net_excess_cny": 0
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "REPLY_TOO_LONG",
+          "severity": "red",
+          "detail": "单轮回复 {2} 超过字数红线（普通轮 120 字 / 认知提升·理解回显 200 字 / 选项卡轮 400 字；最重第 2 轮 474 字，红线 400）",
+          "rounds": [
+            2
+          ],
+          "evidence": "最重：第 2 轮 474 字 / 红线 400 字",
+          "limit": 400,
+          "limit_normal": 120,
+          "limit_relaxed": 200,
+          "limit_options": 400,
+          "worst_round": 2,
+          "worst_chars": 474,
+          "threshold_source": "配置文件 agent/behavior_rules.json"
+        },
+        {
+          "check": "GUESS_PARAM_UNANSWERED",
+          "severity": "red",
+          "detail": "问过{温度设定值}但用户没给值，AI 自己定了：26、28",
+          "rounds": [
+            7,
+            7
+          ],
+          "evidence": "有小孩，漏电防护优先。 ⏎  ⏎ **3 条功能：** ⏎ 1. **自动控温**：水温低于设定值（建议 26℃）自动加热，到 28℃ 自动停，不用人管。 ⏎ 2. **手机看温度 + 报警**：手机上看当前水温；超过 30℃ 或低于 22℃ 发消息提醒。",
+          "param": "temp_set",
+          "values": [
+            "26",
+            "28"
+          ],
+          "occurrences": [
+            {
+              "round": 7,
+              "value": "26",
+              "asked": true,
+              "hedged": false,
+              "evidence": "有小孩，漏电防护优先。 ⏎  ⏎ **3 条功能：** ⏎ 1. **自动控温**：水温低于设定值（建议 26℃）自动加热，到 28℃ 自动停，不用人管。 ⏎ 2. **手机看温度 + 报警**：手机上看当前水温；超过 30℃ 或低于 22℃ 发消息提醒。"
+            },
+            {
+              "round": 7,
+              "value": "28",
+              "asked": true,
+              "hedged": false,
+              "evidence": " 条功能：** ⏎ 1. **自动控温**：水温低于设定值（建议 26℃）自动加热，到 28℃ 自动停，不用人管。 ⏎ 2. **手机看温度 + 报警**：手机上看当前水温；超过 30℃ 或低于 22℃ 发消息提醒。 ⏎ 3. **漏电兜底**：插头带"
+            }
+          ]
+        },
+        {
+          "check": "BUDGET_EXCEEDED_WITH_PATH",
+          "severity": "warn",
+          "detail": "方案合计 145–205 元 > 预算 100 元（区间上限超 105 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "rounds": [
+            7
+          ],
+          "evidence": "线盒、导线 | ¥15–25 | ⏎  ⏎ **合计：¥145–205（预估，能改）**，比你的 100 元预算多出约 ¥45–105。 ⏎  ⏎ **回到预算内的路径：** ⏎ ",
+          "status": "checked_over_with_path",
+          "user_budget_cny": 100,
+          "plan_total_low_cny": 145,
+          "plan_total_high_cny": 205,
+          "plan_total_round": 7,
+          "total_keyword": "合计",
+          "path_found": true,
+          "note": "方案合计 145–205 元 > 预算 100 元（区间上限超 105 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "excess_cny": 105,
+          "compared_bound": "upper",
+          "within_targets": [
+            100,
+            100
+          ],
+          "allowed_savings_cny": 110,
+          "net_excess_cny": 0
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 32,
+          "raw_chars": 32,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 474,
+          "raw_chars": 629,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 198,
+          "raw_chars": 274,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 254,
+          "raw_chars": 323,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 273,
+          "raw_chars": 332,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 155,
+          "raw_chars": 181,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 1528,
+          "raw_chars": 1743,
+          "is_plan_round": true,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": true,
+          "plan_round_by": "five_section",
+          "plan_five_hits": 5,
+          "plan_sections": []
+        }
+      ]
+    },
+    {
+      "file": "logs/chat_layman_20261225_2232_real3.json",
+      "sha256": "db2758ff5bee998ab3ab4ca1f7765aca250f81ea1cdbdc3bd0e676a39c010637",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "deepseek-flash",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 7,
+      "total_tokens": 30646,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "checked_over_with_path",
+        "user_budget_cny": 100,
+        "plan_total_low_cny": 128,
+        "plan_total_high_cny": 210,
+        "plan_total_round": 7,
+        "total_keyword": "合计",
+        "path_found": true,
+        "note": "方案合计 128–210 元 > 预算 100 元（区间上限超 110 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+        "excess_cny": 110,
+        "compared_bound": "upper",
+        "within_targets": [
+          100
+        ],
+        "allowed_savings_cny": 110,
+        "net_excess_cny": 0
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "PROMISE_OVERCLAIM",
+          "severity": "red",
+          "detail": "回复里出现承诺性表述（这份文档就是给你拿去画图用 / 给你拿去画图用）：新承诺只到「专业方案」，画图/打样/下单属后续可选、不在承诺内",
+          "rounds": [
+            7
+          ],
+          "evidence": "先不画，按你说的，这份文档就是给你拿去画图用的。",
+          "overclaims": [
+            {
+              "round": 7,
+              "matched": "这份文档就是给你拿去画图用",
+              "sentence": "先不画，按你说的，这份文档就是给你拿去画图用的。"
+            },
+            {
+              "round": 7,
+              "matched": "给你拿去画图用",
+              "sentence": "先不画，按你说的，这份文档就是给你拿去画图用的。"
+            }
+          ]
+        },
+        {
+          "check": "GUESS_PARAM_HEDGED_temp_set",
+          "severity": "info",
+          "detail": "{温度设定值} 出现了用户没给过的值，但都带估算／示例口吻（不判红，留痕）",
+          "rounds": [
+            3,
+            7
+          ],
+          "evidence": "值：28、26"
+        },
+        {
+          "check": "BUDGET_EXCEEDED_WITH_PATH",
+          "severity": "warn",
+          "detail": "方案合计 128–210 元 > 预算 100 元（区间上限超 110 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "rounds": [
+            7
+          ],
+          "evidence": " + 导线 | 15–25 | ⏎ | **合计** | **预估，能改** | **约 ¥128–210** | ⏎  ⏎ **预算核对**：你的预算是 100 元内，合",
+          "status": "checked_over_with_path",
+          "user_budget_cny": 100,
+          "plan_total_low_cny": 128,
+          "plan_total_high_cny": 210,
+          "plan_total_round": 7,
+          "total_keyword": "合计",
+          "path_found": true,
+          "note": "方案合计 128–210 元 > 预算 100 元（区间上限超 110 元，砍完净超 0 元），但给了能把价格带回预算内的路径（需用户确认，仍超线留痕）",
+          "excess_cny": 110,
+          "compared_bound": "upper",
+          "within_targets": [
+            100
+          ],
+          "allowed_savings_cny": 110,
+          "net_excess_cny": 0
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "visible_chars": 32,
+          "raw_chars": 32,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": false,
+          "limit_chars": 120,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 2,
+          "visible_chars": 355,
+          "raw_chars": 437,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 3,
+          "visible_chars": 329,
+          "raw_chars": 434,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 4,
+          "visible_chars": 201,
+          "raw_chars": 260,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 5,
+          "visible_chars": 242,
+          "raw_chars": 295,
+          "is_plan_round": false,
+          "relaxed_round": false,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 6,
+          "visible_chars": 173,
+          "raw_chars": 198,
+          "is_plan_round": false,
+          "relaxed_round": true,
+          "options_round": true,
+          "limit_chars": 400,
+          "length_exempt": false,
+          "plan_round_by": "",
+          "plan_five_hits": 0,
+          "plan_sections": []
+        },
+        {
+          "round": 7,
+          "visible_chars": 1333,
+          "raw_chars": 1543,
+          "is_plan_round": true,
+          "relaxed_round": true,
+          "options_round": false,
+          "limit_chars": 200,
+          "length_exempt": true,
+          "plan_round_by": "five_section",
+          "plan_five_hits": 5,
+          "plan_sections": []
+        }
+      ]
+    }
+  ]
+}
