@@ -1,0 +1,31 @@
+# 六套自测（在 04+03b+05+06 集成后的副本上跑，2026-12-25T21:19:52+08:00）
+
+===== agent/selftest.ps1
+[ok]   A-06 标准答案 standard_answer_watering_reminder.json 通过断言（errors=0）
+[ok]   全仓密钥形态扫描 0 命中（实际=0 ）
+[selftest] 22 passed / 0 failed
+
+===== agent/selftest_bom.ps1
+[ok]   反例：选型含目录外 C 编号 C999999 时生成器报错（exit=1）
+[ok]   反例：方案数只有 1 套时生成器报错（exit=1）
+[selftest-bom] 17 passed / 0 failed
+
+===== agent/selftest_report.ps1
+[ok]   篡改8：requirement_checklist[0].result 改成 done → 校验报错（exit=1）
+[ok]   篡改9：删除 project.uuid → 校验报错（exit=1）
+[selftest-report] 27 passed / 0 failed
+
+===== agent/selftest_rework17.ps1
+[ok]   验收表 Z1~Z5 保留（真人测试未做=未实现）
+[ok]   全仓检索 5 个旧口径词（除 changelog/）命中 = 0
+[rework17] 91 passed / 0 failed / 0 skipped
+
+===== agent/selftest_chat_layman.ps1
+[ok]   缺密钥也写 fail 日志（fail_reason 指向环境变量）
+[ok]   提示词不存在退出码 2（实际 2）
+[selftest_chat_layman] 26 passed / 0 failed
+
+===== agent/selftest_behavior.ps1
+[ok]   汇总 verdict 合法（实际=red）
+[ok]   汇总红灯数与逐份明细可复算（汇总=9 明细=9）
+[selftest-behavior] 67 passed / 0 failed

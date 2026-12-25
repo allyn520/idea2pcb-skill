@@ -1,0 +1,29 @@
+{
+  "run_type": "chat_layman",
+  "provider": "deepseek",
+  "model_name": "deepseek-chat",
+  "model_version": "",
+  "model_versions_seen": [],
+  "started_at": "2026-12-25T21:19:31+08:00",
+  "finished_at": "2026-12-25T21:19:31+08:00",
+  "duration_ms": 102,
+  "command": "pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile tests/chat_layman/turtle_7_v040.txt -Tag nokey",
+  "prompt_file": "agent/prompts/requirement_gate.md",
+  "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+  "prompt_sha256": "dc333eaba60ca0ac5fb7ff80af6be60d21621abcdb49f32f7fc73bd63bbab491",
+  "tool_ui": "numbered-options-fallback",
+  "runtime_note": "no AskUserQuestion tool: render numbered options, forbid tool-call JSON",
+  "temperature": 0.4,
+  "max_tokens": 4000,
+  "input_file": "tests/chat_layman/turtle_7_v040.txt",
+  "input_lines": 7,
+  "round_count": 0,
+  "rounds": [],
+  "total_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "result": "fail",
+  "fail_reason": "缺少环境变量 DEEPSEEK_API_KEY，未发起请求（密钥禁止写入仓库）"
+}

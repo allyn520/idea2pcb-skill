@@ -1,0 +1,18 @@
+# 04→03b→05→06 集成记录（2026-12-25T21:19:48+08:00）
+## 基线：干净副本 938843c 源码树
+源码文件与 938843c 逐文件一致；工作区 HEAD(adb836d) 相对 938843c 只多一个根目录 05-checker.patch（上一轮交付物被提交进仓库，与源码无关，已在副本中删除）。
+
+## 补丁 sha256
+742c38e4a6494b65f3746dfa94a5681ce64e965b4cc1c7034c499aca5a8009b8  /home/trae/idea2pcb-pipeline/round1/04-integrated.patch
+1dc56825a5c9f6853d5d89e901adb614a92521e11935161000fd20887b2853fc  /home/trae/idea2pcb-pipeline/round1/03b-docs.patch
+5bc7d3670542db5f7800e3fd13fc366762b006311cf02b356a461313b8b52591  /home/trae/idea2pcb-pipeline/round2/05-checker.patch
+79c0ecd15f449cd30cf78c3515ce75a0e496fb025d3a7bb99ac062f045302a5e  /home/trae/idea2pcb-pipeline/round2/06-render.patch
+
+## 顺序应用结果（git apply --check 全部通过后再 apply）
+04-integrated: OK / 03b-docs: OK / 05-checker: OK / 06-render: OK（无冲突、无 reject、无 fuzz）
+
+## 应用后改动文件数
+32
+
+## logs/ 是否被我改动（应只有 05 改 logs/README.md，无新增 .json）
+ M logs/README.md

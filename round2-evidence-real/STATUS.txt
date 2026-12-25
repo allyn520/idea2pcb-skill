@@ -1,0 +1,34 @@
+Idea2PCB · round2 真实对话证据包（checker 侧自测工程师）
+=========================================================
+时间：2026-12-25 21:19–21:22 (+08:00)
+基线：干净副本 938843c → 04-integrated → 03b-docs → 05-checker → 06-render（四份全部 --check 通过后应用，无冲突/reject/fuzz）
+
+一、结论（一句话）
+  集成与六套自测全部通过；**真实对话证据未完成：缺 key**（DEEPSEEK_API_KEY 未设置），
+  未用 mock 冒充真实日志，logs/ 未新增任何文件，因此 08-real-log.patch 未产出。
+
+二、文件清单
+  00-integration.txt        四份补丁 sha256、应用顺序与结果、改动文件数（32）、logs/ 改动仅 logs/README.md
+  01-selftest.txt           六套自测完整输出：22 / 17 / 27 / 91 / 26 / 67，全 0 failed
+  02-key-status.txt         key 核查（env + 5 个可能路径）、真实运行尝试被拒绝的原文、失败日志的行为判定
+  03-behavior-baseline.txt  现有 6 份真实日志的行为基线（9 处红灯，参考用，不是本次新日志）
+  04-secret-scan.txt        密钥形态扫描 0 命中
+  behavior_baseline.json    上述基线的机器可读报告
+  attempt-no-key/           一次真实运行尝试（deepseek + turtle 7 句）的 stdout 与失败日志；
+                            退出码 2，fail_reason=「缺少环境变量 DEEPSEEK_API_KEY，未发起请求」
+
+三、为什么停下
+  chat_layman.ps1 的 deepseek provider 只从环境变量 DEEPSEEK_API_KEY 取密钥（agent/chat_layman.ps1:47 keyEnv）。
+  当前环境该变量未设置、也没有任何 key 文件；运行器在发请求前即拒绝（退出码 2）。
+  按任务约束，不跑 mock 冒充真实日志。
+
+四、未完成的验收项（等 key 到位后按这些命令补）
+  1) 真实多轮（A 线 turtle，含「我怕电」）：
+     pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat \
+          -InputFile tests/chat_layman/turtle_7_v040.txt -Tag real
+     → 新文件写入 logs/（只增不改）
+  2) 对新日志做行为检查：
+     pwsh -NoProfile -File agent/check_chat_behavior.ps1 -Path logs/chat_layman_<新>.json -Out output/behavior_real_<新>.json
+  3) 人工核对：交付是「专业方案」而非承诺可画图；「我怕电」原话是否被接住；无工具环境是否渲染成编号选项
+     （日志字段 tool_call_rendered / tool_ui；正文不应出现 DSML / AskUserQuestion 原文）
+  4) 导出 08-real-log.patch：相对 04+03b+05+06 基线，只含新日志

@@ -1,0 +1,31 @@
+# DEEPSEEK_API_KEY 可用性核查（2026-12-25T21:21:34+08:00）
+
+## 1) 环境变量
+DEEPSEEK_API_KEY: 未设置或为空 → 不可用
+
+## 2) 可能的 key 文件
+不存在: /home/trae/.deepseek_key
+不存在: /home/trae/deepseek.key
+不存在: /home/trae/.env
+不存在: /workspace/.uploads/.env
+不存在: /home/trae/idea2pcb-pipeline/.env
+
+## 3) 真实运行尝试（不是 mock；未发起请求即被拒绝）
+命令: pwsh -NoProfile -File agent/chat_layman.ps1 -Provider deepseek -Model deepseek-chat -InputFile tests/chat_layman/turtle_7_v040.txt -LogDir <evidence>/attempt-no-key -Tag nokey
+退出码: 2
+[fail] 缺少环境变量 DEEPSEEK_API_KEY，未发起请求（密钥禁止写入仓库） | log=/home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json
+
+## 4) 该失败日志被行为检查器如何判定（证明不会假绿）
+[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 1），合计 0 轮
+          判定：RED（红灯 1 处 / 黄灯 0 处）
+  预算核对状态：no_budget_no_total=1
+  [红灯] MODEL_CALL_UNPROVEN：1 份日志 / 0 轮
+  [留痕] BUDGET_NOT_APPLICABLE：1 份日志 / 0 轮
+  —— 红灯日志 ——
+  · home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json（0 轮）：MODEL_CALL_UNPROVEN
+  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。
+          机器可读结果：home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/behavior_on_nokey.json
+退出码: 1
+
+## 结论
+真实对话证据未完成：缺 key。未使用 mock 冒充真实日志；logs/ 未新增任何文件。

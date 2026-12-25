@@ -1,0 +1,1 @@
+[fail] 缺少环境变量 DEEPSEEK_API_KEY，未发起请求（密钥禁止写入仓库） | log=/home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json

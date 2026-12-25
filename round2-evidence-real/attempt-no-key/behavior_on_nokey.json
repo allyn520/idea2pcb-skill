@@ -1,0 +1,119 @@
+{
+  "schema": "idea2pcb.behavior_selfcheck/1",
+  "tool": {
+    "name": "agent/check_chat_behavior.ps1",
+    "version": "0.2.0",
+    "pwsh": "7.5.4"
+  },
+  "generated_at": "2026-12-25T21:21:36+08:00",
+  "rules": {
+    "path": "agent/behavior_rules.json",
+    "version": "0.2.0",
+    "sha256": "46996eef33ae18ef35b982dfc8027507b4104680b7896aae87415ab30373091c",
+    "thresholds": {
+      "max_reply_chars": 120,
+      "max_reply_chars_relaxed": 200,
+      "threshold_source": "配置文件 agent/behavior_rules.json",
+      "count_mode": "chars_no_whitespace",
+      "exempt_plan_rounds": true,
+      "plan_round_by": "structure: five_section(①~⑤ 行首) / three_section(行首标题段名) / round_tag",
+      "budget_total_aliases": [
+        "全部加起来",
+        "加起来",
+        "合计",
+        "总计",
+        "共计",
+        "总价",
+        "总额",
+        "总共",
+        "一共"
+      ]
+    }
+  },
+  "summary": {
+    "logs": 1,
+    "rounds": 0,
+    "verdict": "red",
+    "red": 1,
+    "warn": 0,
+    "real_logs": 1,
+    "mock_logs": 0,
+    "unproven_logs": 1,
+    "mock_suppressed_findings": 0,
+    "budget_status": {
+      "no_budget_no_total": 1
+    },
+    "red_logs": [
+      "home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json"
+    ],
+    "by_check": [
+      {
+        "check": "MODEL_CALL_UNPROVEN",
+        "severity": "red",
+        "logs": 1,
+        "rounds": 0
+      },
+      {
+        "check": "BUDGET_NOT_APPLICABLE",
+        "severity": "info",
+        "logs": 1,
+        "rounds": 0
+      }
+    ]
+  },
+  "human_summary": [
+    "[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 1），合计 0 轮",
+    "          判定：RED（红灯 1 处 / 黄灯 0 处）",
+    "  预算核对状态：no_budget_no_total=1",
+    "  [红灯] MODEL_CALL_UNPROVEN：1 份日志 / 0 轮",
+    "  [留痕] BUDGET_NOT_APPLICABLE：1 份日志 / 0 轮",
+    "  —— 红灯日志 ——",
+    "  · home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json（0 轮）：MODEL_CALL_UNPROVEN",
+    "  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。"
+  ],
+  "logs": [
+    {
+      "file": "home/trae/idea2pcb-pipeline/round2/evidence-real/attempt-no-key/chat_layman_20261225_2119_nokey.json",
+      "sha256": "abe36dbe08d99780137f33519ed54e4b5fa10a035d1a3b366516bac586ca3d47",
+      "provider": "deepseek",
+      "model_name": "deepseek-chat",
+      "model_version": "",
+      "prompt_version": "v0.4.0（2026-12-20 · 21 号修改要点：身份分流 → 认知提升 → 选项卡连续多批 → 理解回显 → 五段式 → 画板询问）",
+      "round_count": 0,
+      "total_tokens": 0,
+      "call_mode": "real",
+      "verdict": "red",
+      "budget": {
+        "status": "no_budget_no_total",
+        "user_budget_cny": null,
+        "plan_total_low_cny": null,
+        "plan_total_high_cny": null,
+        "plan_total_round": 0,
+        "total_keyword": "",
+        "path_found": false,
+        "note": "用户没提预算，方案里也没识别到合计：预算检查不适用（明确记为不适用，不等于通过）"
+      },
+      "mock_suppressed_findings": 0,
+      "findings": [
+        {
+          "check": "MODEL_CALL_UNPROVEN",
+          "severity": "red",
+          "detail": "日志声称调用模型，但 model_version 为空或 total_usage.total_tokens 为 0：无法证明真的发生了模型调用（与 mock 无法区分）",
+          "rounds": [],
+          "evidence": "provider=deepseek model_version='' total_tokens=0"
+        },
+        {
+          "check": "BUDGET_NOT_APPLICABLE",
+          "severity": "info",
+          "detail": "用户没提预算，方案里也没识别到合计：预算检查不适用（明确记为不适用，不等于通过）",
+          "rounds": [],
+          "evidence": "",
+          "user_budget_cny": null,
+          "plan_total_low_cny": null,
+          "budget_status": "no_budget_no_total"
+        }
+      ],
+      "rounds": []
+    }
+  ]
+}
