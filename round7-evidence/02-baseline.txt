@@ -1,0 +1,28 @@
+# 全量日志基线（终版）
+[behavior] 共检查 11 份对话日志（真实调用 11 / mock 0 / 无调用证据 0），合计 72 轮
+          判定：RED（红灯 17 处 / 黄灯 4 处）
+  预算核对状态：no_budget=4 / checked_within_budget=1 / checked_over_paths_all_discarded=2 / checked_over_with_path=4
+  [红灯] REPLY_TOO_LONG：9 份日志 / 18 轮
+  [留痕] BUDGET_NO_BUDGET：4 份日志 / 0 轮
+  [留痕] GUESS_PARAM_HEDGED_board_size：1 份日志 / 1 轮
+  [红灯] TOOLCALL_RAW_LEAK：1 份日志 / 5 轮
+  [红灯] PROMISE_OVERCLAIM：3 份日志 / 3 轮
+  [红灯] GUESS_PARAM_UNANSWERED：2 份日志 / 4 轮
+  [留痕] GUESS_PARAM_HEDGED_power：1 份日志 / 1 轮
+  [红灯] BUDGET_EXCEEDED_PATHS_DISCARDED：2 份日志 / 2 轮
+  [黄灯] BUDGET_EXCEEDED_WITH_PATH：4 份日志 / 4 轮
+  [留痕] GUESS_PARAM_HEDGED_temp_set：1 份日志 / 2 轮
+  —— 红灯日志 ——
+  · logs/chat_layman_20261219_2300_skip.json（5 轮）：REPLY_TOO_LONG
+  · logs/chat_layman_20261219_2300_undecided.json（8 轮）：REPLY_TOO_LONG
+  · logs/chat_layman_20261219_2301_main.json（11 轮）：REPLY_TOO_LONG
+  · logs/chat_layman_20261219_2304_pro.json（3 轮）：REPLY_TOO_LONG
+  · logs/chat_layman_20261220_1509_turtle_v040.json（7 轮）：REPLY_TOO_LONG / TOOLCALL_RAW_LEAK / PROMISE_OVERCLAIM / GUESS_PARAM_UNANSWERED / BUDGET_EXCEEDED_PATHS_DISCARDED
+  · logs/chat_layman_20261220_1510_pro_v040.json（3 轮）：REPLY_TOO_LONG
+  · logs/chat_layman_20261225_2151_real.json（7 轮）：REPLY_TOO_LONG / PROMISE_OVERCLAIM
+  · logs/chat_layman_20261225_2216_real2.json（7 轮）：REPLY_TOO_LONG / GUESS_PARAM_UNANSWERED
+  · logs/chat_layman_20261225_2232_real3.json（7 轮）：PROMISE_OVERCLAIM
+  · logs/chat_layman_20261225_2256_real4.json（7 轮）：REPLY_TOO_LONG / BUDGET_EXCEEDED_PATHS_DISCARDED
+  人话：这批日志的行为**不合格**——上面每条红灯都是用户实际会碰到的体验问题（话说太长、替用户定了没确认的参数、方案超预算却没给回去的路、把工具调用原文甩给用户、或日志无法证明真调了模型）。注意：日志里的 result=pass 只代表「管道跑通、正常落盘」，不代表行为合规。
+          机器可读结果：home/trae/idea2pcb-pipeline/round7/evidence/behavior_all_final.json
+退出码=1

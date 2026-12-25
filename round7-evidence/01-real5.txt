@@ -1,0 +1,8 @@
+# real5 行为检查
+[behavior] 共检查 1 份对话日志（真实调用 1 / mock 0 / 无调用证据 0），合计 7 轮
+          判定：WARN（红灯 0 处 / 黄灯 1 处）
+  预算核对状态：checked_over_with_path=1
+  [黄灯] BUDGET_EXCEEDED_WITH_PATH：1 份日志 / 1 轮
+  人话：这批日志没有行为级红灯（注意：这仍然不等于真人验收通过）。
+          机器可读结果：home/trae/idea2pcb-pipeline/round7/evidence/behavior_real5.json
+退出码=0
