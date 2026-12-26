@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-17T22:16:49+08:00",
+  "project": "原理图最小闭环样例 BOM（R1/R2 = 10kΩ 0603，C1 = 100nF 0603）",
+  "catalog_version": "2026-12-17",
+  "catalog_note": "真实立创 C 编号；part_class 依据 jlc-smt.com 商品页 2026-12-17 的“基础库/扩展库”标记人工核对，状态会变动，下单前须以实时页面为准；不含价格（价格以立创下单页实时报价为准，不在此杜撰）。",
+  "options_count": 2,
+  "options": [
+    {
+      "id": "A",
+      "name": "基础件优选",
+      "reason": "全部使用基础件（Basic），换料费 0 元；适合作为默认方案",
+      "items": [
+        {
+          "designator": "R1",
+          "lcsc_id": "C25804",
+          "name": "0603WAF1002T5E",
+          "spec": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+          "part_type": "basic",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C25804.html"
+        },
+        {
+          "designator": "R2",
+          "lcsc_id": "C25804",
+          "name": "0603WAF1002T5E",
+          "spec": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+          "part_type": "basic",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C25804.html"
+        },
+        {
+          "designator": "C1",
+          "lcsc_id": "C14663",
+          "name": "CC0603KRX7R9BB104",
+          "spec": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+          "part_type": "basic",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C14663.html"
+        }
+      ],
+      "bom_hash": "9cfee130c46b58940e91cebd54d47b0b142766557cb40a4945100293d9ba978d",
+      "distinct_extended_types": 0,
+      "extended_lcsc_ids": [],
+      "rework_fee_cny": 0,
+      "rework_fee_formula": "扩展件种类数 × 20",
+      "lcsc_coverage": 1.0,
+      "basic_ratio": 1.0,
+      "price_note": "TODO: 本文件不含价格；以下单页实时报价为准，不在此编造价格"
+    },
+    {
+      "id": "B",
+      "name": "品牌替代（含扩展件）",
+      "reason": "10kΩ 电阻换用国巨 C98220（扩展件，换料费 +20 元），用于演示扩展件的基础件替代建议；100nF 保持基础件 C14663",
+      "items": [
+        {
+          "designator": "R1",
+          "lcsc_id": "C98220",
+          "name": "RC0603FR-0710KL",
+          "spec": "10KΩ ±1% 0603 厚膜电阻",
+          "part_type": "extended",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C98220.html",
+          "suggest_basic_alt": "C25804"
+        },
+        {
+          "designator": "R2",
+          "lcsc_id": "C98220",
+          "name": "RC0603FR-0710KL",
+          "spec": "10KΩ ±1% 0603 厚膜电阻",
+          "part_type": "extended",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C98220.html",
+          "suggest_basic_alt": "C25804"
+        },
+        {
+          "designator": "C1",
+          "lcsc_id": "C14663",
+          "name": "CC0603KRX7R9BB104",
+          "spec": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+          "part_type": "basic",
+          "price_source_url": "https://www.jlc-smt.com/lcsc/detail/C14663.html"
+        }
+      ],
+      "bom_hash": "43717137695eee747228ecfb1353b9095343a1b7a783af291f9f6771cbc8af1c",
+      "distinct_extended_types": 1,
+      "extended_lcsc_ids": [
+        "C98220"
+      ],
+      "rework_fee_cny": 20,
+      "rework_fee_formula": "扩展件种类数 × 20",
+      "lcsc_coverage": 1.0,
+      "basic_ratio": 0.3333,
+      "price_note": "TODO: 本文件不含价格；以下单页实时报价为准，不在此编造价格"
+    }
+  ]
+}

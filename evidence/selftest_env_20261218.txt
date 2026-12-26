@@ -1,0 +1,35 @@
+自测环境实测记录 · 2026-12-18
+================================
+记录人：员工（执行环境 client:582478:850341873864603，Windows 11 / pwsh 7.6.4）
+用途：为 docs/known_pitfalls.md #13 与 docs/tonight_review_20261218.md 第 2 节提供环境证据，说明"哪台机器跑出了哪些数字"。
+
+一、pwsh 是否存在、装在哪
+- 执行环境 PATH 中的 pwsh：C:\Users\HP\AppData\Local\Doubao\User Data\sandbox_runtime\bases\443d029cf52a32ab98529bf54f395ce1\pwsh\pwsh.exe
+- pwsh 版本：7.6.4
+- 系统级安装检查：C:\Program Files\PowerShell\7\pwsh.exe 存在=False
+- 结论：本机**没有**系统级 PowerShell 7 安装；pwsh 来自 agent 运行时的 sandbox_runtime 目录并注入到执行环境 PATH，普通桌面会话不一定可见。这与总监/执行监理"本机无 pwsh"的复检结论一致（他们用的是普通 shell）。
+
+二、Windows PowerShell 5.1 直接跑 selftest（复现 #13）
+- 版本：5.1.26100.9818
+- 输出：The script 'selftest.ps1' cannot be run because it contained a "#requires" statement for Windows PowerShell 7.0. The ve | rsion of Windows PowerShell that is required by the script does not match the currently running version of Windows Powe | rShell 5.1.26100.9818. |     + CategoryInfo          : ResourceUnavailable: (selftest.ps1:String) [], ParentContainsErrorRecordException |     + FullyQualifiedErrorId : ScriptRequiresUnmatchedPSVersion
+- 退出码：1（脚本因 #requires -Version 7.0 一行未执行）
+
+三、PS5.1 跑 run_all.ps1（自动转交分支，本机实测）
+- 首行：[提示] 当前是 Windows PowerShell 5.1.26100.9818；自动改用 pwsh：C:\Users\HP\AppData\Local\Doubao\User Data\sandbox_runtime\bases\443d029cf52a32ab98529bf54f395ce1\pwsh\pwsh.exe
+- 末行：[run_all] 三套离线自测全部通过（22 + 17 + 27 项）
+- 退出码：0（转交 pwsh 后三套 22/17/27 全过）
+
+四、无 pwsh 场景（模拟 PATH 去掉 sandbox 目录，本机实测）
+- 输出：[提示] 三套 selftest 需要 PowerShell 7（pwsh），当前为 Windows PowerShell 5.1.26100.9818。 | 安装命令（Windows 10/11 自带 winget）：winget install --id Microsoft.PowerShell --source winget | 官方安装说明：https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows | 无 pwsh 时可用 README「三条命令跑通」+ 总监结构校验替代（见 README.md 环境段与 evidence/repo_public_verify_20261218.txt）。
+- 退出码：2（打印 winget 安装命令与降级替代方案，不硬跑旧版本）
+
+五、PS7 直接跑 run_all.ps1
+- 末行：[run_all] 三套离线自测全部通过（22 + 17 + 27 项）
+- 退出码：0
+
+六、口径结论（照这个说，别扩大）
+- 员工执行环境（pwsh 7.6.4）：三套自测 22/17/27 全过、PS5.1 自动转交分支成立 —— 本文件第一/三/五节即证据。
+- 普通桌面会话 / 总监复检机（无 pwsh）：只能走"打印指引 + 退出码 2"分支，自测未复跑；替代证据为总监独立结构校验 12/12（evidence/repo_public_verify_20261218.txt）。
+- 因此 known_pitfalls #13 与验收页第 2 节的数字必须带环境限定，不能写成"任何机器都能跑"。
+
+本文件不含任何密钥、账号或口令。

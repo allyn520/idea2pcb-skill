@@ -1,0 +1,32 @@
+仓库复公开复验记录 · 2026-12-18
+================================
+
+处置人：项目总监（依据 11 号整改单 D-01，独立执行并复验）
+背景：仓库曾被转 private（员工以"保护密钥"为由），匿名访问 404，违反官方"公开仓库"硬门槛（E5 资格级红灯）。
+
+处置前检查：
+- 全历史（16 笔提交）密钥扫描：真实 DeepSeek 密钥 0 处；sk- 形态 0 处；
+  GitHub token（ghp_/gho_/github_pat_）0 处；Bearer 明文 0 处。
+- 结论：仓库历史不含任何密钥，公开不泄露凭据。
+- 说明：DeepSeek 密钥曾在聊天中出现，属仓库外暴露，轮换密钥由老板执行（与仓库可见性无关）。
+
+处置动作：
+- PATCH /repos/allyn520/idea2pcb-skill  {"private": false}
+- 返回："private": false, "visibility": "public"
+
+复验结果（处置后立即）：
+- 匿名网页 https://github.com/allyn520/idea2pcb-skill        → HTTP 200
+- 匿名 API  https://api.github.com/repos/allyn520/idea2pcb-skill（带 UA）
+    → 200，"full_name": "allyn520/idea2pcb-skill", "private": false, "visibility": "public"
+- 备注：raw.githubusercontent.com 匿名拉取在本机超时（网络环境问题，不影响判定）。
+
+附带独立复检（总监，2026-12-18）：
+- 三套 pwsh7 自测在本机无法运行（脚本 #requires 与 Windows PowerShell 5.1 不匹配，
+  与执行监理遇到的"本机无 pwsh"一致）→ 已列入员工任务书整改（README 环境说明 + 陷阱表）。
+- 总监以独立结构校验替代，12/12 全过：
+  factory_report.json 必备字段齐/5 条需求全带 verify_method/告警 owner=platform/
+  DRC 7→1 且悬空归 0/签核栏字段齐（signed_by=TODO 草稿，F6 仍未验证）；
+  BOM 2 套方案、换料费 0 与 20、含 suggest_basic_alt；
+  需求卡 items≥4、questions≥1、confirmed=false。
+
+E5 状态：由"已放弃（临时）"改为"已验证"，证据即本文件。

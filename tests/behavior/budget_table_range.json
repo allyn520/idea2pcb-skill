@@ -1,0 +1,44 @@
+{
+  "run_type": "chat_layman",
+  "provider": "deepseek",
+  "model_name": "deepseek-chat",
+  "model_version": "deepseek-flash",
+  "prompt_version": "fixture-v0.4.0",
+  "started_at": "2026-12-25T22:51:00+08:00",
+  "finished_at": "2026-12-25T22:51:05+08:00",
+  "duration_ms": 5000,
+  "round_count": 2,
+  "total_usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 50,
+    "total_tokens": 150
+  },
+  "result": "pass",
+  "fail_reason": "",
+  "rounds": [
+    {
+      "round": 1,
+      "user": "给龟缸做自动控温，预算一百块以内",
+      "assistant": "好，一百块以内我记下了。",
+      "model_version": "deepseek-flash",
+      "response_id": "fixture-budget-table-1",
+      "usage": {
+        "prompt_tokens": 50,
+        "completion_tokens": 25,
+        "total_tokens": 75
+      }
+    },
+    {
+      "round": 2,
+      "user": "就按这个出方案",
+      "assistant": "[方案轮]\n| 项目 | 备注 | 价格 |\n|---|---|---|\n| 加热棒 | 100W 带离水断电 | 40–70 |\n| 温控板 | 本地超温断电 | 20–30 |\n| **合计** | **预估，能改** | **约 ¥128–210** |\n\n**预算核对**：你的预算是 100 元内，合计上限约 ¥210，**比预算多出约 ¥28–110**。要回到 100 元内：放弃手机提醒，约 ¥90。",
+      "model_version": "deepseek-flash",
+      "response_id": "fixture-budget-table-2",
+      "usage": {
+        "prompt_tokens": 50,
+        "completion_tokens": 25,
+        "total_tokens": 75
+      }
+    }
+  ]
+}

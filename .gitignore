@@ -1,0 +1,29 @@
+# 依赖与构建产物
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+
+# 密钥与凭据（绝不入库）
+*.key
+*.pem
+secrets.*
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# EDA 客户端本地缓存（不要提交工程文件，工程只在客户端内管理）
+*.eprj3
+*.eprj3.bak
+
+# 内部证据、补丁与预览稿（只留在共享盘 internal/，不进仓库）
+round*/
+*.patch
+最终说明.md
+*.zip

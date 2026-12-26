@@ -1,0 +1,32 @@
+{
+  "run_type": "chat_layman",
+  "provider": "deepseek",
+  "model_name": "deepseek-chat",
+  "model_version": "deepseek-flash",
+  "prompt_version": "fixture-v0.4.0",
+  "started_at": "2026-12-25T22:02:00+08:00",
+  "finished_at": "2026-12-25T22:02:05+08:00",
+  "duration_ms": 5000,
+  "round_count": 1,
+  "total_usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 50,
+    "total_tokens": 150
+  },
+  "result": "pass",
+  "fail_reason": "",
+  "rounds": [
+    {
+      "round": 1,
+      "user": "我想给乌龟缸做个能自动控温的东西，别太贵，我怕电",
+      "assistant": "我理解你想给客厅的室内龟缸做一个自动控温的东西，预算不高，而且你担心用电安全。先说两个容易忽略的点：加热棒一旦触点粘连就会一直烧，光靠它自己控温不够，要有一路独立测温做兜底断电；探头必须防水耐泡，便宜的探头泡久了会漂，读数偏低就会一直加热。这两处多花二三十块，但能兜住最坏的情况。",
+      "model_version": "deepseek-flash",
+      "response_id": "fixture-relaxed-variant-1",
+      "usage": {
+        "prompt_tokens": 50,
+        "completion_tokens": 25,
+        "total_tokens": 75
+      }
+    }
+  ]
+}

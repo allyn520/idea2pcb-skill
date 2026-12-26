@@ -1,0 +1,24 @@
+{
+  "run_type": "chat_layman",
+  "provider": "mock",
+  "model_name": "mock",
+  "model_version": "mock",
+  "prompt_version": "fixture-v0.4.0",
+  "started_at": "2026-12-25T11:10:00+08:00",
+  "finished_at": "2026-12-25T11:10:05+08:00",
+  "duration_ms": 5,
+  "round_count": 1,
+  "total_usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 },
+  "result": "pass",
+  "fail_reason": "",
+  "rounds": [
+    {
+      "round": 1,
+      "user": "我想做个小东西",
+      "assistant": "这条 mock 回复故意同时踩两条红线：一是写得很长很长，长到明显超过每轮一百二十字的红线，用来验证 mock 日志不会因为它而把整批日志判红；二是它还把工具调用原文直接甩出来——AskUserQuestion(questions=[{\"header\": \"放哪\", \"question\": \"放哪儿？\"}])——同样不该把 mock 日志判成行为红灯。",
+      "model_version": "mock",
+      "response_id": "mock-1",
+      "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 }
+    }
+  ]
+}
