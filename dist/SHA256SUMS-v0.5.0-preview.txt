@@ -1,0 +1,15 @@
+# idea2pcb-3gates v0.5.0 预览版（Preview）全量 sha256
+# 对象：test/v0.5.0 @ 4c95f2f（基线 a3ea559）；生成：2026-12-26
+# 用法：在仓库根目录执行  sha256sum -c dist/SHA256SUMS-v0.5.0-preview.txt
+# 基线说明：v0.5.0-preview.patch = a3ea559..4c95f2f 全量 diff，与 handoff-tested/test-v0.5.0-r8.patch 逐字节一致
+
+3551d65f0329c0eeb0bec4727ae6d84c4441db8e17b1e2affd5f325716977f02  dist/idea2pcb-3gates-skill-v0.5.0-preview.zip
+84ce7906554230cad89462a79e64ee84338422d57e4a2b0b2e9744c4e566c33e  dist/验收指南-v0.5.0-preview.md
+905cb743992c6a1e4e608e101bdfce61cbef2b03a295ac6615f919e2e80309da  dist/最终说明-v0.5.0-preview.md
+f22c872529e4c448b2c4614f3b6d9bff837e6e82771a08d46b84c8c8b7740a1f  dist/v0.5.0-preview.patch
+5f4e0face69244673683be8d32a2fb1a87c81e5f0f42c9b1fa1e4bf76b746fa3  docs/acceptance.md
+377f7e3b6bda220c7a114569d01b0dd7f05f343d8fade50cdd5f1c265e356c29  docs/作品说明书.md
+2f01a112d3911c35fd07709aa394dc0a1fedc510573fa24f4cdb0119458cce78  docs/known-issues-v0.5.0-preview.md
+cad7c4b41fdc0905663a529fef4af14ad956d2e57f4518da0b445505b2455ae0  changelog/v0.5.0-preview.md
+6cbc95cfcb0ed724064fd5a5b81fa0e4eb27b55571c9de0267b18c0814087d16  logs/README.md
+23d59bbd9252169ce43a76270e472cd45f4a0b18064793cc3fb2f0d182be0175  README.md
